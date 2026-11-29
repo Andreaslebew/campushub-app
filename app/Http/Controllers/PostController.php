@@ -233,7 +233,10 @@ class PostController extends Controller
     {
         $post = Post::findOrFail($id);
 
-        $perubahan = Auth::user()->postsDisukai()->toggle($post->id);
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $perubahan = $user->postsDisukai()->toggle($post->id);
 
         if (count($perubahan['attached']) > 0) {
             $post->increment('suka');
@@ -242,13 +245,11 @@ class PostController extends Controller
         }
 
         return back();
-    }
-    
+    }    
     public function edit(int $id)
     {
-        $post = collect(DummyData::posts())->firstWhere('id', $id);
-        abort_if(! $post, 404);
-        abort_if(($post['penulis'] ?? '') !== Auth::user()->name, 403);
+        $post = Post::findOrFail($id);
+        abort_if($post->user_id !== Auth::id(), 403);
 
         return view('post.edit', [
             'post' => $post,
@@ -258,9 +259,8 @@ class PostController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $post = collect(DummyData::posts())->firstWhere('id', $id);
-        abort_if(! $post, 404);
-        abort_if(($post['penulis'] ?? '') !== Auth::user()->name, 403);
+        $post = Post::findOrFail($id);
+        abort_if($post->user_id !== Auth::id(), 403);
 
         $data = $request->validate([
             'scope' => 'required|in:Kota,Kampus',
@@ -276,8 +276,8 @@ class PostController extends Controller
             'konten.min' => 'Isi topik minimal 20 karakter.',
             'konten.max' => 'Isi topik maksimal 500 karakter.',
         ]);
-        
-        $fotoPath = $post['foto'] ?? null;
+
+        $fotoPath = $post->foto;
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
             $nama = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
@@ -285,7 +285,7 @@ class PostController extends Controller
             $fotoPath = '/uploads/posts/'.$nama;
         }
 
-        $videoPath = $post['video'] ?? null;
+        $videoPath = $post->video;
         if ($request->hasFile('video')) {
             $file = $request->file('video');
             $nama = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
@@ -293,8 +293,8 @@ class PostController extends Controller
             $videoPath = '/uploads/posts/'.$nama;
         }
 
-        $lokasiUrl = $post['lokasi'] ?? null;
-        $lokasiNama = $post['lokasi_nama'] ?? null;
+        $lokasiUrl = $post->lokasi;
+        $lokasiNama = $post->lokasi_nama;
         $lokasiRaw = ! empty($data['lokasi']) ? trim($data['lokasi']) : (! empty($data['lokasi_nama']) ? trim($data['lokasi_nama']) : null);
         if ($lokasiRaw) {
             if (str_starts_with($lokasiRaw, 'http://') || str_starts_with($lokasiRaw, 'https://')) {
@@ -305,8 +305,7 @@ class PostController extends Controller
             $lokasiNama = ! empty($data['lokasi_nama']) ? trim($data['lokasi_nama']) : $lokasiRaw;
         }
 
-        $edits = session('postingan_edit', []);
-        Post::where('id', $id)->where('user_id', Auth::id())->update([
+        $post->update([
             'kampus' => Auth::user()->kampus,
             'kota' => Auth::user()->kota,
             'prodi' => Auth::user()->prodi,
@@ -316,9 +315,8 @@ class PostController extends Controller
             'video' => $videoPath,
             'lokasi' => $lokasiUrl,
             'lokasi_nama' => $lokasiNama,
-        ]);        session(['postingan_edit' => $edits]);
+        ]);
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
             ->with('sukses', 'Postingan berhasil diperbarui.');
-    }
-}
+    }}

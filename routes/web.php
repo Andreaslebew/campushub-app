@@ -15,10 +15,11 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PenggunaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kota', function (Request $request) {
-    if (! auth()->check()) {
+    if (! Auth::check()) {
         return redirect()->route('register');
     }
 
@@ -26,21 +27,20 @@ Route::get('/kota', function (Request $request) {
 })->name('kota');
 
 Route::get('/kampus', function (Request $request) {
-    if (! auth()->check()) {
+    if (! Auth::check()) {
         return redirect()->route('register');
     }
 
     return app(KampusController::class)->index($request);
 })->name('kampus');
+
 Route::get('/event', [EventController::class, 'index'])->name('event');
 Route::view('/tentang', 'tentang')->name('tentang');
 Route::get('/cari', [SearchController::class, 'index'])->name('cari');
 
 Route::get('/event/{id}', [EventController::class, 'show'])->whereNumber('id')->name('event.show');
-Route::post('/event/{id}/komentar', [EventController::class, 'komentar'])->whereNumber('id')->name('event.komentar');
 
 Route::get('/post/{id}', [PostController::class, 'show'])->whereNumber('id')->name('post.show');
-Route::post('/post/{id}/komentar', [PostController::class, 'komentar'])->whereNumber('id')->name('post.komentar');
 
 Route::middleware('auth')->group(function () {
     Route::get('/buat', [PostController::class, 'create'])->name('post.create');
@@ -57,6 +57,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/event/{id}', [EventController::class, 'update'])->whereNumber('id')->name('event.update');
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
     Route::get('/notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->whereNumber('id')->name('notifikasi.baca');
+    Route::post('/event/{id}/komentar', [EventController::class, 'komentar'])->whereNumber('id')->name('event.komentar');
+    Route::post('/post/{id}/komentar', [PostController::class, 'komentar'])->whereNumber('id')->name('post.komentar');
 });
 
 Route::get('/dashboard', function () {
@@ -69,7 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin.only'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/postingan', [AdminController::class, 'postingan'])->name('postingan');
     Route::delete('/postingan/{id}', [AdminController::class, 'hapusPostingan'])->whereNumber('id')->name('postingan.destroy');

@@ -23,6 +23,7 @@
     {{-- Postingan utama --}}
     @include('komponen.kartu-post', ['post' => $post])
 
+    @auth
     {{-- Form balasan --}}
     <form method="POST" action="{{ route('post.komentar', $post['id']) }}" enctype="multipart/form-data"
         class="rounded-2xl border border-neutral-200 bg-white p-4">
@@ -159,6 +160,123 @@
         </div>
     </form>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Foto
+            const btnFoto = document.getElementById('c-btn-pilih-foto');
+            const inputFoto = document.getElementById('c-input-foto');
+            const wrapFoto = document.getElementById('c-preview-foto-wrap');
+            const imgFoto = document.getElementById('c-preview-foto-img');
+            const btnHapusFoto = document.getElementById('c-btn-hapus-foto');
+
+            btnFoto.addEventListener('click', () => inputFoto.click());
+            inputFoto.addEventListener('change', function () {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        imgFoto.src = e.target.result;
+                        wrapFoto.classList.remove('is-hidden');
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            btnHapusFoto.addEventListener('click', function () {
+                inputFoto.value = '';
+                imgFoto.src = '';
+                wrapFoto.classList.add('is-hidden');
+            });
+
+            // Video
+            const btnVideo = document.getElementById('c-btn-pilih-video');
+            const inputVideo = document.getElementById('c-input-video');
+            const wrapVideo = document.getElementById('c-preview-video-wrap');
+            const tagVideo = document.getElementById('c-preview-video-tag');
+            const btnHapusVideo = document.getElementById('c-btn-hapus-video');
+
+            btnVideo.addEventListener('click', () => inputVideo.click());
+            inputVideo.addEventListener('change', function () {
+                if (this.files && this.files[0]) {
+                    const url = URL.createObjectURL(this.files[0]);
+                    tagVideo.src = url;
+                    wrapVideo.classList.remove('is-hidden');
+                }
+            });
+            btnHapusVideo.addEventListener('click', function () {
+                inputVideo.value = '';
+                tagVideo.src = '';
+                wrapVideo.classList.add('is-hidden');
+            });
+
+            // Lokasi
+            const btnBukaLokasi = document.getElementById('c-btn-buka-lokasi');
+            const btnTutupLokasi = document.getElementById('c-btn-tutup-lokasi');
+            const panelLokasi = document.getElementById('c-panel-lokasi');
+            const inputNama = document.getElementById('c-input-lokasi-nama');
+            const inputUrl = document.getElementById('c-input-lokasi-url');
+            const btnSimpanLokasi = document.getElementById('c-btn-simpan-lokasi');
+            const wrapLokasi = document.getElementById('c-preview-lokasi-wrap');
+            const textLokasi = document.getElementById('c-preview-lokasi-text');
+            const btnHapusLokasi = document.getElementById('c-btn-hapus-lokasi');
+            const btnGps = document.getElementById('c-btn-gps');
+            const gpsStatus = document.getElementById('c-gps-status');
+
+            btnBukaLokasi.addEventListener('click', function () {
+                panelLokasi.classList.toggle('is-hidden');
+            });
+            btnTutupLokasi.addEventListener('click', function () {
+                panelLokasi.classList.add('is-hidden');
+            });
+
+            btnGps.addEventListener('click', function () {
+                if (!navigator.geolocation) {
+                    alert('Fitur lokasi GPS tidak didukung oleh browser Anda.');
+                    return;
+                }
+                gpsStatus.textContent = 'Mendeteksi lokasi saat ini...';
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                        const lat = pos.coords.latitude.toFixed(6);
+                        const lng = pos.coords.longitude.toFixed(6);
+                        inputUrl.value = `https://www.google.com/maps?q=${lat},${lng}`;
+                        inputNama.value = `Lokasi Saat Ini (${lat}, ${lng})`;
+                        textLokasi.textContent = 'Lokasi Saat Ini (GPS)';
+                        wrapLokasi.classList.remove('is-hidden');
+                        panelLokasi.classList.add('is-hidden');
+                        gpsStatus.textContent = 'Gunakan Lokasi Saat Ini (GPS)';
+                    },
+                    function (err) {
+                        gpsStatus.textContent = 'Gunakan Lokasi Saat Ini (GPS)';
+                        alert('Tidak dapat mendeteksi lokasi: ' + err.message + '. Silakan pilih atau ketik nama tempat di bawah.');
+                    },
+                    { enableHighAccuracy: true, timeout: 8000 }
+                );
+            });
+
+            btnSimpanLokasi.addEventListener('click', function () {
+                const valNama = inputNama.value.trim();
+                if (!valNama) {
+                    alert('Silakan ketik nama tempat atau kampus terlebih dahulu.');
+                    return;
+                }
+                inputUrl.value = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(valNama)}`;
+                textLokasi.textContent = valNama;
+                wrapLokasi.classList.remove('is-hidden');
+                panelLokasi.classList.add('is-hidden');
+            });
+
+            btnHapusLokasi.addEventListener('click', function () {
+                inputNama.value = '';
+                inputUrl.value = '';
+                wrapLokasi.classList.add('is-hidden');
+            });
+        });
+    </script>
+    @else
+    <div class="rounded-2xl border border-neutral-200 bg-white p-4 text-sm text-neutral-600">
+        <a href="{{ route('login') }}" class="font-semibold text-indigo-600 underline">Masuk</a> terlebih dahulu untuk membalas topik ini.
+    </div>
+    @endauth
+
     {{-- Daftar balasan --}}
     <div class="space-y-3">
         <h2 class="text-sm font-bold text-neutral-900">{{ count($komentar) }} balasan</h2>
@@ -172,116 +290,4 @@
         @endforelse
     </div>
 </div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Foto
-        const btnFoto = document.getElementById('c-btn-pilih-foto');
-        const inputFoto = document.getElementById('c-input-foto');
-        const wrapFoto = document.getElementById('c-preview-foto-wrap');
-        const imgFoto = document.getElementById('c-preview-foto-img');
-        const btnHapusFoto = document.getElementById('c-btn-hapus-foto');
-
-        btnFoto.addEventListener('click', () => inputFoto.click());
-        inputFoto.addEventListener('change', function () {
-            if (this.files && this.files[0]) {
-                const reader = new FileReader();
-                reader.onload = e => {
-                    imgFoto.src = e.target.result;
-                    wrapFoto.classList.remove('is-hidden');
-                };
-                reader.readAsDataURL(this.files[0]);
-            }
-        });
-        btnHapusFoto.addEventListener('click', function () {
-            inputFoto.value = '';
-            imgFoto.src = '';
-            wrapFoto.classList.add('is-hidden');
-        });
-
-        // Video
-        const btnVideo = document.getElementById('c-btn-pilih-video');
-        const inputVideo = document.getElementById('c-input-video');
-        const wrapVideo = document.getElementById('c-preview-video-wrap');
-        const tagVideo = document.getElementById('c-preview-video-tag');
-        const btnHapusVideo = document.getElementById('c-btn-hapus-video');
-
-        btnVideo.addEventListener('click', () => inputVideo.click());
-        inputVideo.addEventListener('change', function () {
-            if (this.files && this.files[0]) {
-                const url = URL.createObjectURL(this.files[0]);
-                tagVideo.src = url;
-                wrapVideo.classList.remove('is-hidden');
-            }
-        });
-        btnHapusVideo.addEventListener('click', function () {
-            inputVideo.value = '';
-            tagVideo.src = '';
-            wrapVideo.classList.add('is-hidden');
-        });
-
-        // Lokasi
-        const btnBukaLokasi = document.getElementById('c-btn-buka-lokasi');
-        const btnTutupLokasi = document.getElementById('c-btn-tutup-lokasi');
-        const panelLokasi = document.getElementById('c-panel-lokasi');
-        const inputNama = document.getElementById('c-input-lokasi-nama');
-        const inputUrl = document.getElementById('c-input-lokasi-url');
-        const btnSimpanLokasi = document.getElementById('c-btn-simpan-lokasi');
-        const wrapLokasi = document.getElementById('c-preview-lokasi-wrap');
-        const textLokasi = document.getElementById('c-preview-lokasi-text');
-        const btnHapusLokasi = document.getElementById('c-btn-hapus-lokasi');
-        const btnGps = document.getElementById('c-btn-gps');
-        const gpsStatus = document.getElementById('c-gps-status');
-
-        btnBukaLokasi.addEventListener('click', function () {
-            panelLokasi.classList.toggle('is-hidden');
-        });
-        btnTutupLokasi.addEventListener('click', function () {
-            panelLokasi.classList.add('is-hidden');
-        });
-
-        btnGps.addEventListener('click', function () {
-            if (!navigator.geolocation) {
-                alert('Fitur lokasi GPS tidak didukung oleh browser Anda.');
-                return;
-            }
-            gpsStatus.textContent = 'Mendeteksi lokasi saat ini...';
-            navigator.geolocation.getCurrentPosition(
-                function (pos) {
-                    const lat = pos.coords.latitude.toFixed(6);
-                    const lng = pos.coords.longitude.toFixed(6);
-                    inputUrl.value = `https://www.google.com/maps?q=${lat},${lng}`;
-                    inputNama.value = `Lokasi Saat Ini (${lat}, ${lng})`;
-                    textLokasi.textContent = 'Lokasi Saat Ini (GPS)';
-                    wrapLokasi.classList.remove('is-hidden');
-                    panelLokasi.classList.add('is-hidden');
-                    gpsStatus.textContent = 'Gunakan Lokasi Saat Ini (GPS)';
-                },
-                function (err) {
-                    gpsStatus.textContent = 'Gunakan Lokasi Saat Ini (GPS)';
-                    alert('Tidak dapat mendeteksi lokasi: ' + err.message + '. Silakan pilih atau ketik nama tempat di bawah.');
-                },
-                { enableHighAccuracy: true, timeout: 8000 }
-            );
-        });
-
-        btnSimpanLokasi.addEventListener('click', function () {
-            const valNama = inputNama.value.trim();
-            if (!valNama) {
-                alert('Silakan ketik nama tempat atau kampus terlebih dahulu.');
-                return;
-            }
-            inputUrl.value = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(valNama)}`;
-            textLokasi.textContent = valNama;
-            wrapLokasi.classList.remove('is-hidden');
-            panelLokasi.classList.add('is-hidden');
-        });
-
-        btnHapusLokasi.addEventListener('click', function () {
-            inputNama.value = '';
-            inputUrl.value = '';
-            wrapLokasi.classList.add('is-hidden');
-        });
-    });
-</script>
 @endsection
