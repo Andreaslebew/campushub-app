@@ -18,7 +18,7 @@ class AkunController extends Controller
 
         // Postingan saya (post biasa dan event yang diposting oleh user)
         $userPosts = array_map(fn ($p) => ['tipe' => 'post', 'data' => $p, 'dibuat' => $p['dibuat'] ?? 0],
-            array_values(array_filter($semuaPosts, fn ($p) => ($p['penulis'] ?? '') === $user->name))
+            array_values(array_filter($semuaPosts, fn ($p) => (int) ($p['user_id'] ?? 0) === $user->id))
         );
 
         $userEvents = array_map(fn ($e) => ['tipe' => 'event', 'data' => $e, 'dibuat' => $e['dibuat'] ?? 0],

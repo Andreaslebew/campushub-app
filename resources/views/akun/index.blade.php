@@ -34,26 +34,11 @@
             </div>
         </div>
 
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-4">
+        <div class="mt-4 border-t border-neutral-100 pt-4">
             <p class="text-sm text-neutral-600">
                 <span class="font-semibold text-neutral-900">{{ count($postingan) }}</span> postingan ·
                 <span class="font-semibold text-neutral-900">{{ count($disukaiList) }}</span> disukai
             </p>
-
-            <div class="flex items-center gap-2">
-                <a href="{{ route('profile.edit') }}"
-                    class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-medium text-neutral-900 hover:bg-neutral-900 hover:text-white">
-                    Edit profil
-                </a>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit"
-                        class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-600 hover:text-white">
-                        Keluar
-                    </button>
-                </form>
-            </div>
         </div>
     </div>
 
