@@ -9,7 +9,7 @@ class NotifikasiController extends Controller
     public function index()
     {
         /** @var array<int, array{id: int, tipe: string, pesan: string, waktu: string, dibaca: bool, post_id: int|null}> $notifikasi */
-        $notifikasi = DummyData::notifikasi();
+        $notifikasi = auth()->user()->notifikasiTerfilter(DummyData::notifikasi());
 
         return view('notifikasi', compact('notifikasi'));
     }

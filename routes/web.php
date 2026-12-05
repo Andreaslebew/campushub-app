@@ -49,7 +49,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/post/{id}/lapor', [LaporanController::class, 'store'])->whereNumber('id')->name('post.lapor');
     Route::get('/akun', [AkunController::class, 'index'])->name('akun.index');
     Route::get('/pengguna/{id}', [PenggunaController::class, 'show'])->whereNumber('id')->name('pengguna.show');
-    Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
+    Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
+        Route::get('/', [PengaturanController::class, 'index'])->name('index');
+
+        Route::get('notifikasi', [PengaturanController::class, 'notifikasi'])->name('notifikasi');
+        Route::patch('notifikasi', [PengaturanController::class, 'perbaruiNotifikasi'])->name('notifikasi.update');
+
+        Route::get('tema', [PengaturanController::class, 'tema'])->name('tema');
+        Route::patch('tema', [PengaturanController::class, 'perbaruiTema'])->name('tema.update');
+
+        Route::get('privasi', [PengaturanController::class, 'privasi'])->name('privasi');
+        Route::patch('privasi', [PengaturanController::class, 'perbaruiPrivasi'])->name('privasi.update');
+    });
     Route::post('/event/{id}/suka', [EventController::class, 'suka'])->whereNumber('id')->name('event.suka');
     Route::get('/post/{id}/edit', [PostController::class, 'edit'])->whereNumber('id')->name('post.edit');
     Route::put('/post/{id}', [PostController::class, 'update'])->whereNumber('id')->name('post.update');

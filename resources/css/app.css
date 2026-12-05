@@ -416,3 +416,65 @@ body {
 .is-invalid {
     border-color: #e11d48 !important;
 }
+
+/* ==========================================================================
+   Tema gelap (diatur di Pengaturan > Tema tampilan)
+   Atribut data-aktif diisi oleh script di layouts/app.blade.php
+   ========================================================================== */
+html[data-aktif="gelap"] {
+    color-scheme: dark;
+}
+
+html[data-aktif="gelap"] body {
+    background-color: #121212;
+    color: #e5e5e5;
+}
+
+html[data-aktif="gelap"] .bg-white,
+html[data-aktif="gelap"] .bg-white\/90 {
+    background-color: #1c1c1c;
+}
+
+html[data-aktif="gelap"] .bg-neutral-50 {
+    background-color: #1f1f1f;
+}
+
+html[data-aktif="gelap"] .bg-neutral-100 {
+    background-color: #2a2a2a;
+}
+
+html[data-aktif="gelap"] .bg-neutral-200 {
+    background-color: #333333;
+}
+
+html[data-aktif="gelap"] .hover\:bg-neutral-50:hover {
+    background-color: #262626;
+}
+
+html[data-aktif="gelap"] .text-neutral-900 {
+    color: #f5f5f5;
+}
+
+html[data-aktif="gelap"] .text-neutral-700 {
+    color: #d4d4d4;
+}
+
+html[data-aktif="gelap"] .text-neutral-600 {
+    color: #bdbdbd;
+}
+
+html[data-aktif="gelap"] .text-neutral-500 {
+    color: #a3a3a3;
+}
+
+html[data-aktif="gelap"] .border-neutral-100 {
+    border-color: #2a2a2a;
+}
+
+html[data-aktif="gelap"] .border-neutral-200 {
+    border-color: #333333;
+}
+
+html[data-aktif="gelap"] .border-neutral-300 {
+    border-color: #444444;
+}

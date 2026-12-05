@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth"
+    data-tema="{{ auth()->check() ? auth()->user()->nilaiPengaturan('tema') : 'sistem' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +12,16 @@
         <link href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <script>
+            (function () {
+                var tema = document.documentElement.dataset.tema;
+                if (!tema || tema === 'sistem') {
+                    tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang';
+                }
+                document.documentElement.dataset.aktif = tema;
+            })();
+        </script>
     </head>
 
     <body class="min-h-screen flex flex-col font-sans text-neutral-900 antialiased">

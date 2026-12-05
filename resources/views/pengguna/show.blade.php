@@ -12,10 +12,12 @@
 
             <div class="min-w-0 flex-1">
                 <h1 class="truncate text-lg font-bold text-neutral-900">{{ $pengguna->name }}</h1>
-                <p class="mt-0.5 truncate text-xs text-neutral-500">{{ $pengguna->prodi ?? '-' }}</p>
-                <p class="truncate text-xs text-neutral-500">
-                    {{ $pengguna->kampus ?? '-' }} · {{ $pengguna->kota ?? '-' }}
-                </p>
+                @if ($pengguna->nilaiPengaturan('tampilkan_detail_profil'))
+                    <p class="mt-0.5 truncate text-xs text-neutral-500">{{ $pengguna->prodi ?? '-' }}</p>
+                    <p class="truncate text-xs text-neutral-500">
+                        {{ $pengguna->kampus ?? '-' }} · {{ $pengguna->kota ?? '-' }}
+                    </p>
+                @endif
             </div>
         </div>
 

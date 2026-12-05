@@ -1,6 +1,6 @@
 @php
     $jumlahNotifikasiBelumDibaca = auth()->check()
-        ? collect(App\Support\DummyData::notifikasi())->where('dibaca', false)->count()
+        ? collect(auth()->user()->notifikasiTerfilter(App\\Support\\DummyData::notifikasi()))->where('dibaca', false)->count()
         : 0;
         
     $menu = [
