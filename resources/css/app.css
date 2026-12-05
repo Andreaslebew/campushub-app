@@ -478,3 +478,113 @@ html[data-aktif="gelap"] .border-neutral-200 {
 html[data-aktif="gelap"] .border-neutral-300 {
     border-color: #444444;
 }
+
+/* ==========================================================================
+   Perbaikan tema gelap: teks dan latar yang belum ter-mapping
+   ========================================================================== */
+
+/* Teks yang tadinya gelap tetap gelap di tema gelap */
+html[data-aktif="gelap"] .text-black,
+html[data-aktif="gelap"] .text-gray-900,
+html[data-aktif="gelap"] .text-slate-900,
+html[data-aktif="gelap"] .text-zinc-900 {
+    color: #f5f5f5;
+}
+
+html[data-aktif="gelap"] .text-gray-800,
+html[data-aktif="gelap"] .text-slate-800,
+html[data-aktif="gelap"] .text-zinc-800 {
+    color: #e5e5e5;
+}
+
+html[data-aktif="gelap"] .text-gray-700,
+html[data-aktif="gelap"] .text-slate-700,
+html[data-aktif="gelap"] .text-zinc-700 {
+    color: #d4d4d4;
+}
+
+html[data-aktif="gelap"] .text-gray-600,
+html[data-aktif="gelap"] .text-slate-600,
+html[data-aktif="gelap"] .text-zinc-600 {
+    color: #bdbdbd;
+}
+
+html[data-aktif="gelap"] .text-gray-500,
+html[data-aktif="gelap"] .text-slate-500,
+html[data-aktif="gelap"] .text-zinc-500,
+html[data-aktif="gelap"] .text-neutral-400 {
+    color: #a3a3a3;
+}
+
+/* Latar terang lain (gray, slate, zinc, neutral) menjadi gelap */
+html[data-aktif="gelap"] .bg-gray-50,
+html[data-aktif="gelap"] .bg-slate-50,
+html[data-aktif="gelap"] .bg-zinc-50 {
+    background-color: #1f1f1f;
+}
+
+html[data-aktif="gelap"] .bg-gray-100,
+html[data-aktif="gelap"] .bg-slate-100,
+html[data-aktif="gelap"] .bg-zinc-100 {
+    background-color: #2a2a2a;
+}
+
+html[data-aktif="gelap"] .bg-gray-200,
+html[data-aktif="gelap"] .bg-slate-200,
+html[data-aktif="gelap"] .bg-zinc-200 {
+    background-color: #333333;
+}
+
+html[data-aktif="gelap"] .bg-neutral-50 {
+    background-color: #1f1f1f;
+}
+
+html[data-aktif="gelap"] .bg-neutral-100 {
+    background-color: #2a2a2a;
+}
+
+html[data-aktif="gelap"] .bg-neutral-200 {
+    background-color: #333333;
+}
+
+/* Hover yang memakai latar atau teks terang di tema gelap */
+html[data-aktif="gelap"] .hover\:bg-white:hover,
+html[data-aktif="gelap"] .hover\:bg-neutral-50:hover,
+html[data-aktif="gelap"] .hover\:bg-neutral-100:hover {
+    background-color: #262626;
+}
+
+html[data-aktif="gelap"] .hover\:text-white:hover {
+    color: #ffffff;
+}
+
+/* Jika ada elemen teks putih di latar putih, beri latar gelap */
+html[data-aktif="gelap"] .bg-white\/80,
+html[data-aktif="gelap"] .bg-white\/90,
+html[data-aktif="gelap"] .bg-white\/95 {
+    background-color: rgba(28, 28, 28, 0.95);
+}
+
+/* Form: input, select, textarea, dan opsi dropdown */
+html[data-aktif="gelap"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html[data-aktif="gelap"] select,
+html[data-aktif="gelap"] textarea {
+    background-color: #242424;
+    color: #f5f5f5;
+    border-color: #444444;
+}
+
+html[data-aktif="gelap"] input::placeholder,
+html[data-aktif="gelap"] textarea::placeholder {
+    color: #7a7a7a;
+}
+
+html[data-aktif="gelap"] option {
+    background-color: #242424;
+    color: #f5f5f5;
+}
+
+/* Teks putih yang berada di latar putih: paksa latar gelap */
+html[data-aktif="gelap"] .text-white:not([class*="bg-"]) {
+    color: #f5f5f5;
+}
