@@ -108,6 +108,7 @@ Route::middleware(['auth', 'admin.only'])->prefix('admin')->name('admin.')->grou
     // Banding
     Route::get('/banding', [AdminBandingController::class, 'index'])->name('banding');
     Route::patch('/banding/{id}', [AdminBandingController::class, 'putuskan'])->whereNumber('id')->name('banding.putuskan');
+    Route::get('/banding/lampiran/{id}', [AdminBandingController::class, 'unduhLampiran'])->whereNumber('id')->name('banding.lampiran');
 
     // Kota, kampus, dan statistik
     Route::get('/wilayah', [AdminWilayahController::class, 'index'])->name('wilayah');

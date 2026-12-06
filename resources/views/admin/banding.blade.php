@@ -29,6 +29,17 @@
 
             <div class="rounded-xl bg-neutral-50 p-3">
                 <p class="text-xs font-semibold text-neutral-500">Pembelaan pengguna</p>
+                @if ($item->lampiran->isNotEmpty())
+                    <div class="space-y-1">
+                        <p class="text-xs font-semibold text-neutral-500">Lampiran bukti</p>
+                        @foreach ($item->lampiran as $file)
+                            <a href="{{ route('admin.banding.lampiran', $file->id) }}"
+                                class="block text-sm text-blue-600 hover:underline">
+                                {{ $file->nama_asli }} ({{ number_format($file->ukuran / 1024, 0) }} KB)
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
                 <p class="mt-1 whitespace-pre-line text-sm text-neutral-800">{{ $item->banding_isi }}</p>
             </div>
 

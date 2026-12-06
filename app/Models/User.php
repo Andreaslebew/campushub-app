@@ -58,11 +58,31 @@ class User extends Authenticatable
         return $this->status_akun !== 'aktif';
     }
 
+    /**
+     * Tindakan suspend yang masih berlaku, termasuk yang dijadwalkan untuk dihapus.
+     */
+    public function tindakanSuspendAktif(): ?TindakanModerasi
+    {
+        return TindakanModerasi::where('user_id', $this->id)
+            ->where('jenis', TindakanModerasi::JENIS_SUSPEND)
+            ->where('status', TindakanModerasi::STATUS_BERLAKU)
+            ->latest('id')
+            ->first();
+    }
+
     public function pesanStatusAkun(): string
     {
-        return $this->status_akun === 'dihapus'
-            ? 'Akunmu telah dihapus oleh admin.'
-            : 'Akunmu disuspend oleh admin.';
+        if ($this->status_akun === 'dihapus') {
+            return 'Akunmu telah dihapus oleh admin.';
+        }
+
+        $tindakan = $this->tindakanSuspendAktif();
+
+        if ($tindakan?->hapus_pada) {
+            return "Akunmu disuspend dan akan dihapus pada {$tindakan->waktuHapus()}.";
+        }
+
+        return 'Akunmu disuspend oleh admin.';
     }
 
     public function posts(): HasMany
@@ -101,7 +121,7 @@ class User extends Authenticatable
                 fn (Builder $query) => $query->where('tipe', '!=', Notifikasi::TIPE_SUKA)
             );
     }
-    
+
     public function jumlahNotifikasiBelumDibaca(): int
     {
         return (int) $this->notifikasiUntukDitampilkan()->whereNull('dibaca_pada')->count();

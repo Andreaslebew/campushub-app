@@ -26,9 +26,16 @@
         </p>
     </div>
 
+    @php $tindakanAktif = $pengguna->tindakanSuspendAktif(); @endphp
+
     @if ($pengguna->tidakAktif())
         <div class="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-5">
-            <p class="text-sm font-bold text-rose-700">Akun {{ $pengguna->status_akun === 'dihapus' ? 'dihapus' : 'disuspend' }}</p>
+            <p class="text-sm font-bold text-rose-700">
+                {{ $pengguna->status_akun === 'dihapus' ? 'Akun dihapus' : 'Akun disuspend' }}
+            </p>
+            @if ($tindakanAktif?->hapus_pada)
+                <p class="text-sm text-rose-700">Akan dihapus otomatis pada {{ $tindakanAktif->waktuHapus() }}.</p>
+            @endif
             <p class="text-sm text-rose-700">Alasan: {{ $pengguna->alasan_tindakan }}</p>
             <form method="POST" action="{{ route('admin.pengguna.aktifkan', $pengguna->id) }}">
                 @csrf
@@ -42,16 +49,25 @@
             onsubmit="return confirm('Jalankan tindakan sekarang? Pengguna akan langsung diberi tahu.')"
             class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5">
             @csrf
-            <h3 class="text-sm font-bold text-neutral-900">Tindakan langsung</h3>
-            <p class="text-xs text-neutral-500">Berlaku seketika. Pengguna menerima notifikasi dan bisa mengajukan banding.</p>
+            <h3 class="text-sm font-bold text-neutral-900">Tindakan</h3>
+            <p class="text-xs text-neutral-500">
+                Suspend berlaku seketika dan pengguna bisa membanding. Pilih "suspend lalu hapus" untuk menjadwalkan penghapusan.
+                Banding hanya bisa diajukan sebelum jadwal penghapusan.
+            </p>
 
             <div>
                 <label for="tindakan" class="block text-xs font-medium text-neutral-700">Tindakan</label>
                 <select id="tindakan" name="tindakan"
                     class="mt-1 block w-full rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">
-                    <option value="suspend" @selected(old('tindakan') === 'suspend')>Suspend akun</option>
-                    <option value="hapus" @selected(old('tindakan') === 'hapus')>Hapus akun</option>
+                    <option value="suspend" @selected(old('tindakan') === 'suspend')>Suspend saja</option>
+                    <option value="suspend_hapus" @selected(old('tindakan') === 'suspend_hapus')>Suspend lalu hapus (dijadwalkan)</option>
                 </select>
+            </div>
+
+            <div>
+                <label for="tenggang_hari" class="block text-xs font-medium text-neutral-700">Dihapus setelah (hari), jika memilih hapus</label>
+                <input id="tenggang_hari" name="tenggang_hari" type="number" min="1" max="30" value="{{ old('tenggang_hari', 3) }}"
+                    class="mt-1 block w-full rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">
             </div>
 
             <div>
@@ -65,7 +81,7 @@
             </button>
         </form>
     @endif
-
+    
     <section class="space-y-3">
         <h2 class="text-sm font-bold text-neutral-900">Riwayat tindakan</h2>
 

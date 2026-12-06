@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Notifikasi;
 use App\Models\Post;
 use App\Models\TindakanModerasi;
+use App\Models\BandingLampiran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class AdminBandingController extends Controller
 {
@@ -24,7 +27,7 @@ class AdminBandingController extends Controller
         $status = (string) $request->query('status', TindakanModerasi::BANDING_MENUNGGU);
         $status = in_array($status, self::STATUS, true) ? $status : TindakanModerasi::BANDING_MENUNGGU;
 
-        $banding = TindakanModerasi::with(['user', 'post'])
+        $banding = TindakanModerasi::with(['user', 'post', 'lampiran'])
             ->where('banding_status', $status)
             ->latest('banding_pada')
             ->paginate(20)
@@ -93,5 +96,12 @@ class AdminBandingController extends Controller
             'status_akun' => 'aktif',
             'alasan_tindakan' => null,
         ])->save();
+    }
+
+    public function unduhLampiran(int $id): Response
+    {
+        $lampiran = BandingLampiran::findOrFail($id);
+
+        return Storage::disk('local')->download($lampiran->path, $lampiran->nama_asli);
     }
 }
