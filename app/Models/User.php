@@ -95,9 +95,13 @@ class User extends Authenticatable
             ->when(
                 ! (bool) $this->nilaiPengaturan('notif_balasan'),
                 fn (Builder $query) => $query->where('tipe', '!=', Notifikasi::TIPE_KOMENTAR)
+            )
+            ->when(
+                ! (bool) $this->nilaiPengaturan('notif_suka'),
+                fn (Builder $query) => $query->where('tipe', '!=', Notifikasi::TIPE_SUKA)
             );
     }
-
+    
     public function jumlahNotifikasiBelumDibaca(): int
     {
         return (int) $this->notifikasiUntukDitampilkan()->whereNull('dibaca_pada')->count();

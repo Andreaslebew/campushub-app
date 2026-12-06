@@ -1,8 +1,46 @@
-<div class="rounded-2xl border border-neutral-200 bg-white p-4">
-    <div class="flex flex-wrap items-center gap-2 text-sm">
-        <span class="font-bold text-neutral-900">{{ $komentar['penulis'] }}</span>
-        <span class="text-neutral-500">· {{ $komentar['waktu'] }}</span>
+@php
+    $bukaEdit = isset($komentar['id']) && $errors->getBag('edit_'.$komentar['id'])->any();
+@endphp
+
+<div id="komentar-{{ $komentar['id'] ?? '' }}" class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-neutral-900">{{ $komentar['penulis'] }}</span>
+            <span class="text-neutral-500">· {{ $komentar['waktu'] }}{{ !empty($komentar['diedit']) ? ' · diedit' : '' }}</span>
+        </div>
+
+        @if (!empty($komentar['milik_saya']))
+            <button type="button" data-toggle-edit="{{ $komentar['id'] }}"
+                class="text-xs font-semibold text-neutral-500 hover:text-neutral-900">Edit</button>
+        @endif
     </div>
+
+    @if (!empty($komentar['milik_saya']))
+        <form id="form-edit-{{ $komentar['id'] }}" method="POST"
+            action="{{ route('post.komentar.update', [$postId, $komentar['id']]) }}"
+            class="mt-2 space-y-2 {{ $bukaEdit ? '' : 'hidden' }}">
+            @csrf
+            @method('PATCH')
+
+            <textarea name="isi" rows="3" maxlength="1000" required
+                class="w-full rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">{{ $bukaEdit ? old('isi') : $komentar['isi'] }}</textarea>
+
+            @error('isi', 'edit_'.$komentar['id'])
+                <p class="text-xs text-rose-600">{{ $message }}</p>
+            @enderror
+
+            <div class="flex gap-2">
+                <button type="submit"
+                    class="rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-700">
+                    Simpan
+                </button>
+                <button type="button" data-toggle-edit="{{ $komentar['id'] }}"
+                    class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-900">
+                    Batal
+                </button>
+            </div>
+        </form>
+    @endif
 
     @if (!empty($komentar['isi']))
         <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-neutral-800">{{ $komentar['isi'] }}</p>
@@ -39,3 +77,15 @@
         </div>
     @endif
 </div>
+
+@once
+    <script>
+        document.addEventListener('click', function (e) {
+            var tombol = e.target.closest('[data-toggle-edit]');
+            if (!tombol) return;
+
+            var form = document.getElementById('form-edit-' + tombol.dataset.toggleEdit);
+            if (form) form.classList.toggle('hidden');
+        });
+    </script>
+@endonce

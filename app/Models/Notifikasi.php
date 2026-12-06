@@ -9,6 +9,8 @@ class Notifikasi extends Model
 {
     public const TIPE_KOMENTAR = 'komentar';
 
+    public const TIPE_SUKA = 'suka';
+
     public const TIPE_PERINGATAN = 'peringatan';
 
     public const TIPE_BANDING = 'banding';
@@ -17,7 +19,9 @@ class Notifikasi extends Model
 
     protected $table = 'notifikasi';
 
-    protected $fillable = ['user_id', 'tipe', 'pesan', 'post_id', 'tindakan_moderasi_id', 'dibaca_pada'];
+    protected $fillable = [
+        'user_id', 'pelaku_id', 'tipe', 'pesan', 'post_id', 'tindakan_moderasi_id', 'dibaca_pada',
+    ];
 
     protected function casts(): array
     {
@@ -31,6 +35,11 @@ class Notifikasi extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function pelaku(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'pelaku_id');
+    }
+
     public function post(): BelongsTo
     {
         return $this->belongsTo(Post::class);
@@ -41,10 +50,17 @@ class Notifikasi extends Model
         return $this->belongsTo(TindakanModerasi::class, 'tindakan_moderasi_id');
     }
 
-    public static function kirim(User $penerima, string $tipe, string $pesan, ?int $postId = null, ?int $tindakanId = null): self
-    {
+    public static function kirim(
+        User $penerima,
+        string $tipe,
+        string $pesan,
+        ?int $postId = null,
+        ?int $tindakanId = null,
+        ?int $pelakuId = null,
+    ): self {
         return self::create([
             'user_id' => $penerima->id,
+            'pelaku_id' => $pelakuId,
             'tipe' => $tipe,
             'pesan' => $pesan,
             'post_id' => $postId,

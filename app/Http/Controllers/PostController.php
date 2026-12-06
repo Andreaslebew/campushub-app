@@ -6,6 +6,7 @@ use App\Support\DummyData;
 use App\Models\Post;
 use App\Models\KomentarPost;
 use App\Models\Notifikasi;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -88,6 +89,7 @@ class PostController extends Controller
                 Notifikasi::TIPE_KOMENTAR,
                 Auth::user()->name.' membalas postinganmu: '.Str::limit($data['isi'] ?? 'mengirim lampiran', 80),
                 postId: $post->id,
+                pelakuId: Auth::id(),
             );
         }
         
@@ -257,12 +259,52 @@ class PostController extends Controller
 
         if (count($perubahan['attached']) > 0) {
             $post->increment('suka');
-        } elseif ($post->suka > 0) {
+
+            if ($post->user_id && $post->user_id !== $user->id) {
+                Notifikasi::kirim(
+                    $post->user,
+                    Notifikasi::TIPE_SUKA,
+                    "{$user->name} menyukai postinganmu.",
+                    postId: $post->id,
+                    pelakuId: $user->id,
+                );
+            }
+        } 
+        
+        elseif ($post->suka > 0) {
             $post->decrement('suka');
+
+            Notifikasi::where('user_id', $post->user_id)
+                ->where('tipe', Notifikasi::TIPE_SUKA)
+                ->where('post_id', $post->id)
+                ->where('pelaku_id', $user->id)
+                ->delete();
         }
 
         return back();
     }    
+    
+    public function updateKomentar(Request $request, int $id, int $komentar): RedirectResponse
+    {
+        $item = KomentarPost::where('post_id', $id)->findOrFail($komentar);
+        abort_if($item->user_id !== Auth::id(), 403);
+
+        $data = $request->validateWithBag('edit_'.$komentar, [
+            'isi' => ['required', 'string', 'max:1000'],
+        ], [
+            'isi.required' => 'Balasan tidak boleh kosong.',
+            'isi.max' => 'Balasan maksimal 1000 karakter.',
+        ]);
+
+        $item->forceFill([
+            'isi' => $data['isi'],
+            'diedit_pada' => now(),
+        ])->save();
+
+        return redirect(route('post.show', $id).'#komentar-'.$komentar)
+            ->with('sukses', 'Balasan berhasil diperbarui.');
+    }
+    
     public function edit(int $id)
     {
         $post = Post::findOrFail($id);

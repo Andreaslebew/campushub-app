@@ -77,7 +77,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/banding/{id}', [BandingController::class, 'store'])->whereNumber('id')->name('banding.store');
     Route::post('/event/{id}/komentar', [EventController::class, 'komentar'])->whereNumber('id')->name('event.komentar');
     Route::post('/post/{id}/komentar', [PostController::class, 'komentar'])->whereNumber('id')->name('post.komentar');
-});
+    Route::patch('/post/{id}/komentar/{komentar}', [PostController::class, 'updateKomentar'])
+        ->whereNumber(['id', 'komentar'])
+        ->name('post.komentar.update');
+    });
 
 Route::get('/dashboard', function () {
     return view('dashboard');
