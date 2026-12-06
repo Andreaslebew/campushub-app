@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Support\DummyData;
 use App\Models\Post;
+use App\Models\KomentarPost;
+use App\Models\Notifikasi;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,14 +17,19 @@ class PostController extends Controller
         $post = collect(DummyData::posts())->firstWhere('id', $id);
         abort_if(! $post, 404);
 
-        $komentar = array_merge(DummyData::komentar($id), session("komentar.$id", []));
+        $komentar = KomentarPost::with('user')
+            ->where('post_id', $id)
+            ->oldest()
+            ->get()
+            ->map(fn (KomentarPost $item) => $item->keArray())
+            ->all();
 
         return view('post.show', compact('post', 'komentar'));
     }
 
     public function komentar(Request $request, int $id)
     {
-        abort_if(! collect(DummyData::posts())->firstWhere('id', $id), 404);
+        $post = Post::findOrFail($id);
 
         $data = $request->validate([
             'isi' => 'required|string|max:1000',
@@ -62,18 +70,27 @@ class PostController extends Controller
             $lokasiNama = ! empty($data['lokasi_nama']) ? trim($data['lokasi_nama']) : $lokasiRaw;
         }
 
-        $daftar = session("komentar.$id", []);
-        $daftar[] = [
-            'penulis' => Auth::check() ? Auth::user()->name : 'Anda',
+        KomentarPost::create([
+            'post_id' => $post->id,
+            'user_id' => Auth::id(),
             'isi' => $data['isi'] ?? '',
-            'waktu' => 'baru saja',
             'foto' => $fotoPath,
             'video' => $videoPath,
             'lokasi' => $lokasiUrl,
             'lokasi_nama' => $lokasiNama,
-        ];
-        session(["komentar.$id" => $daftar]);
+        ]);
 
+        $post->increment('komentar');
+
+        if ($post->user && $post->user_id !== Auth::id()) {
+            Notifikasi::kirim(
+                $post->user,
+                Notifikasi::TIPE_KOMENTAR,
+                Auth::user()->name.' membalas postinganmu: '.Str::limit($data['isi'] ?? 'mengirim lampiran', 80),
+                postId: $post->id,
+            );
+        }
+        
         $redirectParams = ['id' => $id];
         if ($request->filled('from')) {
             $redirectParams['from'] = $request->input('from');

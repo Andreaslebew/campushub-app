@@ -2,32 +2,77 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\DummyData;
+use App\Models\Notifikasi;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class NotifikasiController extends Controller
 {
     public function index()
     {
-        /** @var array<int, array{id: int, tipe: string, pesan: string, waktu: string, dibaca: bool, post_id: int|null}> $notifikasi */
-        $notifikasi = auth()->user()->notifikasiTerfilter(DummyData::notifikasi());
+        $notifikasi = auth()->user()->notifikasiUntukDitampilkan()
+            ->latest('id')
+            ->take(100)
+            ->get()
+            ->map(fn (Notifikasi $item) => $this->keArray($item))
+            ->all();
 
         return view('notifikasi', compact('notifikasi'));
     }
 
+    /**
+     * Dipanggil berkala oleh browser untuk notifikasi real-time tanpa refresh halaman.
+     */
+    public function terbaru(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $sejak = (int) $request->query('sejak', 0);
+
+        $baru = $user->notifikasiUntukDitampilkan()
+            ->where('id', '>', $sejak)
+            ->oldest('id')
+            ->get()
+            ->map(fn (Notifikasi $item) => $this->keArray($item))
+            ->values();
+
+        return response()->json([
+            'jumlah_belum_dibaca' => $user->jumlahNotifikasiBelumDibaca(),
+            'id_terakhir' => (int) $user->notifikasiUntukDitampilkan()->max('id'),
+            'baru' => $baru,
+        ]);
+    }
+
     public function baca(int $id)
     {
-        $sudahDibaca = session('notifikasi_dibaca', []);
-        if (! in_array($id, $sudahDibaca, true)) {
-            $sudahDibaca[] = $id;
-            session(['notifikasi_dibaca' => $sudahDibaca]);
+        $notif = auth()->user()->notifikasi()->findOrFail($id);
+
+        if (! $notif->dibaca_pada) {
+            $notif->forceFill(['dibaca_pada' => now()])->save();
         }
 
-        $notif = collect(DummyData::notifikasi())->firstWhere('id', $id);
-        $postId = $notif['post_id'] ?? 1;
+        if ($notif->tindakan_moderasi_id) {
+            return redirect()->route('banding.show', $notif->tindakan_moderasi_id);
+        }
 
-        return redirect()->route('post.show', [
-            'id' => $postId,
-            'from' => route('notifikasi').'#notif-'.$id,
-        ]);
+        if ($notif->post_id) {
+            return redirect()->route('post.show', [
+                'id' => $notif->post_id,
+                'from' => route('notifikasi').'#notif-'.$notif->id,
+            ]);
+        }
+
+        return redirect()->route('notifikasi');
+    }
+
+    private function keArray(Notifikasi $item): array
+    {
+        return [
+            'id' => $item->id,
+            'tipe' => $item->tipe,
+            'pesan' => $item->pesan,
+            'waktu' => $item->created_at->diffForHumans(),
+            'dibaca' => $item->dibaca_pada !== null,
+            'post_id' => $item->post_id,
+        ];
     }
 }

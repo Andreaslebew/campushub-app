@@ -1,8 +1,8 @@
 @php
     $jumlahNotifikasiBelumDibaca = auth()->check()
-        ? collect(auth()->user()->notifikasiTerfilter(App\Support\DummyData::notifikasi()))->where('dibaca', false)->count()
+        ? auth()->user()->jumlahNotifikasiBelumDibaca()
         : 0;
-        
+
     $menuSamping = [
         ['url' => url('/'),                                                   'aktif' => request()->is('/', 'kota*', 'kampus*'), 'ikon' => 'home',    'label' => 'Beranda'],
         ['url' => route('cari'),                                              'aktif' => request()->is('cari*'),                 'ikon' => 'search',  'label' => 'Pencarian'],
@@ -55,11 +55,12 @@
 
             <span>{{ $item['label'] }}</span>
 
-            @if ($item['ikon'] === 'bell' && $jumlahNotifikasiBelumDibaca > 0)
-                <span class="sidebar-nav-badge">
+            @if ($item['ikon'] === 'bell')
+                <span data-lencana-notifikasi
+                    class="sidebar-nav-badge {{ $jumlahNotifikasiBelumDibaca > 0 ? '' : 'hidden' }}">
                     {{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}
                 </span>
-            @endif
+            @endif        
         </a>
     @endforeach
 </aside>

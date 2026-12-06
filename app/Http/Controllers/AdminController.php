@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\LaporanPost;
 use App\Models\Post;
 use App\Models\User;
+use App\Models\Notifikasi;
+use App\Models\TindakanModerasi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -44,23 +46,45 @@ class AdminController extends Controller
     }
 
     /**
-     * Menghapus postingan beserta file lampirannya. Laporan terkait ikut terhapus.
+     * Menghapus postingan sementara (bisa dipulihkan jika banding diterima).
+     * Pengguna langsung diberi notifikasi berisi alasan.
      */
-    public function hapusPostingan(int $id): RedirectResponse
+    public function hapusPostingan(Request $request, int $id): RedirectResponse
     {
+        $data = $request->validate([
+            'alasan' => ['required', 'string', 'max:500'],
+        ], [
+            'alasan.required' => 'Alasan penghapusan wajib diisi.',
+        ]);
+
         $post = Post::findOrFail($id);
 
-        foreach (['foto', 'video'] as $lampiran) {
-            if ($post->{$lampiran} && File::exists(public_path($post->{$lampiran}))) {
-                File::delete(public_path($post->{$lampiran}));
+        DB::transaction(function () use ($post, $data) {
+            $post->delete();
+
+            if (! $post->user_id) {
+                return;
             }
-        }
 
-        $post->delete();
+            $tindakan = TindakanModerasi::create([
+                'user_id' => $post->user_id,
+                'post_id' => $post->id,
+                'jenis' => TindakanModerasi::JENIS_POSTINGAN,
+                'alasan' => $data['alasan'],
+            ]);
 
-        return redirect()->route('admin.postingan')->with('sukses', 'Postingan berhasil dihapus.');
+            Notifikasi::kirim(
+                $post->user,
+                Notifikasi::TIPE_PERINGATAN,
+                "Postinganmu dihapus oleh admin. Alasan: {$data['alasan']}",
+                tindakanId: $tindakan->id,
+            );
+        });
+
+        return redirect()->route('admin.postingan')
+            ->with('sukses', 'Postingan dihapus. Pengguna sudah diberi tahu dan bisa mengajukan banding.');
     }
-
+    
     public function laporan(Request $request): View
     {
         $status = $request->query('status', LaporanPost::STATUS_MENUNGGU);

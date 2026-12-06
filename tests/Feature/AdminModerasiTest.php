@@ -37,11 +37,11 @@ test('admin bisa menghapus postingan beserta laporannya', function () {
     ]);
 
     $this->actingAs($admin)
-        ->delete(route('admin.postingan.destroy', $post->id))
+        ->delete(route('admin.postingan.destroy', $post->id), ['alasan' => 'Spam'])
         ->assertRedirect(route('admin.postingan'));
 
-    $this->assertDatabaseMissing('posts', ['id' => $post->id]);
-    $this->assertDatabaseMissing('laporan_posts', ['post_id' => $post->id]);
+    $this->assertSoftDeleted('posts', ['id' => $post->id]);
+    $this->assertDatabaseHas('laporan_posts', ['post_id' => $post->id]);
 });
 
 test('user biasa tidak bisa menghapus postingan', function () {

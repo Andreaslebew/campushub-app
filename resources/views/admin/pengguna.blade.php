@@ -11,7 +11,7 @@
         <select name="status" onchange="this.form.submit()"
             class="rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">
             <option value="">Semua</option>
-            <option value="peringatan" @selected($status === 'peringatan')>Diperingatkan</option>
+            <option value="dihapus" @selected($status === 'dihapus')>Dihapus</option>
             <option value="suspend" @selected($status === 'suspend')>Disuspend</option>
         </select>
     </form>
@@ -30,9 +30,9 @@
 
                 @if ($item->status_akun === 'suspend')
                     <span class="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600">Disuspend</span>
-                @elseif ($item->tindakan_dijadwalkan)
-                    <span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">Diperingatkan</span>
-                @endif
+                @elseif ($item->status_akun === 'dihapus')
+                    <span class="shrink-0 rounded-full bg-neutral-200 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700">Dihapus</span>
+                @endif            
             </a>
         @empty
             <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">

@@ -6,6 +6,7 @@
         ['url' => route('admin.pengguna'), 'label' => 'Pengguna', 'aktif' => request()->routeIs('admin.pengguna*')],
         ['url' => route('admin.wilayah'), 'label' => 'Kota & Kampus', 'aktif' => request()->routeIs('admin.wilayah*')],
         ['url' => route('admin.statistik'), 'label' => 'Statistik', 'aktif' => request()->routeIs('admin.statistik')],
+        ['url' => route('admin.banding'), 'label' => 'Banding', 'aktif' => request()->routeIs('admin.banding*')],  
     ];
 @endphp
 

@@ -15,6 +15,8 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\AdminPenggunaController;
 use App\Http\Controllers\AdminWilayahController;
+use App\Http\Controllers\AdminBandingController;
+use App\Http\Controllers\BandingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -69,7 +71,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/event/{id}/edit', [EventController::class, 'edit'])->whereNumber('id')->name('event.edit');
     Route::put('/event/{id}', [EventController::class, 'update'])->whereNumber('id')->name('event.update');
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
+    Route::get('/notifikasi/terbaru', [NotifikasiController::class, 'terbaru'])->name('notifikasi.terbaru');
     Route::get('/notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->whereNumber('id')->name('notifikasi.baca');
+    Route::get('/banding/{id}', [BandingController::class, 'show'])->whereNumber('id')->name('banding.show');
+    Route::post('/banding/{id}', [BandingController::class, 'store'])->whereNumber('id')->name('banding.store');
     Route::post('/event/{id}/komentar', [EventController::class, 'komentar'])->whereNumber('id')->name('event.komentar');
     Route::post('/post/{id}/komentar', [PostController::class, 'komentar'])->whereNumber('id')->name('post.komentar');
 });
@@ -90,14 +95,16 @@ Route::middleware(['auth', 'admin.only'])->prefix('admin')->name('admin.')->grou
     Route::delete('/postingan/{id}', [AdminController::class, 'hapusPostingan'])->whereNumber('id')->name('postingan.destroy');
     Route::get('/laporan', [AdminController::class, 'laporan'])->name('laporan');
     Route::patch('/laporan/{id}', [AdminController::class, 'perbaruiLaporan'])->whereNumber('id')->name('laporan.update');
-    
+
     // Manajemen pengguna
     Route::get('/pengguna', [AdminPenggunaController::class, 'index'])->name('pengguna');
     Route::get('/pengguna/{id}', [AdminPenggunaController::class, 'show'])->whereNumber('id')->name('pengguna.show');
-    Route::post('/pengguna/{id}/peringatan', [AdminPenggunaController::class, 'peringatan'])->whereNumber('id')->name('pengguna.peringatan');
-    Route::delete('/pengguna/{id}/peringatan', [AdminPenggunaController::class, 'batalkanPeringatan'])->whereNumber('id')->name('pengguna.peringatan.batal');
-    Route::post('/pengguna/{id}/eksekusi', [AdminPenggunaController::class, 'eksekusi'])->whereNumber('id')->name('pengguna.eksekusi');
+    Route::post('/pengguna/{id}/tindak', [AdminPenggunaController::class, 'tindak'])->whereNumber('id')->name('pengguna.tindak');
     Route::post('/pengguna/{id}/aktifkan', [AdminPenggunaController::class, 'aktifkan'])->whereNumber('id')->name('pengguna.aktifkan');
+
+    // Banding
+    Route::get('/banding', [AdminBandingController::class, 'index'])->name('banding');
+    Route::patch('/banding/{id}', [AdminBandingController::class, 'putuskan'])->whereNumber('id')->name('banding.putuskan');
 
     // Kota, kampus, dan statistik
     Route::get('/wilayah', [AdminWilayahController::class, 'index'])->name('wilayah');

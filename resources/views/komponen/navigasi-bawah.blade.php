@@ -1,8 +1,8 @@
 @php
     $jumlahNotifikasiBelumDibaca = auth()->check()
-        ? collect(auth()->user()->notifikasiTerfilter(App\Support\DummyData::notifikasi()))->where('dibaca', false)->count()
+        ? auth()->user()->jumlahNotifikasiBelumDibaca()
         : 0;
-        
+
     $menu = [
         ['url' => url('/'),                                                   'aktif' => request()->is('/', 'kota*', 'kampus*'), 'ikon' => 'home'],
         ['url' => route('cari'),                                              'aktif' => request()->is('cari*'),       'ikon' => 'search'],
@@ -39,9 +39,10 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
                     @if ($jumlahNotifikasiBelumDibaca > 0)
-                        <span class="absolute right-[calc(50%-14px)] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white">
+                        <span data-lencana-notifikasi
+                            class="{{ $jumlahNotifikasiBelumDibaca > 0 ? '' : 'hidden' }} absolute right-[calc(50%-14px)] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white">
                             {{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}
-                        </span>
+                        </span>                    
                     @endif
 
                 @else

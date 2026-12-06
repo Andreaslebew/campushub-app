@@ -21,9 +21,9 @@ class LaporanPost extends Model
 
     public function post(): BelongsTo
     {
-        return $this->belongsTo(Post::class);
+        return $this->belongsTo(Post::class)->withTrashed();
     }
-
+    
     public function pelapor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

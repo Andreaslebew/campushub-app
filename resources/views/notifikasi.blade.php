@@ -16,7 +16,7 @@
     </div>
 
     @forelse ($notifikasi as $item)
-        <a href="{{ $item['tipe'] === 'peringatan' ? route('akun.index') : route('notifikasi.baca', $item['id']) }}"
+        <a href="{{ route('notifikasi.baca', $item['id']) }}"
             id="notif-{{ $item['id'] }}"
             class="scroll-mt-24 flex items-start gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3.5 transition hover:border-neutral-400 hover:bg-neutral-50 active:bg-neutral-100
             {{ ! $item['dibaca'] ? 'border-l-4 border-l-neutral-900' : '' }}">

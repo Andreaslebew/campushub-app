@@ -122,11 +122,11 @@
                 @endif
 
                 @auth
-                    @if (auth()->user()->teksPeringatan())
+                    @if (session('gagal'))
                         <div class="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                            {{ auth()->user()->teksPeringatan() }}
+                            {{ session('gagal') }}
                         </div>
-                    @endif
+                    @endif                
                 @endauth
                 
                 @yield('content')
@@ -174,5 +174,60 @@
                 }
             })();
         </script>
+
+        @auth
+        <script>
+            (function () {
+                var urlTerbaru = @json(route('notifikasi.terbaru'));
+                var urlNotifikasi = @json(url('/notifikasi'));
+                var sejak = {{ (int) auth()->user()->notifikasiUntukDitampilkan()->max('id') }};
+                var lencana = document.querySelectorAll('[data-lencana-notifikasi]');
+
+                function perbaruiLencana(jumlah) {
+                    lencana.forEach(function (el) {
+                        el.textContent = jumlah > 9 ? '9+' : jumlah;
+                        el.classList.toggle('hidden', jumlah === 0);
+                    });
+                }
+
+                function tampilkanToast(item) {
+                    var toast = document.createElement('a');
+                    toast.href = urlNotifikasi + '/' + item.id + '/baca';
+                    toast.className = 'fixed left-1/2 top-16 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm shadow-lg';
+
+                    var judul = document.createElement('p');
+                    judul.className = 'font-semibold text-neutral-900';
+                    judul.textContent = item.tipe === 'komentar' ? 'Balasan baru' : 'Notifikasi baru';
+
+                    var isi = document.createElement('p');
+                    isi.className = 'mt-0.5 line-clamp-2 text-neutral-600';
+                    isi.textContent = item.pesan;
+
+                    toast.append(judul, isi);
+                    document.body.appendChild(toast);
+                    setTimeout(function () { toast.remove(); }, 8000);
+                }
+
+                function cekNotifikasi() {
+                    if (document.hidden) return;
+
+                    fetch(urlTerbaru + '?sejak=' + sejak, {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin'
+                    })
+                        .then(function (res) { return res.ok ? res.json() : null; })
+                        .then(function (data) {
+                            if (!data) return;
+                            perbaruiLencana(data.jumlah_belum_dibaca);
+                            data.baru.forEach(tampilkanToast);
+                            sejak = Math.max(sejak, data.id_terakhir);
+                        })
+                        .catch(function () {});
+                }
+
+                setInterval(cekNotifikasi, 5000);
+            })();
+        </script>
+        @endauth
     </body>
 </html>

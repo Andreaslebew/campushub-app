@@ -30,13 +30,17 @@
                 </div>
 
                 <form method="POST" action="{{ route('admin.postingan.destroy', $post->id) }}"
-                    onsubmit="return confirm('Hapus postingan ini secara permanen?')" class="shrink-0">
+                    onsubmit="return confirm('Hapus postingan ini? Pengguna akan diberi tahu dan bisa membanding.')"
+                    class="shrink-0 w-48 space-y-2">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-600 hover:text-white">
+                    <input type="text" name="alasan" required maxlength="500" placeholder="Alasan penghapusan"
+                        class="w-full rounded-xl border-neutral-300 text-xs placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0">
+                    <button type="submit"
+                        class="w-full rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-600 hover:text-white">
                         Hapus
                     </button>
-                </form>
+                </form>            
             </article>
         @empty
             <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
