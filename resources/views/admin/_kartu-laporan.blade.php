@@ -40,6 +40,13 @@
             @endif
         @endforeach
 
+        @if ($laporan->post->user_id)
+            <a href="{{ route('admin.pengguna.show', $laporan->post->user_id) }}"
+                class="rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold text-neutral-700 hover:border-neutral-900">
+                Kelola pengguna
+            </a>
+        @endif
+
         <form method="POST" action="{{ route('admin.postingan.destroy', $laporan->post->id) }}"
             onsubmit="return confirm('Hapus postingan ini secara permanen?')" class="ml-auto">
             @csrf

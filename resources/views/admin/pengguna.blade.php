@@ -1,0 +1,46 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="space-y-5">
+    <h1 class="text-xl font-bold text-neutral-900">Panel Admin</h1>
+    @include('admin._menu')
+
+    <form method="GET" action="{{ route('admin.pengguna') }}" class="flex gap-2">
+        <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama, email, atau NIM..."
+            class="min-w-0 flex-1 rounded-xl border-neutral-300 text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0">
+        <select name="status" onchange="this.form.submit()"
+            class="rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">
+            <option value="">Semua</option>
+            <option value="peringatan" @selected($status === 'peringatan')>Diperingatkan</option>
+            <option value="suspend" @selected($status === 'suspend')>Disuspend</option>
+        </select>
+    </form>
+
+    <p class="text-xs text-neutral-500">Diurutkan dari pengguna yang paling banyak dilaporkan.</p>
+
+    <div class="space-y-3">
+        @forelse ($pengguna as $item)
+            <a href="{{ route('admin.pengguna.show', $item->id) }}"
+                class="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 transition hover:border-neutral-400">
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-bold text-neutral-900">{{ $item->name }}</p>
+                    <p class="truncate text-xs text-neutral-500">{{ $item->kampus ?? '-' }} · {{ $item->kota ?? '-' }}</p>
+                    <p class="mt-1 text-xs text-neutral-500">{{ $item->laporan_total }} laporan · {{ $item->laporan_ditindak }} ditindak</p>
+                </div>
+
+                @if ($item->status_akun === 'suspend')
+                    <span class="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600">Disuspend</span>
+                @elseif ($item->tindakan_dijadwalkan)
+                    <span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">Diperingatkan</span>
+                @endif
+            </a>
+        @empty
+            <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
+                Pengguna tidak ditemukan.
+            </div>
+        @endforelse
+    </div>
+
+    {{ $pengguna->links() }}
+</div>
+@endsection

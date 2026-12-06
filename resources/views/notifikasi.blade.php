@@ -16,17 +16,21 @@
     </div>
 
     @forelse ($notifikasi as $item)
-        <a href="{{ route('notifikasi.baca', $item['id']) }}"
+        <a href="{{ $item['tipe'] === 'peringatan' ? route('akun.index') : route('notifikasi.baca', $item['id']) }}"
             id="notif-{{ $item['id'] }}"
             class="scroll-mt-24 flex items-start gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3.5 transition hover:border-neutral-400 hover:bg-neutral-50 active:bg-neutral-100
             {{ ! $item['dibaca'] ? 'border-l-4 border-l-neutral-900' : '' }}">
 
             {{-- Ikon tipe notifikasi --}}
             <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full
-                {{ $item['tipe'] === 'suka' ? 'bg-rose-100 text-rose-500' : 'bg-blue-100 text-blue-500' }}">
+                {{ $item['tipe'] === 'suka' ? 'bg-rose-100 text-rose-500' : ($item['tipe'] === 'peringatan' ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-500') }}">
                 @if ($item['tipe'] === 'suka')
                     <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.49-2.02-4.5-4.5-4.5-1.74 0-3.25 1-4 2.46C12.75 4.75 11.24 3.75 9.5 3.75 7.02 3.75 5 5.76 5 8.25c0 4.5 7 11.25 7 11.25s7-6.75 7-11.25z" />
+                    </svg>
+                @elseif ($item['tipe'] === 'peringatan')
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                     </svg>
                 @else
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -34,7 +38,7 @@
                     </svg>
                 @endif
             </div>
-
+            
             {{-- Pesan --}}
             <div class="min-w-0 flex-1">
                 <p class="text-sm {{ ! $item['dibaca'] ? 'font-semibold text-neutral-900' : 'text-neutral-700' }}">

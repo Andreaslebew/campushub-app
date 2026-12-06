@@ -110,10 +110,21 @@ class DummyData
         return count($dasar) + count($sesi);
     }
 
+    /**
+     * Pengguna yang sedang login sebagai model User (untuk bantuan editor).
+     *
+     *@return \App\Models\User|null
+     */
+    private static function penggunaLogin()
+    {
+        return auth()->user();
+    }
+
     public static function posts(): array
     {
-        $idDisukai = auth()->check()
-            ? auth()->user()->postsDisukai()->pluck('posts.id')->all()
+        $pengguna = self::penggunaLogin();
+        $idDisukai = $pengguna
+            ? $pengguna->postsDisukai()->pluck('posts.id')->all()
             : [];
 
         return \App\Models\Post::query()
@@ -221,7 +232,7 @@ class DummyData
      */
     public static function sesuaiForum(array $item, ?string $scope): bool
     {
-        $pengguna = auth()->user();
+        $pengguna = self::penggunaLogin();
 
         if (! $scope || ! $pengguna) {
             return true;
@@ -339,6 +350,19 @@ class DummyData
             ],
         ];
 
+        $peringatan = self::penggunaLogin()?->teksPeringatan();
+
+        if ($peringatan) {
+            array_unshift($daftar, [
+                'id' => 0,
+                'tipe' => 'peringatan',
+                'pesan' => $peringatan,
+                'waktu' => 'Peringatan dari admin',
+                'dibaca' => false,
+                'post_id' => null,
+            ]);
+        }
+
         return array_map(function ($item) use ($sudahDibaca) {
             if (in_array($item['id'], $sudahDibaca, true)) {
                 $item['dibaca'] = true;
@@ -355,18 +379,18 @@ class DummyData
 
     public static function daftarKota(): array
     {
-        return array_keys(config('akademik.kota'));
+        return \App\Models\Kota::orderBy('nama')->pluck('nama')->all();
     }
 
     public static function daftarKampus(): array
     {
-        return array_values(array_unique(array_merge(...array_values(config('akademik.kota')))));
+        return \App\Models\Kampus::orderBy('nama')->pluck('nama')->all();
     }
-    
+
     public static function filterPosts(array $posts, Request $request, ?string $scope = null): array
     {
         $q = strtolower(trim((string) $request->query('q', '')));
-        $prodiSaya = $request->boolean('hanya_prodi') ? auth()->user()?->prodi : null;
+        $prodiSaya = $request->boolean('hanya_prodi') ? self::penggunaLogin()?->prodi : null;
         $urut = $request->query('urut', 'teramai');
 
         $hasil = array_values(array_filter($posts, function ($p) use ($q, $prodiSaya, $scope) {

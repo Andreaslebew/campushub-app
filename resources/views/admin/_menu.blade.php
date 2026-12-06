@@ -3,6 +3,9 @@
         ['url' => route('admin.dashboard'), 'label' => 'Ringkasan', 'aktif' => request()->routeIs('admin.dashboard')],
         ['url' => route('admin.laporan'), 'label' => 'Laporan', 'aktif' => request()->routeIs('admin.laporan*')],
         ['url' => route('admin.postingan'), 'label' => 'Postingan', 'aktif' => request()->routeIs('admin.postingan*')],
+        ['url' => route('admin.pengguna'), 'label' => 'Pengguna', 'aktif' => request()->routeIs('admin.pengguna*')],
+        ['url' => route('admin.wilayah'), 'label' => 'Kota & Kampus', 'aktif' => request()->routeIs('admin.wilayah*')],
+        ['url' => route('admin.statistik'), 'label' => 'Statistik', 'aktif' => request()->routeIs('admin.statistik')],
     ];
 @endphp
 

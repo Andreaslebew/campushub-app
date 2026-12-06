@@ -120,6 +120,15 @@
                         {{ session('sukses') }}
                     </div>
                 @endif
+
+                @auth
+                    @if (auth()->user()->teksPeringatan())
+                        <div class="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                            {{ auth()->user()->teksPeringatan() }}
+                        </div>
+                    @endif
+                @endauth
+                
                 @yield('content')
             </main>
             

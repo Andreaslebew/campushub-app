@@ -13,6 +13,8 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PenggunaController;
+use App\Http\Controllers\AdminPenggunaController;
+use App\Http\Controllers\AdminWilayahController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -88,6 +90,24 @@ Route::middleware(['auth', 'admin.only'])->prefix('admin')->name('admin.')->grou
     Route::delete('/postingan/{id}', [AdminController::class, 'hapusPostingan'])->whereNumber('id')->name('postingan.destroy');
     Route::get('/laporan', [AdminController::class, 'laporan'])->name('laporan');
     Route::patch('/laporan/{id}', [AdminController::class, 'perbaruiLaporan'])->whereNumber('id')->name('laporan.update');
+    
+    // Manajemen pengguna
+    Route::get('/pengguna', [AdminPenggunaController::class, 'index'])->name('pengguna');
+    Route::get('/pengguna/{id}', [AdminPenggunaController::class, 'show'])->whereNumber('id')->name('pengguna.show');
+    Route::post('/pengguna/{id}/peringatan', [AdminPenggunaController::class, 'peringatan'])->whereNumber('id')->name('pengguna.peringatan');
+    Route::delete('/pengguna/{id}/peringatan', [AdminPenggunaController::class, 'batalkanPeringatan'])->whereNumber('id')->name('pengguna.peringatan.batal');
+    Route::post('/pengguna/{id}/eksekusi', [AdminPenggunaController::class, 'eksekusi'])->whereNumber('id')->name('pengguna.eksekusi');
+    Route::post('/pengguna/{id}/aktifkan', [AdminPenggunaController::class, 'aktifkan'])->whereNumber('id')->name('pengguna.aktifkan');
+
+    // Kota, kampus, dan statistik
+    Route::get('/wilayah', [AdminWilayahController::class, 'index'])->name('wilayah');
+    Route::post('/wilayah/kota', [AdminWilayahController::class, 'simpanKota'])->name('wilayah.kota.store');
+    Route::patch('/wilayah/kota/{id}', [AdminWilayahController::class, 'ubahKota'])->whereNumber('id')->name('wilayah.kota.update');
+    Route::delete('/wilayah/kota/{id}', [AdminWilayahController::class, 'hapusKota'])->whereNumber('id')->name('wilayah.kota.destroy');
+    Route::post('/wilayah/kota/{id}/kampus', [AdminWilayahController::class, 'simpanKampus'])->whereNumber('id')->name('wilayah.kampus.store');
+    Route::patch('/wilayah/kampus/{id}', [AdminWilayahController::class, 'ubahKampus'])->whereNumber('id')->name('wilayah.kampus.update');
+    Route::delete('/wilayah/kampus/{id}', [AdminWilayahController::class, 'hapusKampus'])->whereNumber('id')->name('wilayah.kampus.destroy');
+    Route::get('/statistik', [AdminWilayahController::class, 'statistik'])->name('statistik');
 });
 
 require __DIR__.'/auth.php';

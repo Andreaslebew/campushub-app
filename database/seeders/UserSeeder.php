@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Kampus;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -21,9 +22,9 @@ class UserSeeder extends Seeder
 
         // Tiga mahasiswa untuk setiap kampus, supaya setiap forum kampus ada isinya
         foreach (config('akademik.kota') as $daftarKampus) {
-            foreach ($daftarKampus as $kampus) {
+            foreach (Kampus::pluck('nama') as $kampus) {
                 User::factory()->count(3)->kampus($kampus)->create();
-            }
+            }        
         }
     }
 }

@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Models\Kampus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -38,21 +39,20 @@ class UserFactory extends Factory
     }
 
     /**
-     * Mahasiswa dari kampus tertentu. Kota diambil otomatis dari config agar selalu cocok.
+     * Mahasiswa dari kampus tertentu. Kota diambil otomatis dari database agar selalu cocok.
      */
     public function kampus(string $kampus): static
     {
-        $kota = collect(config('akademik.kota'))
-            ->search(fn (array $daftarKampus) => in_array($kampus, $daftarKampus, true))
-            ?? throw new \InvalidArgumentException("Kampus tidak ditemukan di config/akademik.php: {$kampus}");
+        $data = Kampus::with('kota')->where('nama', $kampus)->first()
+            ?? throw new \InvalidArgumentException("Kampus tidak ditemukan di database: {$kampus}");
 
         return $this->state(fn () => [
-            'kampus' => $kampus,
-            'kota' => $kota,
+            'kampus' => $data->nama,
+            'kota' => $data->kota->nama,
             'prodi' => fake()->randomElement(config('akademik.prodi')),
         ]);
     }
-
+    
     /**
      * Indicate that the model's email address should be unverified.
      */

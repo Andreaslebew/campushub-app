@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Kota;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,9 +21,11 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
+        $kampusPerKota = Kota::peta();
+
         return view('auth.register', [
-            'daftarKota' => array_keys(config('akademik.kota')),
-            'kampusPerKota' => config('akademik.kota'),
+            'daftarKota' => array_keys($kampusPerKota),
+            'kampusPerKota' => $kampusPerKota,
             'daftarProdi' => config('akademik.prodi'),
         ]);
     }
@@ -32,14 +35,15 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $kampusPerKota = Kota::peta();
         $kotaTerpilih = (string) $request->input('kota', '');
-        $kampusDiKotaTerpilih = config('akademik.kota')[$kotaTerpilih] ?? [];
+        $kampusDiKotaTerpilih = $kampusPerKota[$kotaTerpilih] ?? [];
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'nim' => ['required', 'string', 'max:20', 'unique:'.User::class.',nim'],
             'prodi' => ['required', 'string', Rule::in(config('akademik.prodi'))],
-            'kota' => ['required', 'string', Rule::in(array_keys(config('akademik.kota')))],
+            'kota' => ['required', 'string', Rule::in(array_keys($kampusPerKota))],
             'kampus' => ['required', 'string', Rule::in($kampusDiKotaTerpilih)],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
