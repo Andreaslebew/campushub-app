@@ -183,4 +183,4 @@ Anda boleh menggunakan, menyalin, mengubah, dan membagikan kode ini untuk tujuan
 
 Lisensi ini bukan lisensi open source menurut definisi OSI karena membatasi penggunaan komersial.
 
-Required Notice: Copyright 2026 [NAMA ANDA]
+Required Notice: Copyright 2026 Andreas
