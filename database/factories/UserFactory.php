@@ -54,6 +54,17 @@ class UserFactory extends Factory
     }
     
     /**
+     * Setiap akun hasil factory dibuat aktif. status_akun sengaja tidak masuk $fillable
+     * (agar tidak bisa diubah lewat form), jadi diisi langsung di model sebelum disimpan.
+     */
+    public function configure(): static
+    {
+        return $this->afterMaking(function (User $user) {
+            $user->status_akun ??= 'aktif';
+        });
+    }
+    
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

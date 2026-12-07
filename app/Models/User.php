@@ -55,7 +55,7 @@ class User extends Authenticatable
      */
     public function tidakAktif(): bool
     {
-        return $this->status_akun !== 'aktif';
+        return ($this->status_akun ?? 'aktif') !== 'aktif';
     }
 
     /**
