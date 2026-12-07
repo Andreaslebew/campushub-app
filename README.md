@@ -1,58 +1,186 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Campushub
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Campushub adalah platform forum dan informasi kampus untuk mahasiswa. Pengguna dapat membagikan postingan, berdiskusi di forum kampus dan kota, mengikuti event, serta melaporkan konten yang melanggar aturan. Admin memiliki panel khusus untuk moderasi, pengelolaan pengguna, dan pengelolaan wilayah (kota dan kampus).
 
-## About Laravel
+> **Status: Dalam pengembangan.** Sebagian fitur sudah berjalan dengan database, sedangkan sebagian halaman masih menampilkan data contoh. Lihat [Status Fitur](#status-fitur).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Daftar Isi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [Fitur](#fitur)
+- [Status Fitur](#status-fitur)
+- [Teknologi](#teknologi)
+- [Persyaratan](#persyaratan)
+- [Instalasi](#instalasi)
+- [Konfigurasi](#konfigurasi)
+- [Akun Admin](#akun-admin)
+- [Menjalankan Test](#menjalankan-test)
+- [Struktur Proyek](#struktur-proyek)
+- [Kontribusi](#kontribusi)
+- [Lisensi](#lisensi)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+**Pengguna**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Registrasi, login, verifikasi email, dan reset kata sandi
+- Membuat, mengedit, dan menghapus postingan
+- Menyukai dan berkomentar pada postingan
+- Forum berdasarkan kampus dan kota, dengan filter
+- Melihat dan mengikuti event, termasuk menyukai dan berkomentar
+- Pencarian konten
+- Melaporkan postingan yang melanggar aturan
+- Mengajukan banding jika postingan dihapus atau akun dibekukan
+- Notifikasi dalam aplikasi (balasan komentar dan peringatan admin), tanpa refresh halaman
+- Profil dan pengaturan (notifikasi, tema, privasi)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Admin**
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Dashboard ringkasan
+- Moderasi postingan dan komentar
+- Penanganan laporan dari pengguna
+- Pengelolaan pengguna: membekukan, menghapus, dan mengaktifkan kembali akun
+- Peninjauan dan keputusan banding
+- Pengelolaan kota dan kampus
+- Statistik
 
-## Agentic Development
+## Status Fitur
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Bagian | Status | Keterangan |
+|---|---|---|
+| Autentikasi | Berjalan | Menggunakan database |
+| Profil dan pengaturan | Berjalan | Menggunakan database |
+| Panel admin | Berjalan | Menggunakan database |
+| Laporan dan banding | Berjalan | Menggunakan database |
+| Notifikasi dalam aplikasi | Berjalan | Browser memeriksa notifikasi baru setiap 5 detik, memperbarui badge, dan menampilkan toast tanpa refresh halaman |
+| Membuat dan mengedit postingan | Sebagian | Tersimpan ke database, tetapi halaman daftar dan detail masih memakai data contoh |
+| Forum kampus dan kota | Data contoh | Menggunakan `app/Support/DummyData.php` |
+| Event | Data contoh | Menggunakan `app/Support/DummyData.php` |
+| Pencarian | Data contoh | Menggunakan `app/Support/DummyData.php` |
+| Halaman akun dan profil pengguna lain | Data contoh | Menggunakan `app/Support/DummyData.php` |
+
+## Teknologi
+
+- **Backend:** Laravel 13, PHP 8.3+
+- **Frontend:** Blade, Tailwind CSS 4, Alpine.js, Vite
+- **Database:** SQLite (bawaan), dapat diganti MySQL atau PostgreSQL
+- **Testing:** Pest dan PHPUnit
+
+## Persyaratan
+
+- PHP 8.3 atau lebih baru, dengan ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, dan `curl`
+- Composer
+- Node.js dan npm
+
+## Instalasi
+
+1. Clone repositori dan masuk ke folder proyek.
+
+   ```bash
+   git clone https://github.com/USERNAME/campushub.git
+   cd campushub
+   ```
+
+2. Instal dependensi PHP.
+
+   ```bash
+   composer install
+   ```
+
+3. Salin file konfigurasi lingkungan dan buat kunci aplikasi.
+
+   ```bash
+   cp .env.example .env          # Windows CMD: copy .env.example .env
+   php artisan key:generate
+   ```
+
+4. Buat file database SQLite.
+
+   ```bash
+   touch database/database.sqlite   # Windows CMD: type nul > database\database.sqlite
+   ```
+
+5. Jalankan migrasi. Data contoh bersifat opsional.
+
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
+
+6. Instal dan build aset frontend.
+
+   ```bash
+   npm install --ignore-scripts
+   npm run build
+   ```
+
+7. Jalankan server pengembangan.
+
+   ```bash
+   php artisan serve
+   ```
+
+   Buka `http://localhost:8000` di browser.
+
+Untuk pengembangan dengan pembaruan otomatis pada CSS dan JavaScript, jalankan `npm run dev` di terminal terpisah. Jika aplikasi memakai unggahan file, jalankan juga `php artisan storage:link`.
+
+## Konfigurasi
+
+Variabel berikut dapat diatur di file `.env`.
+
+| Variabel | Keterangan | Default |
+|---|---|---|
+| `ADMIN_EMAIL` | Email akun admin yang dibuat oleh migrasi | `admin@campushub.test` |
+| `ADMIN_PASSWORD` | Kata sandi akun admin | `ganti-kata-sandi-ini` |
+| `DB_CONNECTION` | Jenis database | `sqlite` |
+
+Isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD` sebelum menjalankan `php artisan migrate`. Akun admin hanya dibuat saat migrasi dijalankan, sehingga perubahan setelahnya tidak otomatis memperbarui akun yang sudah ada.
+
+## Akun Admin
+
+Setelah login, admin dapat mengakses panel di `/admin`.
+
+Akun contoh dari `php artisan db:seed`:
+
+- Email: `demo@campushub.test`
+- Kata sandi: `password`
+
+**Jangan gunakan kata sandi default pada lingkungan yang dapat diakses publik.**
+
+## Menjalankan Test
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Test berada di `tests/Feature` dan mencakup autentikasi, profil, filter forum, dan moderasi admin. Test untuk halaman statistik, wilayah, dan banding masih perlu ditambahkan.
 
-## Contributing
+## Struktur Proyek
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+app/
+├── Http/Controllers/       Logika halaman pengguna dan admin
+├── Http/Middleware/        AdminOnly, CekStatusAkun
+├── Models/                 Post, User, Kampus, Kota, LaporanPost, Notifikasi, dan lainnya
+└── Support/DummyData.php   Data contoh sementara
+config/akademik.php         Daftar program studi dan wilayah
+database/
+├── migrations/             Struktur tabel dan akun admin
+└── seeders/                Data contoh
+resources/views/            Tampilan Blade, termasuk folder admin/
+routes/web.php              Seluruh rute aplikasi
+tests/Feature/              Test otomatis
+```
 
-## Code of Conduct
+## Kontribusi
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Kontribusi diterima melalui *issue* dan *pull request*. Sebelum membuka *pull request*, pastikan `php artisan test` berjalan tanpa kegagalan.
 
-## Security Vulnerabilities
+## Lisensi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Proyek ini dilisensikan di bawah [PolyForm Noncommercial License 1.0.0](LICENSE).
 
-## License
+Anda boleh menggunakan, menyalin, mengubah, dan membagikan kode ini untuk tujuan non-komersial, misalnya pembelajaran, penelitian, dan proyek pribadi. Penggunaan komersial memerlukan izin tertulis dari pemilik hak cipta.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Lisensi ini bukan lisensi open source menurut definisi OSI karena membatasi penggunaan komersial.
+
+Required Notice: Copyright 2026 Andreas
