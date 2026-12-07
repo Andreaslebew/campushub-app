@@ -17,6 +17,7 @@ use App\Http\Controllers\AdminPenggunaController;
 use App\Http\Controllers\AdminWilayahController;
 use App\Http\Controllers\AdminBandingController;
 use App\Http\Controllers\BandingController;
+use App\Http\Controllers\KelolaKontenController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -68,6 +69,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/event/{id}/suka', [EventController::class, 'suka'])->whereNumber('id')->name('event.suka');
     Route::get('/post/{id}/edit', [PostController::class, 'edit'])->whereNumber('id')->name('post.edit');
     Route::put('/post/{id}', [PostController::class, 'update'])->whereNumber('id')->name('post.update');
+    Route::delete('/post/{id}', [KelolaKontenController::class, 'hapusPostingan'])->whereNumber('id')->name('post.destroy');
     Route::get('/event/{id}/edit', [EventController::class, 'edit'])->whereNumber('id')->name('event.edit');
     Route::put('/event/{id}', [EventController::class, 'update'])->whereNumber('id')->name('event.update');
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
@@ -77,10 +79,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/banding/{id}', [BandingController::class, 'store'])->whereNumber('id')->name('banding.store');
     Route::post('/event/{id}/komentar', [EventController::class, 'komentar'])->whereNumber('id')->name('event.komentar');
     Route::post('/post/{id}/komentar', [PostController::class, 'komentar'])->whereNumber('id')->name('post.komentar');
-    Route::patch('/post/{id}/komentar/{komentar}', [PostController::class, 'updateKomentar'])
+    Route::patch('/post/{id}/komentar/{komentar}', [KelolaKontenController::class, 'updateKomentar'])
         ->whereNumber(['id', 'komentar'])
         ->name('post.komentar.update');
-    });
+    Route::delete('/post/{id}/komentar/{komentar}', [KelolaKontenController::class, 'hapusKomentar'])
+        ->whereNumber(['id', 'komentar'])
+        ->name('post.komentar.destroy');
+});
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -96,6 +101,7 @@ Route::middleware(['auth', 'admin.only'])->prefix('admin')->name('admin.')->grou
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/postingan', [AdminController::class, 'postingan'])->name('postingan');
     Route::delete('/postingan/{id}', [AdminController::class, 'hapusPostingan'])->whereNumber('id')->name('postingan.destroy');
+    Route::delete('/komentar/{id}', [AdminController::class, 'hapusKomentar'])->whereNumber('id')->name('komentar.destroy');
     Route::get('/laporan', [AdminController::class, 'laporan'])->name('laporan');
     Route::patch('/laporan/{id}', [AdminController::class, 'perbaruiLaporan'])->whereNumber('id')->name('laporan.update');
 

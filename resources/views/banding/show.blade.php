@@ -25,10 +25,12 @@
             </p>
         @endif
 
-        @if ($tindakan->post)
+        @if ($tindakan->kontenTerkait())
             <div class="mt-3 rounded-xl bg-neutral-50 p-3">
-                <p class="text-xs font-semibold text-neutral-500">Isi postingan</p>
-                <p class="mt-1 whitespace-pre-line text-sm text-neutral-800">{{ $tindakan->post->konten }}</p>
+                <p class="text-xs font-semibold text-neutral-500">
+                    {{ $tindakan->jenis === 'hapus_komentar' ? 'Isi balasan' : 'Isi postingan' }}
+                </p>
+                <p class="mt-1 whitespace-pre-line text-sm text-neutral-800">{{ $tindakan->kontenTerkait() }}</p>
             </div>
         @endif
 
@@ -41,6 +43,7 @@
 
     @if ($tindakan->bisaBanding())
         <form method="POST" action="{{ route('banding.store', $tindakan->id) }}" enctype="multipart/form-data"
+            onsubmit="return confirm('Kirim banding ini? Setelah dikirim, kamu tidak bisa mengubahnya.')"
             class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5">
             @csrf
             <h2 class="text-sm font-bold text-neutral-900">Ajukan banding</h2>

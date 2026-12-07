@@ -11,6 +11,8 @@ class TindakanModerasi extends Model
 {
     public const JENIS_POSTINGAN = 'hapus_postingan';
 
+    public const JENIS_KOMENTAR = 'hapus_komentar';
+
     public const JENIS_SUSPEND = 'suspend';
 
     /** Jenis lama, tetap dipertahankan agar data yang sudah ada tetap terbaca. */
@@ -30,7 +32,7 @@ class TindakanModerasi extends Model
 
     protected $table = 'tindakan_moderasi';
 
-    protected $fillable = ['user_id', 'post_id', 'jenis', 'alasan', 'status', 'hapus_pada'];
+    protected $fillable = ['user_id', 'post_id', 'komentar_id', 'jenis', 'alasan', 'status', 'hapus_pada'];
 
     protected function casts(): array
     {
@@ -51,26 +53,38 @@ class TindakanModerasi extends Model
         return $this->belongsTo(Post::class)->withTrashed();
     }
 
+    public function komentar(): BelongsTo
+    {
+        return $this->belongsTo(KomentarPost::class, 'komentar_id')->withTrashed();
+    }
+
     public function lampiran(): HasMany
     {
         return $this->hasMany(BandingLampiran::class, 'tindakan_moderasi_id');
     }
 
     /**
-     * Banding hanya bisa diajukan saat akun masih disuspend dan belum melewati jadwal penghapusan.
+     * Banding bisa diajukan selama tindakan masih berlaku dan belum diputuskan.
+     * Untuk suspend, banding ditutup setelah jadwal penghapusan lewat.
      */
     public function bisaBanding(): bool
     {
-        return $this->jenis === self::JENIS_SUSPEND
-            && $this->status === self::STATUS_BERLAKU
-            && $this->banding_status === null
-            && ($this->hapus_pada === null || $this->hapus_pada->isFuture());
+        if ($this->status !== self::STATUS_BERLAKU || $this->banding_status !== null) {
+            return false;
+        }
+
+        if ($this->jenis === self::JENIS_SUSPEND) {
+            return $this->hapus_pada === null || $this->hapus_pada->isFuture();
+        }
+
+        return in_array($this->jenis, [self::JENIS_POSTINGAN, self::JENIS_KOMENTAR], true);
     }
 
     public function labelJenis(): string
     {
         return match ($this->jenis) {
             self::JENIS_POSTINGAN => 'Postingan dihapus',
+            self::JENIS_KOMENTAR => 'Balasan dihapus',
             self::JENIS_SUSPEND => $this->hapus_pada ? 'Akun disuspend dan dijadwalkan dihapus' : 'Akun disuspend',
             self::JENIS_HAPUS_AKUN => 'Akun dihapus',
         };
@@ -84,6 +98,18 @@ class TindakanModerasi extends Model
             self::BANDING_DITOLAK => 'Banding ditolak',
             default => 'Belum dibanding',
         };
+    }
+
+    /**
+     * Isi postingan atau balasan yang terkena tindakan, untuk ditampilkan ke admin dan pengguna.
+     */
+    public function kontenTerkait(): ?string
+    {
+        if ($this->komentar) {
+            return $this->komentar->isi;
+        }
+
+        return $this->post?->konten;
     }
 
     public function waktuHapus(): string

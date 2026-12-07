@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KomentarPost;
 use App\Models\LaporanPost;
-use App\Models\Post;
-use App\Models\User;
 use App\Models\Notifikasi;
+use App\Models\Post;
 use App\Models\TindakanModerasi;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -84,7 +85,48 @@ class AdminController extends Controller
         return redirect()->route('admin.postingan')
             ->with('sukses', 'Postingan dihapus. Pengguna sudah diberi tahu dan bisa mengajukan banding.');
     }
-    
+
+    /**
+     * Menghapus balasan sementara (bisa dipulihkan jika banding diterima).
+     */
+    public function hapusKomentar(Request $request, int $id): RedirectResponse
+    {
+        $data = $request->validate([
+            'alasan' => ['required', 'string', 'max:500'],
+        ], [
+            'alasan.required' => 'Alasan penghapusan wajib diisi.',
+        ]);
+
+        $komentar = KomentarPost::with('post')->findOrFail($id);
+
+        DB::transaction(function () use ($komentar, $data) {
+            $komentar->delete();
+            $komentar->post?->decrement('komentar');
+
+            if (! $komentar->user_id) {
+                return;
+            }
+
+            $tindakan = TindakanModerasi::create([
+                'user_id' => $komentar->user_id,
+                'post_id' => $komentar->post_id,
+                'komentar_id' => $komentar->id,
+                'jenis' => TindakanModerasi::JENIS_KOMENTAR,
+                'alasan' => $data['alasan'],
+            ]);
+
+            Notifikasi::kirim(
+                $komentar->user,
+                Notifikasi::TIPE_PERINGATAN,
+                "Balasanmu dihapus oleh admin. Alasan: {$data['alasan']}",
+                postId: $komentar->post_id,
+                tindakanId: $tindakan->id,
+            );
+        });
+
+        return back()->with('sukses', 'Balasan dihapus. Pengguna sudah diberi tahu dan bisa mengajukan banding.');
+    }
+
     public function laporan(Request $request): View
     {
         $status = $request->query('status', LaporanPost::STATUS_MENUNGGU);

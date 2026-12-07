@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BandingLampiran;
+use App\Models\KomentarPost;
 use App\Models\Notifikasi;
 use App\Models\Post;
 use App\Models\TindakanModerasi;
-use App\Models\BandingLampiran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ class AdminBandingController extends Controller
         $status = (string) $request->query('status', TindakanModerasi::BANDING_MENUNGGU);
         $status = in_array($status, self::STATUS, true) ? $status : TindakanModerasi::BANDING_MENUNGGU;
 
-        $banding = TindakanModerasi::with(['user', 'post', 'lampiran'])
+        $banding = TindakanModerasi::with(['user', 'post', 'komentar', 'lampiran'])
             ->where('banding_status', $status)
             ->latest('banding_pada')
             ->paginate(20)
@@ -37,7 +38,7 @@ class AdminBandingController extends Controller
     }
 
     /**
-     * Admin memutuskan banding. Jika diterima, postingan atau akun dipulihkan.
+     * Admin memutuskan banding. Jika diterima, postingan, balasan, atau akun dipulihkan.
      */
     public function putuskan(Request $request, int $id): RedirectResponse
     {
@@ -51,19 +52,30 @@ class AdminBandingController extends Controller
         ]);
 
         $diterima = $data['keputusan'] === 'terima';
-        $tujuan = $tindakan->jenis === TindakanModerasi::JENIS_POSTINGAN ? 'Postinganmu' : 'Akunmu';
 
-        DB::transaction(function () use ($tindakan, $data, $diterima, $tujuan) {
-            $tindakan->forceFill([
+        DB::transaction(function () use ($tindakan, $data, $diterima) {
+            $perubahan = [
                 'banding_status' => $diterima ? TindakanModerasi::BANDING_DITERIMA : TindakanModerasi::BANDING_DITOLAK,
                 'status' => $diterima ? TindakanModerasi::STATUS_DIBATALKAN : TindakanModerasi::STATUS_BERLAKU,
                 'diputuskan_pada' => now(),
                 'catatan_admin' => $data['catatan_admin'] ?? null,
-            ])->save();
+            ];
+
+            if ($diterima) {
+                $perubahan['hapus_pada'] = null;
+            }
+
+            $tindakan->forceFill($perubahan)->save();
 
             if ($diterima) {
                 $this->pulihkan($tindakan);
             }
+
+            $tujuan = match ($tindakan->jenis) {
+                TindakanModerasi::JENIS_POSTINGAN => 'Postinganmu',
+                TindakanModerasi::JENIS_KOMENTAR => 'Balasanmu',
+                default => 'Akunmu',
+            };
 
             $pesan = $diterima
                 ? "Bandinganmu diterima. {$tujuan} dipulihkan."
@@ -84,6 +96,13 @@ class AdminBandingController extends Controller
         return back()->with('sukses', 'Keputusan banding disimpan dan pengguna sudah diberi tahu.');
     }
 
+    public function unduhLampiran(int $id): Response
+    {
+        $lampiran = BandingLampiran::findOrFail($id);
+
+        return Storage::disk('local')->download($lampiran->path, $lampiran->nama_asli);
+    }
+
     private function pulihkan(TindakanModerasi $tindakan): void
     {
         if ($tindakan->jenis === TindakanModerasi::JENIS_POSTINGAN) {
@@ -92,16 +111,20 @@ class AdminBandingController extends Controller
             return;
         }
 
+        if ($tindakan->jenis === TindakanModerasi::JENIS_KOMENTAR) {
+            $komentar = KomentarPost::withTrashed()->whereKey($tindakan->komentar_id)->first();
+
+            if ($komentar) {
+                $komentar->restore();
+                Post::whereKey($komentar->post_id)->increment('komentar');
+            }
+
+            return;
+        }
+
         $tindakan->user->forceFill([
             'status_akun' => 'aktif',
             'alasan_tindakan' => null,
         ])->save();
-    }
-
-    public function unduhLampiran(int $id): Response
-    {
-        $lampiran = BandingLampiran::findOrFail($id);
-
-        return Storage::disk('local')->download($lampiran->path, $lampiran->nama_asli);
     }
 }

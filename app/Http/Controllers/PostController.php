@@ -283,28 +283,7 @@ class PostController extends Controller
 
         return back();
     }    
-    
-    public function updateKomentar(Request $request, int $id, int $komentar): RedirectResponse
-    {
-        $item = KomentarPost::where('post_id', $id)->findOrFail($komentar);
-        abort_if($item->user_id !== Auth::id(), 403);
-
-        $data = $request->validateWithBag('edit_'.$komentar, [
-            'isi' => ['required', 'string', 'max:1000'],
-        ], [
-            'isi.required' => 'Balasan tidak boleh kosong.',
-            'isi.max' => 'Balasan maksimal 1000 karakter.',
-        ]);
-
-        $item->forceFill([
-            'isi' => $data['isi'],
-            'diedit_pada' => now(),
-        ])->save();
-
-        return redirect(route('post.show', $id).'#komentar-'.$komentar)
-            ->with('sukses', 'Balasan berhasil diperbarui.');
-    }
-    
+        
     public function edit(int $id)
     {
         $post = Post::findOrFail($id);

@@ -23,32 +23,37 @@
 
             <p class="text-xs text-neutral-500">Alasan admin: <span class="text-neutral-800">{{ $item->alasan }}</span></p>
 
-            @if ($item->post)
-                <p class="text-sm text-neutral-700">Isi postingan: {{ \Illuminate\Support\Str::limit($item->post->konten, 200) }}</p>
+            @if ($item->kontenTerkait())
+                <p class="text-sm text-neutral-700">
+                    {{ $item->jenis === 'hapus_komentar' ? 'Isi balasan' : 'Isi postingan' }}:
+                    {{ \Illuminate\Support\Str::limit($item->kontenTerkait(), 200) }}
+                </p>
             @endif
 
             <div class="rounded-xl bg-neutral-50 p-3">
                 <p class="text-xs font-semibold text-neutral-500">Pembelaan pengguna</p>
-                @if ($item->lampiran->isNotEmpty())
-                    <div class="space-y-1">
-                        <p class="text-xs font-semibold text-neutral-500">Lampiran bukti</p>
-                        @foreach ($item->lampiran as $file)
-                            <a href="{{ route('admin.banding.lampiran', $file->id) }}"
-                                class="block text-sm text-blue-600 hover:underline">
-                                {{ $file->nama_asli }} ({{ number_format($file->ukuran / 1024, 0) }} KB)
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
                 <p class="mt-1 whitespace-pre-line text-sm text-neutral-800">{{ $item->banding_isi }}</p>
             </div>
+
+            @if ($item->lampiran->isNotEmpty())
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-neutral-500">Lampiran bukti</p>
+                    @foreach ($item->lampiran as $file)
+                        <a href="{{ route('admin.banding.lampiran', $file->id) }}"
+                            class="block text-sm text-blue-600 hover:underline">
+                            {{ $file->nama_asli }} ({{ number_format($file->ukuran / 1024, 0) }} KB)
+                        </a>
+                    @endforeach
+                </div>
+            @endif
 
             @if ($item->catatan_admin)
                 <p class="text-xs text-neutral-600">Catatan admin: {{ $item->catatan_admin }}</p>
             @endif
 
             @if ($item->banding_status === 'menunggu')
-                <form method="POST" action="{{ route('admin.banding.putuskan', $item->id) }}" class="space-y-2">
+                <form method="POST" action="{{ route('admin.banding.putuskan', $item->id) }}" class="space-y-2"
+                    onsubmit="return confirm('Simpan keputusan banding ini?')">
                     @csrf
                     @method('PATCH')
                     <select name="keputusan"

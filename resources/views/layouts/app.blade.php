@@ -35,7 +35,7 @@
                     ['label' => 'Forum Kampus', 'url' => '/kampus', 'aktif' => request()->is('kampus*')],
                     ['label' => 'Event', 'url' => '/event', 'aktif' => request()->is('event*')],
                 ];
-                $sembunyikanTab = request()->is('buat*', 'akun*', 'pengaturan*', 'post/*', 'event/*', 'cari*', 'notifikasi*');
+                $sembunyikanTab = request()->is('buat*', 'akun*', 'pengaturan*', 'post/*', 'event/*', 'cari*', 'notifikasi*', 'banding*');
             @endphp
 
             <div class="mx-auto max-w-6xl">
@@ -121,17 +121,15 @@
                     </div>
                 @endif
 
-                @auth
-                    @if (session('gagal'))
-                        <div class="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                            {{ session('gagal') }}
-                        </div>
-                    @endif                
-                @endauth
-                
+                @if (session('gagal'))
+                    <div class="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                        {{ session('gagal') }}
+                    </div>
+                @endif
+
                 @yield('content')
             </main>
-            
+
             {{-- Right spacer for symmetry on desktop --}}
             <div class="desktop-spacer"></div>
         </div>
@@ -185,8 +183,8 @@
 
                 function perbaruiLencana(jumlah) {
                     lencana.forEach(function (el) {
-                        el.textContent = jumlah > 9 ? '9+' : jumlah;
-                        el.classList.toggle('hidden', jumlah === 0);
+                        el.textContent = jumlah > 9 ? '9+' : (jumlah > 0 ? jumlah : '');
+                        el.style.display = jumlah > 0 ? '' : 'none';
                     });
                 }
 

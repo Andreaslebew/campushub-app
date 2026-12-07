@@ -1,23 +1,39 @@
 @php
-    $bukaEdit = isset($komentar['id']) && $errors->getBag('edit_'.$komentar['id'])->any();
+    $idKomentar = $komentar['id'] ?? 0;
+    $bukaEdit = $idKomentar && $errors->getBag('edit_'.$idKomentar)->any();
+    $adminLogin = auth()->check() && auth()->user()->isAdmin();
 @endphp
 
-<div id="komentar-{{ $komentar['id'] ?? '' }}" class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4">
+<div id="komentar-{{ $idKomentar }}" class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4">
     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div class="flex flex-wrap items-center gap-2">
             <span class="font-bold text-neutral-900">{{ $komentar['penulis'] }}</span>
             <span class="text-neutral-500">· {{ $komentar['waktu'] }}{{ !empty($komentar['diedit']) ? ' · diedit' : '' }}</span>
         </div>
 
-        @if (!empty($komentar['milik_saya']))
-            <button type="button" data-toggle-edit="{{ $komentar['id'] }}"
-                class="text-xs font-semibold text-neutral-500 hover:text-neutral-900">Edit</button>
-        @endif
+        <div class="flex items-center gap-3 text-xs font-semibold">
+            @if (!empty($komentar['milik_saya']))
+                <button type="button" data-toggle="form-edit-{{ $idKomentar }}"
+                    class="text-neutral-500 hover:text-neutral-900">Edit</button>
+
+                <form method="POST" action="{{ route('post.komentar.destroy', [$postId, $idKomentar]) }}"
+                    onsubmit="return confirm('Hapus balasan ini secara permanen?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-rose-600 hover:text-rose-800">Hapus</button>
+                </form>
+            @endif
+
+            @if ($adminLogin)
+                <button type="button" data-toggle="form-admin-{{ $idKomentar }}"
+                    class="text-rose-600 hover:text-rose-800">Hapus (admin)</button>
+            @endif
+        </div>
     </div>
 
     @if (!empty($komentar['milik_saya']))
-        <form id="form-edit-{{ $komentar['id'] }}" method="POST"
-            action="{{ route('post.komentar.update', [$postId, $komentar['id']]) }}"
+        <form id="form-edit-{{ $idKomentar }}" method="POST"
+            action="{{ route('post.komentar.update', [$postId, $idKomentar]) }}"
             class="mt-2 space-y-2 {{ $bukaEdit ? '' : 'hidden' }}">
             @csrf
             @method('PATCH')
@@ -25,7 +41,7 @@
             <textarea name="isi" rows="3" maxlength="1000" required
                 class="w-full rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">{{ $bukaEdit ? old('isi') : $komentar['isi'] }}</textarea>
 
-            @error('isi', 'edit_'.$komentar['id'])
+            @error('isi', 'edit_'.$idKomentar)
                 <p class="text-xs text-rose-600">{{ $message }}</p>
             @enderror
 
@@ -34,11 +50,27 @@
                     class="rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-700">
                     Simpan
                 </button>
-                <button type="button" data-toggle-edit="{{ $komentar['id'] }}"
+                <button type="button" data-toggle="form-edit-{{ $idKomentar }}"
                     class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-900">
                     Batal
                 </button>
             </div>
+        </form>
+    @endif
+
+    @if ($adminLogin)
+        <form id="form-admin-{{ $idKomentar }}" method="POST"
+            action="{{ route('admin.komentar.destroy', $idKomentar) }}"
+            onsubmit="return confirm('Hapus balasan ini? Pengguna akan diberi tahu dan bisa mengajukan banding.')"
+            class="mt-2 hidden space-y-2 rounded-xl bg-rose-50 p-3">
+            @csrf
+            @method('DELETE')
+            <input type="text" name="alasan" required maxlength="500" placeholder="Alasan penghapusan (dilihat pengguna)"
+                class="w-full rounded-xl border-rose-200 text-xs placeholder:text-neutral-400 focus:border-rose-500 focus:ring-0">
+            <button type="submit"
+                class="rounded-full bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">
+                Hapus balasan
+            </button>
         </form>
     @endif
 
@@ -81,11 +113,11 @@
 @once
     <script>
         document.addEventListener('click', function (e) {
-            var tombol = e.target.closest('[data-toggle-edit]');
+            var tombol = e.target.closest('[data-toggle]');
             if (!tombol) return;
 
-            var form = document.getElementById('form-edit-' + tombol.dataset.toggleEdit);
-            if (form) form.classList.toggle('hidden');
+            var target = document.getElementById(tombol.dataset.toggle);
+            if (target) target.classList.toggle('hidden');
         });
     </script>
 @endonce
