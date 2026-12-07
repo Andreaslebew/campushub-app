@@ -1,21 +1,25 @@
 @php
     $menuAdmin = [
-        ['url' => route('admin.dashboard'), 'label' => 'Ringkasan', 'aktif' => request()->routeIs('admin.dashboard')],
-        ['url' => route('admin.laporan'), 'label' => 'Laporan', 'aktif' => request()->routeIs('admin.laporan*')],
-        ['url' => route('admin.postingan'), 'label' => 'Postingan', 'aktif' => request()->routeIs('admin.postingan*')],
-        ['url' => route('admin.pengguna'), 'label' => 'Pengguna', 'aktif' => request()->routeIs('admin.pengguna*')],
-        ['url' => route('admin.wilayah'), 'label' => 'Kota & Kampus', 'aktif' => request()->routeIs('admin.wilayah*')],
-        ['url' => route('admin.statistik'), 'label' => 'Statistik', 'aktif' => request()->routeIs('admin.statistik')],
-        ['url' => route('admin.banding'), 'label' => 'Banding', 'aktif' => request()->routeIs('admin.banding*')],  
+        ['url' => route('admin.dashboard'), 'label' => 'Ringkasan', 'aktif' => request()->routeIs('admin.dashboard'), 'jumlah' => 0],
+        ['url' => route('admin.laporan'), 'label' => 'Laporan', 'aktif' => request()->routeIs('admin.laporan*'), 'jumlah' => $jumlahLaporanMenunggu ?? 0],
+        ['url' => route('admin.postingan'), 'label' => 'Postingan', 'aktif' => request()->routeIs('admin.postingan*'), 'jumlah' => 0],
+        ['url' => route('admin.pengguna'), 'label' => 'Pengguna', 'aktif' => request()->routeIs('admin.pengguna*'), 'jumlah' => 0],
+        ['url' => route('admin.wilayah'), 'label' => 'Kota & Kampus', 'aktif' => request()->routeIs('admin.wilayah*'), 'jumlah' => 0],
+        ['url' => route('admin.statistik'), 'label' => 'Statistik', 'aktif' => request()->routeIs('admin.statistik'), 'jumlah' => 0],
+        ['url' => route('admin.banding'), 'label' => 'Banding', 'aktif' => request()->routeIs('admin.banding*'), 'jumlah' => $jumlahBandingMenunggu ?? 0],
     ];
 @endphp
 
 <nav class="flex gap-2 overflow-x-auto">
     @foreach ($menuAdmin as $item)
         <a href="{{ $item['url'] }}"
-            class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition
+            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition
             {{ $item['aktif'] ? 'bg-neutral-900 text-white' : 'border border-neutral-300 text-neutral-700 hover:border-neutral-900' }}">
             {{ $item['label'] }}
+            @if ($item['jumlah'] > 0)
+                <span class="rounded-full px-1.5 text-[11px] font-bold leading-5
+                    {{ $item['aktif'] ? 'bg-white text-neutral-900' : 'bg-rose-600 text-white' }}">{{ $item['jumlah'] }}</span>
+            @endif
         </a>
     @endforeach
 </nav>

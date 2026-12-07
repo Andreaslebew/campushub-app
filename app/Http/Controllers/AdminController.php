@@ -22,6 +22,7 @@ class AdminController extends Controller
             'jumlahPengguna' => User::count(),
             'jumlahPostingan' => Post::count(),
             'laporanMenunggu' => LaporanPost::where('status', LaporanPost::STATUS_MENUNGGU)->count(),
+            'bandingMenunggu' => \App\Models\TindakanModerasi::where('banding_status', \App\Models\TindakanModerasi::BANDING_MENUNGGU)->count(),
             'laporanTerbaru' => LaporanPost::with(['post', 'pelapor'])
                 ->where('status', LaporanPost::STATUS_MENUNGGU)
                 ->latest()

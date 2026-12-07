@@ -1,10 +1,18 @@
 @php
     $inisial = mb_strtoupper(mb_substr($post['penulis'] ?? 'U', 0, 1));
     $isKampus = in_array(strtolower($post['scope'] ?? ''), ['kampus']);
-    $sudahSuka = (bool) ($post['disukai'] ?? false);    $punyaSaya = auth()->check() && ($post['user_id'] ?? null) === auth()->id();
+    $sudahSuka = (bool) ($post['disukai'] ?? false);
+    $punyaSaya = auth()->check() && ($post['user_id'] ?? null) === auth()->id();
+    $urlDetail = route('post.show', ['id' => $post['id'], 'from' => request()->getRequestUri()]);
+    $bisaBuka = ! ($tanpaLinkDetail ?? false);
 @endphp
 
-<article id="post-{{ $post['id'] }}" class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 transition hover:bg-neutral-50/60">
+<article id="post-{{ $post['id'] }}"
+    @if ($bisaBuka)
+        data-href="{{ $urlDetail }}"
+        onclick="if (!event.target.closest('a,button,form,details,summary,input,select,textarea,label,video') && !window.getSelection().toString()) { window.location.href = this.dataset.href; }"
+    @endif
+    class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 transition hover:bg-neutral-50/60 {{ $bisaBuka ? 'cursor-pointer' : '' }}">
     <div class="flex items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3">
             <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-bold text-neutral-600">

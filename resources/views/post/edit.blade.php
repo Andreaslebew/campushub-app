@@ -7,6 +7,15 @@
             <h1 class="text-lg font-bold text-neutral-900">Edit Postingan</h1>
             <p class="mt-0.5 text-xs sm:text-sm text-neutral-500">Perbarui isi atau detail postinganmu.</p>
         </div>
+        <form method="POST" action="{{ route('post.destroy', $post['id']) }}"
+            onsubmit="return confirm('Hapus postingan ini secara permanen? Balasan di dalamnya juga ikut terhapus.')">
+            @csrf
+            @method('DELETE')
+            <button type="submit"
+                class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-600 hover:text-white">
+                Hapus postingan
+            </button>
+        </form>
     </div>
 
     @if ($errors->any())

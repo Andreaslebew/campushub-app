@@ -21,11 +21,8 @@
     </a>
 
     {{-- Postingan utama --}}
-    @include('komponen.kartu-post', ['post' => $post])
-
-    {{-- Aksi postingan --}}
-    @include('komponen.aksi-postingan', ['post' => $post])
-
+    @include('komponen.kartu-post', ['post' => $post, 'tanpaLinkDetail' => true])
+    
     @auth
     {{-- Form balasan --}}
     <form method="POST" action="{{ route('post.komentar', $post['id']) }}" enctype="multipart/form-data"
