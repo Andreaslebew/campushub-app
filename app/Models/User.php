@@ -45,6 +45,19 @@ class User extends Authenticatable
         return $this->pengaturan[$kunci] ?? self::PENGATURAN_BAWAAN[$kunci];
     }
 
+    /**
+     * Jumlah laporan dan banding yang menunggu ditinjau. Selain admin selalu 0.
+     */
+    public function jumlahPerluTinjau(): int
+    {
+        if (! $this->isAdmin()) {
+            return 0;
+        }
+
+        return LaporanPost::where('status', LaporanPost::STATUS_MENUNGGU)->count()
+            + TindakanModerasi::where('banding_status', TindakanModerasi::BANDING_MENUNGGU)->count();
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

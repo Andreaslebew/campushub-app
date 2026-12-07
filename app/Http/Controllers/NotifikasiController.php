@@ -37,6 +37,7 @@ class NotifikasiController extends Controller
 
         return response()->json([
             'jumlah_belum_dibaca' => $user->jumlahNotifikasiBelumDibaca(),
+            'jumlah_perlu_tinjau' => $user->jumlahPerluTinjau(),
             'id_terakhir' => (int) $user->notifikasiUntukDitampilkan()->max('id'),
             'baru' => $baru,
         ]);

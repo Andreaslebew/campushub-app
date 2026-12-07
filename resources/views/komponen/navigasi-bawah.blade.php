@@ -3,6 +3,8 @@
         ? auth()->user()->jumlahNotifikasiBelumDibaca()
         : 0;
 
+    $jumlahPerluTinjau = auth()->check() ? auth()->user()->jumlahPerluTinjau() : 0;
+
     $menu = [
         ['url' => url('/'),                                                   'aktif' => request()->is('/', 'kota*', 'kampus*'), 'ikon' => 'home'],
         ['url' => route('cari'),                                              'aktif' => request()->is('cari*'),       'ikon' => 'search'],
@@ -10,6 +12,10 @@
         ['url' => auth()->check() ? route('notifikasi') : route('login'),    'aktif' => request()->is('notifikasi*'), 'ikon' => 'bell'],
         ['url' => route('akun.index'),                                        'aktif' => request()->is('akun*'),       'ikon' => 'profil'],
     ];
+
+    if (auth()->check() && auth()->user()->isAdmin()) {
+        $menu[] = ['url' => route('admin.dashboard'), 'aktif' => request()->is('admin*'), 'ikon' => 'admin'];
+    }
 @endphp
 
 <nav class="navigasi-bawah fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200 bg-white">
@@ -41,6 +47,14 @@
                     <span data-lencana-notifikasi
                         style="{{ $jumlahNotifikasiBelumDibaca > 0 ? '' : 'display:none' }}"
                         class="absolute right-[calc(50%-14px)] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white">@if ($jumlahNotifikasiBelumDibaca > 0){{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}@endif</span>
+
+                @elseif ($item['ikon'] === 'admin')
+                    <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                    </svg>
+                    <span data-lencana-admin
+                        style="{{ $jumlahPerluTinjau > 0 ? '' : 'display:none' }}"
+                        class="absolute right-[calc(50%-14px)] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white">@if ($jumlahPerluTinjau > 0){{ $jumlahPerluTinjau > 9 ? '9+' : $jumlahPerluTinjau }}@endif</span>
 
                 @else
                     <svg class="h-7 w-7" fill="{{ $item['aktif'] ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">

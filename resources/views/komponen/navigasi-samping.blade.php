@@ -3,6 +3,10 @@
         ? auth()->user()->jumlahNotifikasiBelumDibaca()
         : 0;
 
+    $jumlahPerluTinjau = auth()->check()
+        ? auth()->user()->jumlahPerluTinjau()
+        : 0;
+
     $menuSamping = [
         ['url' => url('/'),                                                   'aktif' => request()->is('/', 'kota*', 'kampus*'), 'ikon' => 'home',    'label' => 'Beranda'],
         ['url' => route('cari'),                                              'aktif' => request()->is('cari*'),                 'ikon' => 'search',  'label' => 'Pencarian'],
@@ -59,6 +63,12 @@
                 <span data-lencana-notifikasi
                     style="{{ $jumlahNotifikasiBelumDibaca > 0 ? '' : 'display:none' }}"
                     class="sidebar-nav-badge">@if ($jumlahNotifikasiBelumDibaca > 0){{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}@endif</span>
+            @endif
+
+            @if ($item['ikon'] === 'admin')
+                <span data-lencana-admin
+                    style="{{ $jumlahPerluTinjau > 0 ? '' : 'display:none' }}"
+                    class="sidebar-nav-badge">@if ($jumlahPerluTinjau > 0){{ $jumlahPerluTinjau > 9 ? '9+' : $jumlahPerluTinjau }}@endif</span>
             @endif
         </a>
     @endforeach

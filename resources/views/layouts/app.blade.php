@@ -180,12 +180,45 @@
                 var urlNotifikasi = @json(url('/notifikasi'));
                 var sejak = {{ (int) auth()->user()->notifikasiUntukDitampilkan()->max('id') }};
                 var lencana = document.querySelectorAll('[data-lencana-notifikasi]');
+                var lencanaAdmin = document.querySelectorAll('[data-lencana-admin]');
+                var jumlahAdmin = {{ (int) auth()->user()->jumlahPerluTinjau() }};
+                var urlAdmin = @json(route('admin.dashboard'));
 
                 function perbaruiLencana(jumlah) {
                     lencana.forEach(function (el) {
                         el.textContent = jumlah > 9 ? '9+' : (jumlah > 0 ? jumlah : '');
                         el.style.display = jumlah > 0 ? '' : 'none';
                     });
+                }
+
+                function perbaruiLencanaAdmin(jumlah) {
+                    lencanaAdmin.forEach(function (el) {
+                        el.textContent = jumlah > 9 ? '9+' : (jumlah > 0 ? jumlah : '');
+                        el.style.display = jumlah > 0 ? '' : 'none';
+                    });
+
+                    if (jumlah > jumlahAdmin) {
+                        tampilkanToastAdmin(jumlah - jumlahAdmin);
+                    }
+                    jumlahAdmin = jumlah;
+                }
+
+                function tampilkanToastAdmin(selisih) {
+                    var toast = document.createElement('a');
+                    toast.href = urlAdmin;
+                    toast.className = 'fixed left-1/2 top-16 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm shadow-lg';
+
+                    var judul = document.createElement('p');
+                    judul.className = 'font-semibold text-neutral-900';
+                    judul.textContent = 'Perlu ditinjau';
+
+                    var isi = document.createElement('p');
+                    isi.className = 'mt-0.5 line-clamp-2 text-neutral-600';
+                    isi.textContent = selisih + ' laporan atau banding baru menunggu tinjauan admin.';
+
+                    toast.append(judul, isi);
+                    document.body.appendChild(toast);
+                    setTimeout(function () { toast.remove(); }, 8000);
                 }
 
                 function tampilkanToast(item) {
@@ -217,6 +250,7 @@
                         .then(function (data) {
                             if (!data) return;
                             perbaruiLencana(data.jumlah_belum_dibaca);
+                            perbaruiLencanaAdmin(data.jumlah_perlu_tinjau || 0);
                             data.baru.forEach(tampilkanToast);
                             sejak = Math.max(sejak, data.id_terakhir);
                         })
