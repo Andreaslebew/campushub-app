@@ -101,8 +101,9 @@ class AdminController extends Controller
         $komentar = KomentarPost::with('post')->findOrFail($id);
 
         DB::transaction(function () use ($komentar, $data) {
+            $jumlah = 1 + $komentar->keturunan()->whereNull('deleted_at')->count();
             $komentar->delete();
-            $komentar->post?->decrement('komentar');
+            $komentar->post?->decrement('komentar', $jumlah);
 
             if (! $komentar->user_id) {
                 return;

@@ -55,10 +55,19 @@ class PostController extends Controller
             'video' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska|max:51200',
             'lokasi' => 'nullable|string|max:500',
             'lokasi_nama' => 'nullable|string|max:255',
+            'balas_ke' => 'nullable|integer',
         ], [
             'isi.required' => 'Balasan tidak boleh kosong.',
             'isi.max' => 'Balasan maksimal 1000 karakter.',
         ]);
+
+        $induk = null;
+        if (isset($data['balas_ke'])) {
+            $induk = KomentarPost::where('post_id', $post->id)->find($data['balas_ke']);
+            if (! $induk) {
+                return back()->withErrors(['isi' => 'Balasan yang dituju tidak ditemukan.'])->withInput();
+            }
+        }
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
@@ -90,6 +99,7 @@ class PostController extends Controller
 
         KomentarPost::create([
             'post_id' => $post->id,
+            'induk_id' => $induk?->id,
             'user_id' => Auth::id(),
             'isi' => $data['isi'] ?? '',
             'foto' => $fotoPath,
@@ -100,7 +110,17 @@ class PostController extends Controller
 
         $post->increment('komentar');
 
-        if ($post->user && $post->user_id !== Auth::id()) {
+        if ($induk) {
+            if ($induk->user && $induk->user_id !== Auth::id()) {
+                Notifikasi::kirim(
+                    $induk->user,
+                    Notifikasi::TIPE_KOMENTAR,
+                    Auth::user()->name.' membalas balasanmu: '.Str::limit($data['isi'], 80),
+                    postId: $post->id,
+                    pelakuId: Auth::id(),
+                );
+            }
+        } elseif ($post->user && $post->user_id !== Auth::id()) {
             Notifikasi::kirim(
                 $post->user,
                 Notifikasi::TIPE_KOMENTAR,
@@ -115,7 +135,12 @@ class PostController extends Controller
             $redirectParams['from'] = $request->input('from');
         }
 
-        return redirect()->route('post.show', $redirectParams)->with('sukses', 'Balasan berhasil dikirim.');
+        $respon = redirect()->route('post.show', $redirectParams);
+        if ($induk) {
+            $respon = $respon->withFragment('komentar-'.$induk->id);
+        }
+
+        return $respon->with('sukses', 'Balasan berhasil dikirim.');
     }
 
     public function create()

@@ -62,11 +62,17 @@ class KelolaKontenController extends Controller
         $item = KomentarPost::where('post_id', $id)->findOrFail($komentar);
         abort_if($item->user_id !== Auth::id(), 403);
 
+        $turunan = $item->keturunan();
         $this->hapusFile($item->foto);
         $this->hapusFile($item->video);
+        foreach ($turunan as $anak) {
+            $this->hapusFile($anak->foto);
+            $this->hapusFile($anak->video);
+        }
 
+        $jumlah = 1 + $turunan->whereNull('deleted_at')->count();
         $item->forceDelete();
-        Post::whereKey($id)->decrement('komentar');
+        Post::whereKey($id)->decrement('komentar', $jumlah);
 
         return back()->with('sukses', 'Balasan berhasil dihapus.');
     }

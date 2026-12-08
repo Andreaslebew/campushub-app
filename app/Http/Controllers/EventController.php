@@ -27,9 +27,11 @@ class EventController extends Controller
         $event = collect(DummyData::events())->firstWhere('id', $id);
         abort_if(! $event, 404);
 
-        $komentar = array_merge(DummyData::komentarEvent($id), session("komentar_event.$id", []));
+        $datar = $this->komentarEventDatar($id);
+        $komentar = $this->bangunPohonKomentar($datar);
+        $jumlahKomentar = count($datar);
 
-        return view('event.show', compact('event', 'komentar'));
+        return view('event.show', compact('event', 'komentar', 'jumlahKomentar'));
     }
 
     public function komentar(Request $request, int $id)
@@ -42,10 +44,16 @@ class EventController extends Controller
             'video' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska|max:51200',
             'lokasi' => 'nullable|string|max:500',
             'lokasi_nama' => 'nullable|string|max:255',
+            'balas_ke' => 'nullable|string|max:40',
         ]);
 
         if (empty($data['isi']) && ! $request->hasFile('foto') && ! $request->hasFile('video') && empty($data['lokasi']) && empty($data['lokasi_nama'])) {
             return back()->withErrors(['isi' => 'Tulis komentar atau sertakan foto/video/lokasi.'])->withInput();
+        }
+
+        $balasKe = $data['balas_ke'] ?? null;
+        if ($balasKe !== null && ! collect($this->komentarEventDatar($id))->firstWhere('uid', $balasKe)) {
+            return back()->withErrors(['isi' => 'Komentar yang dibalas tidak ditemukan.'])->withInput();
         }
 
         $fotoPath = null;
@@ -78,6 +86,8 @@ class EventController extends Controller
 
         $daftar = session("komentar_event.$id", []);
         $daftar[] = [
+            'uid' => 's'.uniqid(),
+            'induk' => $balasKe,
             'penulis' => auth()->check() ? auth()->user()->name : 'Anda',
             'isi' => $data['isi'] ?? '',
             'waktu' => 'baru saja',
@@ -93,7 +103,51 @@ class EventController extends Controller
             $redirectParams['from'] = $request->input('from');
         }
 
-        return redirect()->route('event.show', $redirectParams)->with('sukses', 'Komentar berhasil dikirim.');
+        $respon = redirect()->route('event.show', $redirectParams);
+        if ($balasKe) {
+            $respon = $respon->withFragment('komentar-'.$balasKe);
+        }
+
+        return $respon->with('sukses', 'Komentar berhasil dikirim.');
+    }
+
+    /**
+     * Seluruh komentar event (data dasar + sesi) dalam bentuk datar, masing-masing punya uid dan induk.
+     */
+    private function komentarEventDatar(int $id): array
+    {
+        $daftar = [];
+
+        foreach (DummyData::komentarEvent($id) as $i => $k) {
+            $daftar[] = array_merge($k, ['uid' => 'd'.$i, 'induk' => null]);
+        }
+
+        foreach (session("komentar_event.$id", []) as $i => $k) {
+            $daftar[] = array_merge(['uid' => 'l'.$i, 'induk' => null], $k);
+        }
+
+        return $daftar;
+    }
+
+    /**
+     * Menyusun komentar datar menjadi pohon: setiap komentar membawa daftar balasannya.
+     */
+    private function bangunPohonKomentar(array $datar): array
+    {
+        $perInduk = [];
+        foreach ($datar as $k) {
+            $perInduk[$k['induk'] ?? ''][] = $k;
+        }
+
+        $bangun = function (?string $induk) use (&$bangun, $perInduk): array {
+            return array_map(function (array $k) use ($bangun) {
+                $k['balasan'] = $bangun($k['uid']);
+
+                return $k;
+            }, $perInduk[$induk ?? ''] ?? []);
+        };
+
+        return $bangun(null);
     }
 
     public function suka(int $id)

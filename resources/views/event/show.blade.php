@@ -167,10 +167,10 @@
 
     {{-- Daftar komentar --}}
     <div class="space-y-3">
-        <h2 class="text-sm font-bold text-neutral-900">{{ count($komentar) }} komentar</h2>
+        <h2 class="text-sm font-bold text-neutral-900">{{ $jumlahKomentar }} komentar</h2>
 
         @forelse ($komentar as $k)
-            @include('komponen.kartu-komentar', ['komentar' => $k])
+            @include('komponen.kartu-komentar', ['komentar' => $k, 'aksiBalas' => route('event.komentar', $event['id']), 'batasIsi' => 500])
         @empty
             <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
                 Belum ada komentar. Jadilah yang pertama bertanya.

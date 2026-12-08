@@ -1,10 +1,14 @@
 @php
     $idKomentar = $komentar['id'] ?? 0;
+    $idBalas = $komentar['id'] ?? ($komentar['uid'] ?? 0);
+    $aksiBalas = $aksiBalas ?? (isset($postId) && $postId ? route('post.komentar', $postId) : null);
+    $batasIsi = $batasIsi ?? 1000;
     $bukaEdit = $idKomentar && $errors->getBag('edit_'.$idKomentar)->any();
-    $adminLogin = auth()->check() && auth()->user()->isAdmin();
+    $adminLogin = auth()->check() && auth()->user()->isAdmin() && $idKomentar > 0;
 @endphp
 
-<div id="komentar-{{ $idKomentar }}" class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4">
+<div class="space-y-3">
+<div id="komentar-{{ $idBalas }}" class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4">
     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div class="flex flex-wrap items-center gap-2">
             <span class="font-bold text-neutral-900">{{ $komentar['penulis'] }}</span>
@@ -108,6 +112,40 @@
             </a>
         </div>
     @endif
+
+    @if ($aksiBalas && auth()->check())
+        <div class="mt-3">
+            <button type="button" data-toggle="form-balas-{{ $idBalas }}"
+                class="text-xs font-semibold text-neutral-500 hover:text-neutral-900">Balas</button>
+        </div>
+
+        <form id="form-balas-{{ $idBalas }}" method="POST" action="{{ $aksiBalas }}" class="mt-2 hidden space-y-2">
+            @csrf
+            <input type="hidden" name="balas_ke" value="{{ $idBalas }}">
+            <textarea name="isi" rows="2" maxlength="{{ $batasIsi }}" required
+                placeholder="Balas {{ $komentar['penulis'] }}..."
+                class="w-full rounded-xl border-neutral-300 text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0"></textarea>
+            <div class="flex gap-2">
+                <button type="submit"
+                    class="rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-700">
+                    Kirim
+                </button>
+                <button type="button" data-toggle="form-balas-{{ $idBalas }}"
+                    class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-900">
+                    Batal
+                </button>
+            </div>
+        </form>
+    @endif
+</div>
+
+@if (!empty($komentar['balasan']))
+    <div class="ml-3 mt-3 space-y-3 border-l-2 border-neutral-200 pl-3 sm:ml-6 sm:pl-4">
+        @foreach ($komentar['balasan'] as $anak)
+            @include('komponen.kartu-komentar', ['komentar' => $anak, 'postId' => $postId ?? null, 'aksiBalas' => $aksiBalas, 'batasIsi' => $batasIsi])
+        @endforeach
+    </div>
+@endif
 </div>
 
 @once
