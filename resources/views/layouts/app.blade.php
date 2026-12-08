@@ -262,5 +262,6 @@
         </script>
         @endauth
     @include('komponen.lightbox-media')
+    @include('komponen.validasi-indonesia')
     </body>
 </html>

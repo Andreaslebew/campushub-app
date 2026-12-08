@@ -22,5 +22,6 @@
         <div class="mt-6 w-full sm:max-w-md rounded-2xl border border-neutral-200 bg-white p-6 sm:p-7">
             {{ $slot }}
         </div>
+    @include('komponen.validasi-indonesia')
     </body>
 </html>

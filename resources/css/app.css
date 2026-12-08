@@ -420,171 +420,386 @@ body {
 /* ==========================================================================
    Tema gelap (diatur di Pengaturan > Tema tampilan)
    Atribut data-aktif diisi oleh script di layouts/app.blade.php
+   Prinsip: latar gelap tidak terlalu pekat, teks utama putih lembut,
+   aksen dibuat lebih terang agar kontras cukup untuk dibaca.
    ========================================================================== */
 html[data-aktif="gelap"] {
     color-scheme: dark;
 }
 
 html[data-aktif="gelap"] body {
-    background-color: #121212;
-    color: #e5e5e5;
+    background-color: #141414;
+    color: #ececec;
 }
 
+/* --- Permukaan: kartu, navbar, panel --- */
 html[data-aktif="gelap"] .bg-white,
-html[data-aktif="gelap"] .bg-white\/90 {
-    background-color: #1c1c1c;
-}
-
-html[data-aktif="gelap"] .bg-neutral-50 {
-    background-color: #1f1f1f;
-}
-
-html[data-aktif="gelap"] .bg-neutral-100 {
-    background-color: #2a2a2a;
-}
-
-html[data-aktif="gelap"] .bg-neutral-200 {
-    background-color: #333333;
-}
-
-html[data-aktif="gelap"] .hover\:bg-neutral-50:hover {
-    background-color: #262626;
-}
-
-html[data-aktif="gelap"] .text-neutral-900 {
-    color: #f5f5f5;
-}
-
-html[data-aktif="gelap"] .text-neutral-700 {
-    color: #d4d4d4;
-}
-
-html[data-aktif="gelap"] .text-neutral-600 {
-    color: #bdbdbd;
-}
-
-html[data-aktif="gelap"] .text-neutral-500 {
-    color: #a3a3a3;
-}
-
-html[data-aktif="gelap"] .border-neutral-100 {
-    border-color: #2a2a2a;
-}
-
-html[data-aktif="gelap"] .border-neutral-200 {
-    border-color: #333333;
-}
-
-html[data-aktif="gelap"] .border-neutral-300 {
-    border-color: #444444;
-}
-
-/* ==========================================================================
-   Perbaikan tema gelap: teks dan latar yang belum ter-mapping
-   ========================================================================== */
-
-/* Teks yang tadinya gelap tetap gelap di tema gelap */
-html[data-aktif="gelap"] .text-black,
-html[data-aktif="gelap"] .text-gray-900,
-html[data-aktif="gelap"] .text-slate-900,
-html[data-aktif="gelap"] .text-zinc-900 {
-    color: #f5f5f5;
-}
-
-html[data-aktif="gelap"] .text-gray-800,
-html[data-aktif="gelap"] .text-slate-800,
-html[data-aktif="gelap"] .text-zinc-800 {
-    color: #e5e5e5;
-}
-
-html[data-aktif="gelap"] .text-gray-700,
-html[data-aktif="gelap"] .text-slate-700,
-html[data-aktif="gelap"] .text-zinc-700 {
-    color: #d4d4d4;
-}
-
-html[data-aktif="gelap"] .text-gray-600,
-html[data-aktif="gelap"] .text-slate-600,
-html[data-aktif="gelap"] .text-zinc-600 {
-    color: #bdbdbd;
-}
-
-html[data-aktif="gelap"] .text-gray-500,
-html[data-aktif="gelap"] .text-slate-500,
-html[data-aktif="gelap"] .text-zinc-500,
-html[data-aktif="gelap"] .text-neutral-400 {
-    color: #a3a3a3;
-}
-
-/* Latar terang lain (gray, slate, zinc, neutral) menjadi gelap */
-html[data-aktif="gelap"] .bg-gray-50,
-html[data-aktif="gelap"] .bg-slate-50,
-html[data-aktif="gelap"] .bg-zinc-50 {
-    background-color: #1f1f1f;
-}
-
-html[data-aktif="gelap"] .bg-gray-100,
-html[data-aktif="gelap"] .bg-slate-100,
-html[data-aktif="gelap"] .bg-zinc-100 {
-    background-color: #2a2a2a;
-}
-
-html[data-aktif="gelap"] .bg-gray-200,
-html[data-aktif="gelap"] .bg-slate-200,
-html[data-aktif="gelap"] .bg-zinc-200 {
-    background-color: #333333;
-}
-
-html[data-aktif="gelap"] .bg-neutral-50 {
-    background-color: #1f1f1f;
-}
-
-html[data-aktif="gelap"] .bg-neutral-100 {
-    background-color: #2a2a2a;
-}
-
-html[data-aktif="gelap"] .bg-neutral-200 {
-    background-color: #333333;
-}
-
-/* Hover yang memakai latar atau teks terang di tema gelap */
-html[data-aktif="gelap"] .hover\:bg-white:hover,
-html[data-aktif="gelap"] .hover\:bg-neutral-50:hover,
-html[data-aktif="gelap"] .hover\:bg-neutral-100:hover {
-    background-color: #262626;
-}
-
-html[data-aktif="gelap"] .hover\:text-white:hover {
-    color: #ffffff;
-}
-
-/* Jika ada elemen teks putih di latar putih, beri latar gelap */
 html[data-aktif="gelap"] .bg-white\/80,
 html[data-aktif="gelap"] .bg-white\/90,
 html[data-aktif="gelap"] .bg-white\/95 {
-    background-color: rgba(28, 28, 28, 0.95);
+    background-color: #1e1e1e;
 }
 
-/* Form: input, select, textarea, dan opsi dropdown */
-html[data-aktif="gelap"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html[data-aktif="gelap"] .bg-neutral-50,
+html[data-aktif="gelap"] .bg-gray-50,
+html[data-aktif="gelap"] .bg-slate-50,
+html[data-aktif="gelap"] .bg-zinc-50 {
+    background-color: #1a1a1a;
+}
+
+html[data-aktif="gelap"] .bg-neutral-100,
+html[data-aktif="gelap"] .bg-gray-100,
+html[data-aktif="gelap"] .bg-slate-100,
+html[data-aktif="gelap"] .bg-zinc-100 {
+    background-color: #262626;
+}
+
+html[data-aktif="gelap"] .bg-neutral-200,
+html[data-aktif="gelap"] .bg-gray-200,
+html[data-aktif="gelap"] .bg-slate-200,
+html[data-aktif="gelap"] .bg-zinc-200 {
+    background-color: #303030;
+}
+
+html[data-aktif="gelap"] .disabled\:bg-neutral-100:disabled {
+    background-color: #1a1a1a;
+}
+
+/* Latar saat hover dan fokus */
+html[data-aktif="gelap"] .hover\:bg-white:hover,
+html[data-aktif="gelap"] .hover\:bg-neutral-50:hover,
+html[data-aktif="gelap"] .hover\:bg-neutral-100:hover,
+html[data-aktif="gelap"] .hover\:bg-gray-50:hover,
+html[data-aktif="gelap"] .hover\:bg-gray-100:hover {
+    background-color: #2a2a2a;
+}
+
+html[data-aktif="gelap"] .hover\:bg-neutral-50\/60:hover {
+    background-color: rgba(42, 42, 42, 0.6);
+}
+
+html[data-aktif="gelap"] .focus\:bg-gray-50:focus,
+html[data-aktif="gelap"] .focus\:bg-gray-100:focus {
+    background-color: #262626;
+}
+
+/* --- Tombol utama (latar neutral-900) dibuat terang agar tetap terlihat, teksnya gelap --- */
+html[data-aktif="gelap"] .bg-neutral-900 {
+    background-color: #ededed;
+}
+
+html[data-aktif="gelap"] .text-white.bg-neutral-900 {
+    color: #121212;
+}
+
+html[data-aktif="gelap"] .hover\:bg-neutral-900:hover {
+    background-color: #ededed;
+    color: #121212;
+}
+
+html[data-aktif="gelap"] .hover\:bg-neutral-700:hover {
+    background-color: #d4d4d4;
+    color: #121212;
+}
+
+/* --- Latar status: merah, hijau, kuning, biru, indigo dibuat gelap dengan tint --- */
+html[data-aktif="gelap"] .bg-rose-50,
+html[data-aktif="gelap"] .hover\:bg-rose-50:hover {
+    background-color: #3a1520;
+}
+
+html[data-aktif="gelap"] .bg-rose-100 {
+    background-color: #4a1b2b;
+}
+
+html[data-aktif="gelap"] .bg-emerald-50 {
+    background-color: #10281f;
+}
+
+html[data-aktif="gelap"] .bg-emerald-100,
+html[data-aktif="gelap"] .hover\:bg-emerald-100:hover {
+    background-color: #15392b;
+}
+
+html[data-aktif="gelap"] .bg-amber-50 {
+    background-color: #2c240f;
+}
+
+html[data-aktif="gelap"] .bg-amber-100 {
+    background-color: #3b3014;
+}
+
+html[data-aktif="gelap"] .bg-blue-100 {
+    background-color: #172c4d;
+}
+
+html[data-aktif="gelap"] .bg-indigo-50 {
+    background-color: #1e2040;
+}
+
+html[data-aktif="gelap"] .focus\:bg-indigo-100:focus {
+    background-color: #262a55;
+}
+
+/* ==========================================================================
+   Teks
+   ========================================================================== */
+html[data-aktif="gelap"] .text-neutral-900,
+html[data-aktif="gelap"] .text-gray-900,
+html[data-aktif="gelap"] .text-black,
+html[data-aktif="gelap"] .text-neutral-800,
+html[data-aktif="gelap"] .text-gray-800 {
+    color: #f5f5f5;
+}
+
+html[data-aktif="gelap"] .text-neutral-700,
+html[data-aktif="gelap"] .text-gray-700 {
+    color: #dedede;
+}
+
+html[data-aktif="gelap"] .text-neutral-600,
+html[data-aktif="gelap"] .text-gray-600 {
+    color: #c4c4c4;
+}
+
+html[data-aktif="gelap"] .text-neutral-500,
+html[data-aktif="gelap"] .text-gray-500 {
+    color: #a8a8a8;
+}
+
+html[data-aktif="gelap"] .text-neutral-400,
+html[data-aktif="gelap"] .text-gray-400,
+html[data-aktif="gelap"] .placeholder\:text-neutral-400::placeholder {
+    color: #8f8f8f;
+}
+
+html[data-aktif="gelap"] .text-gray-300 {
+    color: #6e6e6e;
+}
+
+html[data-aktif="gelap"] .text-gray-200 {
+    color: #565656;
+}
+
+html[data-aktif="gelap"] .hover\:text-neutral-900:hover,
+html[data-aktif="gelap"] .hover\:text-neutral-700:hover,
+html[data-aktif="gelap"] .hover\:text-gray-700:hover,
+html[data-aktif="gelap"] .hover\:text-gray-800:hover,
+html[data-aktif="gelap"] .hover\:text-gray-900:hover,
+html[data-aktif="gelap"] .focus\:text-gray-700:focus,
+html[data-aktif="gelap"] .focus\:text-gray-800:focus {
+    color: #ffffff;
+}
+
+/* Warna aksen dibuat lebih terang agar teks kecil tetap terbaca di latar gelap */
+html[data-aktif="gelap"] .text-rose-500,
+html[data-aktif="gelap"] .text-rose-600,
+html[data-aktif="gelap"] .hover\:text-rose-600:hover,
+html[data-aktif="gelap"] .hover\:text-rose-800:hover {
+    color: #fb7185;
+}
+
+html[data-aktif="gelap"] .text-rose-700,
+html[data-aktif="gelap"] .text-rose-800 {
+    color: #fda4af;
+}
+
+html[data-aktif="gelap"] .text-emerald-600 {
+    color: #34d399;
+}
+
+html[data-aktif="gelap"] .text-emerald-700 {
+    color: #6ee7b7;
+}
+
+html[data-aktif="gelap"] .text-emerald-800 {
+    color: #a7f3d0;
+}
+
+html[data-aktif="gelap"] .text-blue-500,
+html[data-aktif="gelap"] .text-blue-600 {
+    color: #93c5fd;
+}
+
+html[data-aktif="gelap"] .text-amber-600 {
+    color: #fcd34d;
+}
+
+html[data-aktif="gelap"] .text-amber-800 {
+    color: #fde68a;
+}
+
+html[data-aktif="gelap"] .text-indigo-600,
+html[data-aktif="gelap"] .text-indigo-700 {
+    color: #a5b4fc;
+}
+
+html[data-aktif="gelap"] .text-green-600 {
+    color: #4ade80;
+}
+
+/* Teks putih di tombol berwarna (merah, hijau) tetap putih; hanya tombol terang yang diubah di atas */
+
+/* ==========================================================================
+   Garis tepi
+   ========================================================================== */
+html[data-aktif="gelap"] .border-neutral-100,
+html[data-aktif="gelap"] .border-gray-100 {
+    border-color: #272727;
+}
+
+html[data-aktif="gelap"] .border-neutral-200,
+html[data-aktif="gelap"] .border-gray-200 {
+    border-color: #333333;
+}
+
+html[data-aktif="gelap"] .border-neutral-300,
+html[data-aktif="gelap"] .border-gray-300 {
+    border-color: #474747;
+}
+
+html[data-aktif="gelap"] .border-neutral-400,
+html[data-aktif="gelap"] .border-gray-400 {
+    border-color: #5c5c5c;
+}
+
+html[data-aktif="gelap"] .border-neutral-900,
+html[data-aktif="gelap"] .border-black,
+html[data-aktif="gelap"] .hover\:border-neutral-900:hover,
+html[data-aktif="gelap"] .hover\:border-black:hover,
+html[data-aktif="gelap"] .focus\:border-neutral-900:focus,
+html[data-aktif="gelap"] .focus-within\:border-neutral-900:focus-within {
+    border-color: #e5e5e5;
+}
+
+html[data-aktif="gelap"] .hover\:border-neutral-400:hover,
+html[data-aktif="gelap"] .hover\:border-gray-300:hover {
+    border-color: #6b6b6b;
+}
+
+html[data-aktif="gelap"] .border-rose-200 {
+    border-color: #6e1f38;
+}
+
+html[data-aktif="gelap"] .border-emerald-200 {
+    border-color: #1f5c45;
+}
+
+/* ==========================================================================
+   Form: input, select, textarea, opsi dropdown, tombol file
+   ========================================================================== */
+html[data-aktif="gelap"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),
 html[data-aktif="gelap"] select,
 html[data-aktif="gelap"] textarea {
-    background-color: #242424;
+    background-color: #232323;
     color: #f5f5f5;
-    border-color: #444444;
+    border-color: #474747;
 }
 
 html[data-aktif="gelap"] input::placeholder,
 html[data-aktif="gelap"] textarea::placeholder {
-    color: #7a7a7a;
+    color: #8f8f8f;
+    opacity: 1;
+}
+
+html[data-aktif="gelap"] input:disabled,
+html[data-aktif="gelap"] select:disabled,
+html[data-aktif="gelap"] textarea:disabled {
+    background-color: #1a1a1a;
+    color: #8f8f8f;
 }
 
 html[data-aktif="gelap"] option {
-    background-color: #242424;
+    background-color: #232323;
     color: #f5f5f5;
 }
 
-/* Teks putih yang berada di latar putih: paksa latar gelap */
-html[data-aktif="gelap"] .text-white:not([class*="bg-"]) {
+html[data-aktif="gelap"] input[type="file"]::file-selector-button {
+    background-color: #2e2e2e;
+    color: #ececec;
+    border: 0;
+}
+
+html[data-aktif="gelap"] input[type="file"]:hover::file-selector-button {
+    background-color: #3a3a3a;
+}
+
+/* Tombol bertipe terang (latar neutral-900) yang juga memakai teks putih */
+html[data-aktif="gelap"] .text-white.hover\:bg-neutral-700:hover {
+    color: #121212;
+}
+
+/* ==========================================================================
+   Komponen khusus aplikasi (diatur di app.css bagian terang)
+   ========================================================================== */
+html[data-aktif="gelap"] .type-switcher {
+    background-color: #262626;
+}
+
+html[data-aktif="gelap"] .type-switcher-btn.active {
+    background-color: #3a3a3a;
     color: #f5f5f5;
+    box-shadow: none;
+}
+
+html[data-aktif="gelap"] .type-switcher-btn.inactive {
+    color: #a3a3a3;
+}
+
+html[data-aktif="gelap"] .type-switcher-btn.inactive:hover {
+    color: #f5f5f5;
+}
+
+html[data-aktif="gelap"] .attachment-panel {
+    background-color: #1f1f1f;
+    border-color: #333333;
+}
+
+html[data-aktif="gelap"] .toolbar-icon-btn {
+    color: #a3a3a3;
+}
+
+html[data-aktif="gelap"] .toolbar-icon-btn:hover {
+    background-color: #2a2a2a;
+}
+
+html[data-aktif="gelap"] .toolbar-icon-btn.btn-foto:hover {
+    color: #34d399;
+}
+
+html[data-aktif="gelap"] .toolbar-icon-btn.btn-video:hover {
+    color: #93c5fd;
+}
+
+html[data-aktif="gelap"] .toolbar-icon-btn.btn-lokasi:hover {
+    color: #fb7185;
+}
+
+html[data-aktif="gelap"] .chip-lokasi {
+    background-color: #10281f;
+    border-color: #1f5c45;
+    color: #a7f3d0;
+}
+
+html[data-aktif="gelap"] .preview-media-box {
+    border-color: #333333;
+}
+
+html[data-aktif="gelap"] .sidebar-nav-link {
+    color: #bdbdbd;
+}
+
+html[data-aktif="gelap"] .sidebar-nav-link:hover {
+    background-color: #262626;
+    color: #f5f5f5;
+}
+
+html[data-aktif="gelap"] .sidebar-nav-link.active {
+    background-color: #2a2a2a;
+    color: #f5f5f5;
+    box-shadow: none;
+}
+
+html[data-aktif="gelap"] .desktop-sidebar-container {
+    border-right-color: #2a2a2a;
 }
