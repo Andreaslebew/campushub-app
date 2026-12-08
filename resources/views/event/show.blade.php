@@ -21,7 +21,7 @@
     </a>
 
     {{-- Kartu event utama --}}
-    @include('komponen.kartu-event', ['event' => $event])
+    @include('komponen.kartu-event', ['event' => $event, 'tanpaLinkDetail' => true])
 
     @if (session('sukses'))
         <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">

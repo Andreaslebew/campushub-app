@@ -162,9 +162,11 @@
             <span class="text-sm text-neutral-500">{{ $post['komentar'] ?? 0 }} balasan</span>
         </div>
 
+        @unless ($tanpaLinkDetail ?? false)
         <a href="{{ route('post.show', ['id' => $post['id'], 'from' => request()->getRequestUri()]) }}"
             class="rounded-full border border-neutral-300 px-4 py-1.5 text-sm font-medium text-neutral-900 transition hover:bg-neutral-900 hover:text-white">
             Komentar
         </a>
+        @endunless
     </div>
 </article>

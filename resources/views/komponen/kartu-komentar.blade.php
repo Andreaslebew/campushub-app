@@ -3,6 +3,9 @@
     $idBalas = $komentar['id'] ?? ($komentar['uid'] ?? 0);
     $aksiBalas = $aksiBalas ?? (isset($postId) && $postId ? route('post.komentar', $postId) : null);
     $batasIsi = $batasIsi ?? 1000;
+    $kedalaman = $kedalaman ?? 0;
+    $balasan = $komentar['balasan'] ?? [];
+    $jumlahBalasan = count($balasan);
     $bukaEdit = $idKomentar && $errors->getBag('edit_'.$idKomentar)->any();
     $adminLogin = auth()->check() && auth()->user()->isAdmin() && $idKomentar > 0;
 @endphp
@@ -139,11 +142,31 @@
     @endif
 </div>
 
-@if (!empty($komentar['balasan']))
-    <div class="ml-3 mt-3 space-y-3 border-l-2 border-neutral-200 pl-3 sm:ml-6 sm:pl-4">
-        @foreach ($komentar['balasan'] as $anak)
-            @include('komponen.kartu-komentar', ['komentar' => $anak, 'postId' => $postId ?? null, 'aksiBalas' => $aksiBalas, 'batasIsi' => $batasIsi])
-        @endforeach
+@php
+    $tampakLangsung = ($kedalaman === 0 && $jumlahBalasan > 0) ? [$balasan[0]] : [];
+    $disembunyikan = $kedalaman === 0 ? array_slice($balasan, 1) : $balasan;
+    $jumlahDisembunyikan = count($disembunyikan);
+    $teksBuka = $kedalaman === 0
+        ? 'Lihat '.$jumlahDisembunyikan.' balasan lainnya'
+        : 'Lihat '.$jumlahDisembunyikan.' balasan';
+@endphp
+
+@foreach ($tampakLangsung as $anak)
+    <div class="ml-3 mt-3 border-l-2 border-neutral-200 pl-3 sm:ml-6 sm:pl-4">
+        @include('komponen.kartu-komentar', ['komentar' => $anak, 'postId' => $postId ?? null, 'aksiBalas' => $aksiBalas, 'batasIsi' => $batasIsi, 'kedalaman' => $kedalaman + 1])
+    </div>
+@endforeach
+
+@if ($jumlahDisembunyikan > 0)
+    <div class="ml-3 mt-3 sm:ml-6">
+        <button type="button" data-toggle="balasan-{{ $idBalas }}" data-teks-buka="{{ $teksBuka }}" data-teks-tutup="Sembunyikan balasan"
+            class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">{{ $teksBuka }}</button>
+
+        <div id="balasan-{{ $idBalas }}" class="hidden mt-3 space-y-3 border-l-2 border-neutral-200 pl-3 sm:pl-4">
+            @foreach ($disembunyikan as $anak)
+                @include('komponen.kartu-komentar', ['komentar' => $anak, 'postId' => $postId ?? null, 'aksiBalas' => $aksiBalas, 'batasIsi' => $batasIsi, 'kedalaman' => $kedalaman + 1])
+            @endforeach
+        </div>
     </div>
 @endif
 </div>
@@ -155,7 +178,37 @@
             if (!tombol) return;
 
             var target = document.getElementById(tombol.dataset.toggle);
-            if (target) target.classList.toggle('hidden');
+            if (!target) return;
+
+            target.classList.toggle('hidden');
+            var terbuka = !target.classList.contains('hidden');
+
+            if (tombol.dataset.teksBuka) {
+                tombol.textContent = terbuka ? tombol.dataset.teksTutup : tombol.dataset.teksBuka;
+            }
+
+            if (terbuka && target.tagName === 'FORM') {
+                var kotak = target.querySelector('textarea');
+                if (kotak) kotak.focus();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var id = window.location.hash.slice(1);
+            var komentar = id ? document.getElementById(id) : null;
+            if (!komentar) return;
+
+            var induk = komentar.parentElement;
+            while (induk) {
+                if (induk.id && induk.id.indexOf('balasan-') === 0 && induk.classList.contains('hidden')) {
+                    induk.classList.remove('hidden');
+                    var pemicu = document.querySelector('[data-toggle="' + induk.id + '"]');
+                    if (pemicu && pemicu.dataset.teksTutup) pemicu.textContent = pemicu.dataset.teksTutup;
+                }
+                induk = induk.parentElement;
+            }
+
+            komentar.scrollIntoView({ block: 'center' });
         });
     </script>
 @endonce
