@@ -63,11 +63,11 @@
 
 @section('content')
     <div id="daftar-feed" class="space-y-3">
-        @include('komponen.daftar-feed', ['feed' => $feed])
+        @include('komponen.daftar-feed', ['feed' => $feed ?? []])
     </div>
 
     {{-- Penanda: saat terlihat (mendekati bawah), batch berikutnya dimuat --}}
-    <div id="penanda-feed" data-kursor="{{ $kursor }}" class="h-px"></div>
+    <div id="penanda-feed" data-kursor="{{ $kursor ?? '' }}" class="h-px"></div>
     <p id="indikator-feed" class="hidden py-4 text-center text-sm text-neutral-500">Memuat postingan...</p>
 
     <script>
@@ -136,7 +136,6 @@
                     return;
                 }
 
-                // Amati ulang agar penanda diperiksa lagi jika layar masih dekat bagian bawah
                 pengamat.unobserve(penanda);
                 pengamat.observe(penanda);
             };
