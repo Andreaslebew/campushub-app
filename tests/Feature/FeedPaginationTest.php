@@ -87,7 +87,25 @@ it('postingan dengan waktu dan skor yang sama tidak saling tumpang tindih antar 
     expect($idPostingan)->toHaveCount(30);
 });
 
-it('permintaan AJAX hanya mengembalikan potongan HTML dan kursor di header', function () {
+it('permintaan AJAX batch tengah mengembalikan kursor di header', function () {
+    // 45 postingan + 3 event = 48 item, jadi batch kedua masih punya batch lanjutan
+    Post::factory()->count(45)->create();
+
+    $kursor = DummyData::feedHalaman(Request::create('/', 'GET'), null, 20, null)['kursor'];
+
+    $respon = $this->get('/', [
+        'X-Requested-With' => 'XMLHttpRequest',
+        'X-Feed-Kursor' => $kursor,
+    ]);
+
+    $respon->assertOk();
+    $respon->assertHeader('X-Feed-Habis', '0');
+    $respon->assertHeader('X-Feed-Kursor');
+    expect($respon->getContent())->not->toContain('<html');
+});
+
+it('permintaan AJAX batch terakhir menandai feed habis tanpa kursor', function () {
+    // 25 postingan + 3 event = 28 item, batch kedua adalah batch terakhir
     Post::factory()->count(25)->create();
 
     $kursor = DummyData::feedHalaman(Request::create('/', 'GET'), null, 20, null)['kursor'];
@@ -98,8 +116,8 @@ it('permintaan AJAX hanya mengembalikan potongan HTML dan kursor di header', fun
     ]);
 
     $respon->assertOk();
-    $respon->assertHeader('X-Feed-Kursor');
-    expect($respon->getContent())->not->toContain('<html');
+    $respon->assertHeader('X-Feed-Habis', '1');
+    expect($respon->headers->has('X-Feed-Kursor'))->toBeFalse();
 });
 
 it('halaman utama biasa tetap berhasil dirender dengan batch pertama', function () {
