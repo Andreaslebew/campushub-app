@@ -62,17 +62,92 @@
 @endsection
 
 @section('content')
-    <div class="space-y-3">
-        @forelse ($feed as $item)
-            @if ($item['tipe'] === 'event')
-                @include('komponen.kartu-event', ['event' => $item['data']])
-            @else
-                @include('komponen.kartu-post', ['post' => $item['data']])
-            @endif        
-        @empty
-            <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center text-sm text-neutral-500">
-                Belum ada postingan saat ini.
-            </div>
-        @endforelse
+    <div id="daftar-feed" class="space-y-3">
+        @include('komponen.daftar-feed', ['feed' => $feed])
     </div>
+
+    {{-- Penanda: saat terlihat (mendekati bawah), batch berikutnya dimuat --}}
+    <div id="penanda-feed" data-kursor="{{ $kursor }}" class="h-px"></div>
+    <p id="indikator-feed" class="hidden py-4 text-center text-sm text-neutral-500">Memuat postingan...</p>
+
+    <script>
+        (function () {
+            var daftar = document.getElementById('daftar-feed');
+            var penanda = document.getElementById('penanda-feed');
+            var indikator = document.getElementById('indikator-feed');
+
+            if (!daftar || !penanda || !('IntersectionObserver' in window)) {
+                return;
+            }
+
+            var kursor = penanda.dataset.kursor || '';
+            var sedangMemuat = false;
+
+            if (!kursor) {
+                penanda.remove();
+                indikator.remove();
+                return;
+            }
+
+            var pengamat = null;
+
+            var muatBerikutnya = async function () {
+                if (sedangMemuat || !kursor) {
+                    return;
+                }
+
+                sedangMemuat = true;
+                indikator.classList.remove('hidden');
+
+                var berhasil = false;
+
+                try {
+                    var respon = await fetch(window.location.href, {
+                        credentials: 'same-origin',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-Feed-Kursor': kursor,
+                            'Accept': 'text/html',
+                        },
+                    });
+
+                    if (!respon.ok) {
+                        throw new Error('Gagal memuat feed (' + respon.status + ')');
+                    }
+
+                    daftar.insertAdjacentHTML('beforeend', await respon.text());
+                    kursor = respon.headers.get('X-Feed-Kursor') || '';
+                    berhasil = true;
+                } catch (galat) {
+                    console.error(galat);
+                }
+
+                sedangMemuat = false;
+                indikator.classList.add('hidden');
+
+                if (!berhasil) {
+                    return;
+                }
+
+                if (!kursor) {
+                    pengamat.disconnect();
+                    penanda.remove();
+                    indikator.remove();
+                    return;
+                }
+
+                // Amati ulang agar penanda diperiksa lagi jika layar masih dekat bagian bawah
+                pengamat.unobserve(penanda);
+                pengamat.observe(penanda);
+            };
+
+            pengamat = new IntersectionObserver(function (entri) {
+                if (entri[0].isIntersecting) {
+                    muatBerikutnya();
+                }
+            }, { rootMargin: '800px 0px' });
+
+            pengamat.observe(penanda);
+        })();
+    </script>
 @endsection

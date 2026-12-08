@@ -13,19 +13,30 @@ use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
 {
-    public function show(int $id)
+    protected const BATAS_KOMENTAR = 20;
+
+    public function show(Request $request, int $id)
     {
-        $post = collect(DummyData::posts())->firstWhere('id', $id);
+        $post = DummyData::postById($id);
         abort_if(! $post, 404);
 
-        $komentar = KomentarPost::with('user')
-            ->where('post_id', $id)
-            ->oldest()
-            ->get()
-            ->map(fn (KomentarPost $item) => $item->keArray())
-            ->all();
+        $halaman = KomentarPost::halamanUntukPost(
+            $id,
+            self::BATAS_KOMENTAR,
+            (int) $request->header('X-Komentar-Kursor', 0),
+        );
 
-        return view('post.show', compact('post', 'komentar'));
+        if ($request->ajax()) {
+            return response()
+                ->view('komponen.daftar-komentar', ['komentar' => $halaman['items'], 'postId' => $id])
+                ->header('X-Komentar-Kursor', (string) ($halaman['kursor'] ?? ''));
+        }
+
+        return view('post.show', [
+            'post' => $post,
+            'komentar' => $halaman['items'],
+            'kursorKomentar' => $halaman['kursor'],
+        ]);
     }
 
     public function komentar(Request $request, int $id)

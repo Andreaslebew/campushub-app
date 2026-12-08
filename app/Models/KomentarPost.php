@@ -32,6 +32,30 @@ class KomentarPost extends Model
     }
 
     /**
+     * Satu batch balasan untuk sebuah postingan, diurutkan dari yang paling lama.
+     * Kursor berupa id balasan terakhir pada batch, sehingga pengambilan selanjutnya
+     * tidak perlu melewati balasan yang sudah tampil.
+     *
+     * @return array{items: array<int, array<string, mixed>>, kursor: ?int}
+     */
+    public static function halamanUntukPost(int $postId, int $batas, int $setelahId = 0): array
+    {
+        $daftar = static::with('user')
+            ->where('post_id', $postId)
+            ->where('id', '>', $setelahId)
+            ->orderBy('id')
+            ->limit($batas + 1)
+            ->get();
+
+        $ambil = $daftar->take($batas);
+
+        return [
+            'items' => $ambil->map(fn (KomentarPost $k) => $k->keArray())->values()->all(),
+            'kursor' => $daftar->count() > $batas ? $ambil->last()->id : null,
+        ];
+    }
+
+    /**
      * Bentuk data yang dipakai komponen kartu-komentar.
      *
      * @return array{id: int, penulis: string, isi: string, waktu: string, diedit: bool, milik_saya: bool, foto: ?string, video: ?string, lokasi: ?string, lokasi_nama: ?string}

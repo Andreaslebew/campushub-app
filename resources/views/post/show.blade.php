@@ -279,15 +279,95 @@
 
     {{-- Daftar balasan --}}
     <div class="space-y-3">
-        <h2 class="text-sm font-bold text-neutral-900">{{ count($komentar) }} balasan</h2>
+        <h2 class="text-sm font-bold text-neutral-900">{{ $post['komentar'] }} balasan</h2>
 
-        @forelse ($komentar as $k)
-            @include('komponen.kartu-komentar', ['komentar' => $k, 'postId' => $post['id']])
-        @empty
-            <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
-                Belum ada balasan. Jadilah yang pertama membalas.
-            </div>
-        @endforelse
+        <div id="daftar-komentar" class="space-y-3">
+            @include('komponen.daftar-komentar', ['komentar' => $komentar, 'postId' => $post['id']])
+        </div>
+
+        {{-- Penanda: balasan berikutnya dimuat saat mendekati bagian bawah --}}
+        <div id="penanda-komentar" data-kursor="{{ $kursorKomentar }}" class="h-px"></div>
+        <p id="indikator-komentar" class="hidden py-4 text-center text-sm text-neutral-500">Memuat balasan...</p>
     </div>
+
+    <script>
+        (function () {
+            var daftar = document.getElementById('daftar-komentar');
+            var penanda = document.getElementById('penanda-komentar');
+            var indikator = document.getElementById('indikator-komentar');
+
+            if (!daftar || !penanda || !('IntersectionObserver' in window)) {
+                return;
+            }
+
+            var kursor = penanda.dataset.kursor || '';
+            var sedangMemuat = false;
+
+            if (!kursor) {
+                penanda.remove();
+                indikator.remove();
+                return;
+            }
+
+            var pengamat = null;
+
+            var muatBerikutnya = async function () {
+                if (sedangMemuat || !kursor) {
+                    return;
+                }
+
+                sedangMemuat = true;
+                indikator.classList.remove('hidden');
+
+                var berhasil = false;
+
+                try {
+                    var respon = await fetch(window.location.href, {
+                        credentials: 'same-origin',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-Komentar-Kursor': kursor,
+                            'Accept': 'text/html',
+                        },
+                    });
+
+                    if (!respon.ok) {
+                        throw new Error('Gagal memuat balasan (' + respon.status + ')');
+                    }
+
+                    daftar.insertAdjacentHTML('beforeend', await respon.text());
+                    kursor = respon.headers.get('X-Komentar-Kursor') || '';
+                    berhasil = true;
+                } catch (galat) {
+                    console.error(galat);
+                }
+
+                sedangMemuat = false;
+                indikator.classList.add('hidden');
+
+                if (!berhasil) {
+                    return;
+                }
+
+                if (!kursor) {
+                    pengamat.disconnect();
+                    penanda.remove();
+                    indikator.remove();
+                    return;
+                }
+
+                pengamat.unobserve(penanda);
+                pengamat.observe(penanda);
+            };
+
+            pengamat = new IntersectionObserver(function (entri) {
+                if (entri[0].isIntersecting) {
+                    muatBerikutnya();
+                }
+            }, { rootMargin: '600px 0px' });
+
+            pengamat.observe(penanda);
+        })();
+    </script>
 </div>
 @endsection

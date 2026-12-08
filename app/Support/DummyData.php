@@ -2,7 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\Post;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class DummyData
 {
@@ -127,31 +130,61 @@ class DummyData
             ? $pengguna->postsDisukai()->pluck('posts.id')->all()
             : [];
 
-        return \App\Models\Post::query()
+        return Post::query()
             ->latest()
             ->get()
-            ->map(fn ($p) => [
-                'id' => $p->id,
-                'user_id' => $p->user_id,
-                'penulis' => $p->penulis,
-                'kampus' => $p->kampus,
-                'kota' => $p->kota,
-                'prodi' => $p->prodi,
-                'scope' => $p->scope,
-                'konten' => $p->konten,
-                'foto' => $p->foto,
-                'video' => $p->video,
-                'lokasi' => $p->lokasi,
-                'lokasi_nama' => $p->lokasi_nama,
-                'suka' => $p->suka,
-                'komentar' => $p->komentar,
-                'waktu' => $p->created_at->diffForHumans(),
-                'dibuat' => $p->created_at->timestamp,
-                'disukai' => in_array($p->id, $idDisukai, true),
-            ])
+            ->map(fn (Post $p) => self::formatPost($p, $idDisukai))
             ->all();
     }
-    
+
+/**
+ * Satu postingan berdasarkan id, dalam bentuk yang sama dengan posts().
+ *
+ * @return array<string, mixed>|null
+ */
+public static function postById(int $id): ?array
+{
+    $post = Post::find($id);
+
+    if (! $post) {
+        return null;
+    }
+
+    $pengguna = self::penggunaLogin();
+    $idDisukai = $pengguna
+        ? $pengguna->postsDisukai()->where('posts.id', $id)->pluck('posts.id')->all()
+        : [];
+
+    return self::formatPost($post, $idDisukai);
+}
+
+    /**
+     * @param  array<int, int>  $idDisukai
+     * @return array<string, mixed>
+     */
+    private static function formatPost(Post $p, array $idDisukai): array
+    {
+        return [
+            'id' => $p->id,
+            'user_id' => $p->user_id,
+            'penulis' => $p->penulis,
+            'kampus' => $p->kampus,
+            'kota' => $p->kota,
+            'prodi' => $p->prodi,
+            'scope' => $p->scope,
+            'konten' => $p->konten,
+            'foto' => $p->foto,
+            'video' => $p->video,
+            'lokasi' => $p->lokasi,
+            'lokasi_nama' => $p->lokasi_nama,
+            'suka' => $p->suka,
+            'komentar' => $p->komentar,
+            'waktu' => $p->created_at->diffForHumans(),
+            'dibuat' => $p->created_at->timestamp,
+            'disukai' => in_array($p->id, $idDisukai, true),
+        ];
+    }
+
     public static function events(): array
     {
         $disukai = session('disukai_event', []);
@@ -173,38 +206,16 @@ class DummyData
         }, $semua);
     }
 
-        public static function feed(Request $request, ?string $scope = null): array
+    public static function feed(Request $request, ?string $scope = null): array
     {
         $items = [];
 
         foreach (self::filterPosts(self::posts(), $request, $scope) as $p) {
-            $items[] = [
-                'tipe' => 'post',
-                'data' => $p,
-                'skor' => $p['suka'] + $p['komentar'],
-                'dibuat' => $p['dibuat'],
-            ];
+            $items[] = self::itemPost($p);
         }
 
-        // Event disembunyikan saat filter "prodi saya" aktif, karena event tidak punya prodi
-        if (! $request->boolean('hanya_prodi')) {
-            $events = array_values(array_filter(
-                self::filterEvents(self::events(), $request),
-                fn ($e) => self::sesuaiForum($e, $scope)
-            ));
-
-            if ($scope) {
-                $events = array_values(array_filter($events, fn ($e) => $e['scope'] === $scope));
-            }
-
-            foreach ($events as $e) {
-                $items[] = [
-                    'tipe' => 'event',
-                    'data' => $e,
-                    'skor' => $e['suka'] + $e['komentar'],
-                    'dibuat' => $e['dibuat'],
-                ];
-            }
+        foreach (self::eventFeed($request, $scope) as $e) {
+            $items[] = self::itemEvent($e);
         }
 
         $terbaru = $request->query('urut') === 'terbaru';
@@ -222,6 +233,210 @@ class DummyData
         });
 
         return $items;
+    }
+
+    /**
+     * Mengambil satu batch feed untuk infinite scroll. Postingan diambil langsung dari
+     * database per batch (keyset pagination) sehingga tidak perlu memuat seluruh tabel,
+     * sedangkan event digabung dari daftar yang memang kecil.
+     *
+     * @return array{items: array<int, array<string, mixed>>, kursor: ?string}
+     */
+    public static function feedHalaman(Request $request, ?string $scope, int $batas, ?string $kursor = null): array
+    {
+        $terbaru = $request->query('urut') === 'terbaru';
+        $posisi = self::bacaKursor($kursor);
+
+        $postingan = self::postinganSetelah($request, $scope, $terbaru, $posisi, $batas + 1);
+
+        $event = array_values(array_filter(
+            self::eventFeed($request, $scope),
+            fn ($e) => $posisi === null || self::urutan(self::itemEvent($e), $terbaru) < $posisi,
+        ));
+
+        $gabungan = array_merge(
+            array_map(fn (array $p) => self::itemPost($p), $postingan),
+            array_map(fn (array $e) => self::itemEvent($e), $event),
+        );
+
+        usort($gabungan, fn ($a, $b) => self::urutan($b, $terbaru) <=> self::urutan($a, $terbaru));
+
+        $halaman = array_slice($gabungan, 0, $batas);
+        $masihAdaLanjutan = count($gabungan) > $batas;
+
+        return [
+            'items' => $halaman,
+            'kursor' => $masihAdaLanjutan
+                ? self::tulisKursor(self::urutan($halaman[array_key_last($halaman)], $terbaru))
+                : null,
+        ];
+    }
+
+    /**
+     * Postingan yang berada setelah posisi kursor, sudah terurut dan dibatasi sebanyak $jumlah.
+     *
+     * @param  array{0: int, 1: int, 2: int, 3: int}|null  $posisi
+     * @return array<int, array<string, mixed>>
+     */
+    private static function postinganSetelah(Request $request, ?string $scope, bool $terbaru, ?array $posisi, int $jumlah): array
+    {
+        $pengguna = self::penggunaLogin();
+        $query = Post::query();
+
+        if ($scope) {
+            $query->where('scope', $scope);
+
+            if ($pengguna && $scope === 'Kota' && $pengguna->kota) {
+                $query->where('kota', $pengguna->kota);
+            }
+            if ($pengguna && $scope === 'Kampus' && $pengguna->kampus) {
+                $query->where('kampus', $pengguna->kampus);
+            }
+        }
+
+        if ($request->boolean('hanya_prodi') && $pengguna?->prodi) {
+            $query->where('prodi', $pengguna->prodi);
+        }
+
+        $q = strtolower(trim((string) $request->query('q', '')));
+        if ($q !== '') {
+            $query->where(function (Builder $w) use ($q): void {
+                $pola = '%'.$q.'%';
+                $w->whereRaw('LOWER(konten) LIKE ?', [$pola])
+                    ->orWhereRaw('LOWER(penulis) LIKE ?', [$pola])
+                    ->orWhereRaw('LOWER(kampus) LIKE ?', [$pola]);
+            });
+        }
+
+        if ($posisi !== null) {
+            [$skorPos, $dibuatPos, $rankPos, $idPos] = $posisi;
+            $waktuPos = Carbon::createFromTimestamp($dibuatPos);
+
+            $query->where(function (Builder $w) use ($terbaru, $skorPos, $waktuPos, $rankPos, $idPos): void {
+                $sejajarSkor = fn (Builder $s): Builder => $terbaru
+                    ? $s
+                    : $s->whereRaw('(suka + komentar) = ?', [$skorPos]);
+
+                if (! $terbaru) {
+                    $w->whereRaw('(suka + komentar) < ?', [$skorPos]);
+                }
+
+                $w->orWhere(fn (Builder $s) => $sejajarSkor($s)->where('created_at', '<', $waktuPos));
+
+                if ($rankPos === 1) {
+                    $w->orWhere(fn (Builder $s) => $sejajarSkor($s)
+                        ->where('created_at', $waktuPos)
+                        ->where('id', '<', $idPos));
+                }
+            });
+        }
+
+        if ($terbaru) {
+            $query->orderByDesc('created_at')->orderByDesc('id');
+        } else {
+            $query->orderByRaw('(suka + komentar) DESC')->orderByDesc('created_at')->orderByDesc('id');
+        }
+
+        $daftar = $query->limit($jumlah)->get();
+
+        $idDisukai = $pengguna
+            ? $pengguna->postsDisukai()->whereIn('posts.id', $daftar->pluck('id'))->pluck('posts.id')->all()
+            : [];
+
+        return $daftar
+            ->map(fn (Post $p) => self::formatPost($p, $idDisukai))
+            ->all();
+    }
+
+    /**
+     * Event yang lolos filter, sama seperti perilaku feed sebelumnya.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function eventFeed(Request $request, ?string $scope): array
+    {
+        // Event disembunyikan saat filter "prodi saya" aktif, karena event tidak punya prodi
+        if ($request->boolean('hanya_prodi')) {
+            return [];
+        }
+
+        $events = array_values(array_filter(
+            self::filterEvents(self::events(), $request),
+            fn ($e) => self::sesuaiForum($e, $scope)
+        ));
+
+        if ($scope) {
+            $events = array_values(array_filter($events, fn ($e) => $e['scope'] === $scope));
+        }
+
+        return $events;
+    }
+
+    /** @return array<string, mixed> */
+    private static function itemPost(array $p): array
+    {
+        return [
+            'tipe' => 'post',
+            'data' => $p,
+            'skor' => $p['suka'] + $p['komentar'],
+            'dibuat' => $p['dibuat'],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function itemEvent(array $e): array
+    {
+        return [
+            'tipe' => 'event',
+            'data' => $e,
+            'skor' => $e['suka'] + $e['komentar'],
+            'dibuat' => $e['dibuat'],
+        ];
+    }
+
+    /**
+     * Kunci urutan total: skor, waktu buat, jenis (postingan lebih dulu), lalu id.
+     * Dipakai bersama oleh pengurutan dan kursor agar hasil halaman tidak tumpang tindih.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array{0: int, 1: int, 2: int, 3: int}
+     */
+    private static function urutan(array $item, bool $terbaru): array
+    {
+        return [
+            $terbaru ? 0 : $item['skor'],
+            $item['dibuat'],
+            $item['tipe'] === 'post' ? 1 : 0,
+            $item['data']['id'],
+        ];
+    }
+
+    /** @return array{0: int, 1: int, 2: int, 3: int}|null */
+    private static function bacaKursor(?string $kursor): ?array
+    {
+        if (! $kursor) {
+            return null;
+        }
+
+        $data = json_decode((string) base64_decode($kursor, true), true);
+
+        if (! is_array($data) || count($data) !== 4) {
+            return null;
+        }
+
+        foreach ($data as $nilai) {
+            if (! is_int($nilai)) {
+                return null;
+            }
+        }
+
+        return array_values($data);
+    }
+
+    /** @param  array{0: int, 1: int, 2: int, 3: int}  $urutan */
+    private static function tulisKursor(array $urutan): string
+    {
+        return base64_encode(json_encode($urutan));
     }
 
     /**
