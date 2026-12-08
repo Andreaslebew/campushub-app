@@ -70,7 +70,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z" />
                         <circle cx="12" cy="10" r="2.5" />
                     </svg>
-                    <span id="c-preview-lokasi-text" class="truncate max-w-[200px]"></span>
+                    <span id="c-preview-lokasi-text" class="truncate max-w-50"></span>
                     <button type="button" id="c-btn-hapus-lokasi" class="ml-1 text-emerald-700 hover:text-rose-600 font-bold" title="Hapus lokasi">&times;</button>
                 </span>
             </div>

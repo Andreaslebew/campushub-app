@@ -6,6 +6,7 @@ use App\Models\Post;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class DummyData
 {
@@ -114,13 +115,11 @@ class DummyData
     }
 
     /**
-     * Pengguna yang sedang login sebagai model User (untuk bantuan editor).
-     *
-     *@return \App\Models\User|null
+     * Pengguna yang sedang login, atau null jika tamu.
      */
-    private static function penggunaLogin()
+    private static function penggunaLogin(): ?\App\Models\User
     {
-        return auth()->user();
+        return Auth::user();
     }
 
     public static function posts(): array

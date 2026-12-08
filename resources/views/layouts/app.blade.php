@@ -69,7 +69,7 @@
                                     {{ $tab['aktif'] ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}">
                                     {{ $tab['label'] }}
                                     @if ($tab['aktif'])
-                                        <span class="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
+                                        <span class="absolute inset-x-3 bottom-0 h-0.75 rounded-full bg-neutral-900"></span>
                                     @endif
                                 </a>
                             @endforeach
@@ -81,7 +81,7 @@
                                 class="relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900 active:bg-neutral-100"
                                 aria-label="Buka filter">
                                 {{-- Ikon slider / filter --}}
-                                <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <line x1="4"  y1="6"  x2="20" y2="6"  stroke-linecap="round"/>
                                     <line x1="4"  y1="12" x2="20" y2="12" stroke-linecap="round"/>
                                     <line x1="4"  y1="18" x2="20" y2="18" stroke-linecap="round"/>

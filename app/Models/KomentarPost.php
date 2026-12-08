@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 
 class KomentarPost extends Model
 {
@@ -68,7 +69,7 @@ class KomentarPost extends Model
             'isi' => $this->isi ?? '',
             'waktu' => $this->created_at->diffForHumans(),
             'diedit' => $this->diedit_pada !== null,
-            'milik_saya' => auth()->check() && auth()->id() === $this->user_id,
+            'milik_saya' => Auth::check() && Auth::id() === $this->user_id,
             'foto' => $this->foto,
             'video' => $this->video,
             'lokasi' => $this->lokasi,
