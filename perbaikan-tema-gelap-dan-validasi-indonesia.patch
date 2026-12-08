@@ -1,0 +1,993 @@
+diff --git a/.env.example b/.env.example
+index 40bb13b..ea8c840 100644
+--- a/.env.example
++++ b/.env.example
+@@ -4,8 +4,8 @@ APP_KEY=
+ APP_DEBUG=true
+ APP_URL=http://localhost:8000
+ 
+-APP_LOCALE=en
+-APP_FALLBACK_LOCALE=en
++APP_LOCALE=id
++APP_FALLBACK_LOCALE=id
+ APP_FAKER_LOCALE=en_US
+ 
+ APP_MAINTENANCE_DRIVER=file
+diff --git a/config/app.php b/config/app.php
+index dfa47ba..6360a39 100644
+--- a/config/app.php
++++ b/config/app.php
+@@ -78,9 +78,9 @@
+     |
+     */
+ 
+-    'locale' => env('APP_LOCALE', 'en'),
++    'locale' => env('APP_LOCALE', 'id'),
+ 
+-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
++    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'id'),
+ 
+     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+ 
+diff --git a/lang/id/auth.php b/lang/id/auth.php
+new file mode 100644
+index 0000000..497a508
+--- /dev/null
++++ b/lang/id/auth.php
+@@ -0,0 +1,7 @@
++<?php
++
++return [
++    'failed' => 'Email atau kata sandi yang kamu masukkan tidak sesuai.',
++    'password' => 'Kata sandi yang kamu masukkan tidak sesuai.',
++    'throttle' => 'Terlalu banyak percobaan masuk. Silakan coba lagi dalam :seconds detik.',
++];
+diff --git a/lang/id/pagination.php b/lang/id/pagination.php
+new file mode 100644
+index 0000000..24f4f78
+--- /dev/null
++++ b/lang/id/pagination.php
+@@ -0,0 +1,6 @@
++<?php
++
++return [
++    'previous' => '&laquo; Sebelumnya',
++    'next' => 'Berikutnya &raquo;',
++];
+diff --git a/lang/id/passwords.php b/lang/id/passwords.php
+new file mode 100644
+index 0000000..3571821
+--- /dev/null
++++ b/lang/id/passwords.php
+@@ -0,0 +1,9 @@
++<?php
++
++return [
++    'reset' => 'Kata sandi kamu sudah berhasil diatur ulang.',
++    'sent' => 'Kami sudah mengirim tautan atur ulang kata sandi ke email kamu.',
++    'throttled' => 'Mohon tunggu sebelum mencoba lagi.',
++    'token' => 'Token atur ulang kata sandi ini tidak valid.',
++    'user' => 'Kami tidak dapat menemukan pengguna dengan alamat email tersebut.',
++];
+diff --git a/lang/id/validation.php b/lang/id/validation.php
+new file mode 100644
+index 0000000..818c711
+--- /dev/null
++++ b/lang/id/validation.php
+@@ -0,0 +1,214 @@
++<?php
++
++return [
++
++    /*
++    |--------------------------------------------------------------------------
++    | Baris Validasi (Bahasa Indonesia)
++    |--------------------------------------------------------------------------
++    */
++
++    'accepted' => 'Kolom :attribute harus diterima.',
++    'accepted_if' => 'Kolom :attribute harus diterima jika :other bernilai :value.',
++    'active_url' => 'Kolom :attribute harus berupa URL yang valid.',
++    'after' => 'Kolom :attribute harus berupa tanggal setelah :date.',
++    'after_or_equal' => 'Kolom :attribute harus berupa tanggal setelah atau sama dengan :date.',
++    'alpha' => 'Kolom :attribute hanya boleh berisi huruf.',
++    'alpha_dash' => 'Kolom :attribute hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.',
++    'alpha_num' => 'Kolom :attribute hanya boleh berisi huruf dan angka.',
++    'array' => 'Kolom :attribute harus berupa larik.',
++    'ascii' => 'Kolom :attribute hanya boleh berisi karakter alfanumerik dan simbol byte tunggal.',
++    'before' => 'Kolom :attribute harus berupa tanggal sebelum :date.',
++    'before_or_equal' => 'Kolom :attribute harus berupa tanggal sebelum atau sama dengan :date.',
++    'between' => [
++        'array' => 'Kolom :attribute harus memiliki antara :min dan :max item.',
++        'file' => 'Ukuran berkas :attribute harus antara :min dan :max kilobyte.',
++        'numeric' => 'Nilai :attribute harus antara :min dan :max.',
++        'string' => 'Jumlah karakter :attribute harus antara :min dan :max.',
++    ],
++    'boolean' => 'Kolom :attribute harus bernilai benar atau salah.',
++    'can' => 'Kolom :attribute berisi nilai yang tidak diizinkan.',
++    'confirmed' => 'Konfirmasi :attribute tidak sama.',
++    'contains' => 'Kolom :attribute tidak memiliki nilai yang wajib ada.',
++    'current_password' => 'Kata sandi saat ini tidak sesuai.',
++    'date' => 'Kolom :attribute harus berupa tanggal yang valid.',
++    'date_equals' => 'Kolom :attribute harus berupa tanggal yang sama dengan :date.',
++    'date_format' => 'Kolom :attribute harus sesuai dengan format :format.',
++    'decimal' => 'Kolom :attribute harus memiliki :decimal angka desimal.',
++    'declined' => 'Kolom :attribute harus ditolak.',
++    'declined_if' => 'Kolom :attribute harus ditolak jika :other bernilai :value.',
++    'different' => 'Kolom :attribute dan :other harus berbeda.',
++    'digits' => 'Kolom :attribute harus berupa :digits digit.',
++    'digits_between' => 'Kolom :attribute harus berisi antara :min dan :max digit.',
++    'dimensions' => 'Dimensi gambar :attribute tidak valid.',
++    'distinct' => 'Kolom :attribute memiliki nilai yang duplikat.',
++    'doesnt_end_with' => 'Kolom :attribute tidak boleh diakhiri dengan salah satu dari: :values.',
++    'doesnt_start_with' => 'Kolom :attribute tidak boleh diawali dengan salah satu dari: :values.',
++    'email' => 'Kolom :attribute harus berupa alamat email yang valid.',
++    'ends_with' => 'Kolom :attribute harus diakhiri dengan salah satu dari: :values.',
++    'enum' => 'Nilai :attribute yang dipilih tidak valid.',
++    'exists' => 'Pilihan :attribute yang dipilih tidak valid.',
++    'extensions' => 'Kolom :attribute harus memiliki salah satu ekstensi berikut: :values.',
++    'file' => 'Kolom :attribute harus berupa berkas.',
++    'filled' => 'Kolom :attribute wajib diisi.',
++    'gt' => [
++        'array' => 'Kolom :attribute harus memiliki lebih dari :value item.',
++        'file' => 'Ukuran berkas :attribute harus lebih besar dari :value kilobyte.',
++        'numeric' => 'Nilai :attribute harus lebih besar dari :value.',
++        'string' => 'Jumlah karakter :attribute harus lebih besar dari :value.',
++    ],
++    'gte' => [
++        'array' => 'Kolom :attribute harus memiliki :value item atau lebih.',
++        'file' => 'Ukuran berkas :attribute harus lebih besar dari atau sama dengan :value kilobyte.',
++        'numeric' => 'Nilai :attribute harus lebih besar dari atau sama dengan :value.',
++        'string' => 'Jumlah karakter :attribute harus lebih besar dari atau sama dengan :value.',
++    ],
++    'hex_color' => 'Kolom :attribute harus berupa warna heksadesimal yang valid.',
++    'image' => 'Kolom :attribute harus berupa gambar.',
++    'in' => 'Pilihan :attribute yang dipilih tidak valid.',
++    'in_array' => 'Kolom :attribute harus ada di dalam :other.',
++    'in_array_keys' => 'Kolom :attribute harus berisi setidaknya satu dari kunci berikut: :values.',
++    'integer' => 'Kolom :attribute harus berupa bilangan bulat.',
++    'ip' => 'Kolom :attribute harus berupa alamat IP yang valid.',
++    'ipv4' => 'Kolom :attribute harus berupa alamat IPv4 yang valid.',
++    'ipv6' => 'Kolom :attribute harus berupa alamat IPv6 yang valid.',
++    'json' => 'Kolom :attribute harus berupa JSON yang valid.',
++    'list' => 'Kolom :attribute harus berupa daftar.',
++    'lowercase' => 'Kolom :attribute harus berisi huruf kecil semua.',
++    'lt' => [
++        'array' => 'Kolom :attribute harus memiliki kurang dari :value item.',
++        'file' => 'Ukuran berkas :attribute harus kurang dari :value kilobyte.',
++        'numeric' => 'Nilai :attribute harus kurang dari :value.',
++        'string' => 'Jumlah karakter :attribute harus kurang dari :value.',
++    ],
++    'lte' => [
++        'array' => 'Kolom :attribute tidak boleh memiliki lebih dari :value item.',
++        'file' => 'Ukuran berkas :attribute harus kurang dari atau sama dengan :value kilobyte.',
++        'numeric' => 'Nilai :attribute harus kurang dari atau sama dengan :value.',
++        'string' => 'Jumlah karakter :attribute harus kurang dari atau sama dengan :value.',
++    ],
++    'mac_address' => 'Kolom :attribute harus berupa alamat MAC yang valid.',
++    'max' => [
++        'array' => 'Kolom :attribute tidak boleh memiliki lebih dari :max item.',
++        'file' => 'Ukuran berkas :attribute tidak boleh lebih dari :max kilobyte.',
++        'numeric' => 'Nilai :attribute tidak boleh lebih dari :max.',
++        'string' => 'Jumlah karakter :attribute tidak boleh lebih dari :max.',
++    ],
++    'max_digits' => 'Kolom :attribute tidak boleh lebih dari :max digit.',
++    'mimes' => 'Kolom :attribute harus berupa berkas dengan tipe: :values.',
++    'mimetypes' => 'Kolom :attribute harus berupa berkas dengan tipe: :values.',
++    'min' => [
++        'array' => 'Kolom :attribute harus memiliki minimal :min item.',
++        'file' => 'Ukuran berkas :attribute minimal :min kilobyte.',
++        'numeric' => 'Nilai :attribute minimal :min.',
++        'string' => 'Jumlah karakter :attribute minimal :min.',
++    ],
++    'min_digits' => 'Kolom :attribute harus memiliki minimal :min digit.',
++    'missing' => 'Kolom :attribute harus kosong.',
++    'missing_if' => 'Kolom :attribute harus kosong jika :other bernilai :value.',
++    'missing_unless' => 'Kolom :attribute harus kosong kecuali :other bernilai :value.',
++    'missing_with' => 'Kolom :attribute harus kosong jika :values diisi.',
++    'missing_with_all' => 'Kolom :attribute harus kosong jika :values diisi.',
++    'multiple_of' => 'Kolom :attribute harus kelipatan dari :value.',
++    'not_in' => 'Pilihan :attribute yang dipilih tidak valid.',
++    'not_regex' => 'Format :attribute tidak valid.',
++    'numeric' => 'Kolom :attribute harus berupa angka.',
++    'password' => [
++        'letters' => 'Kolom :attribute harus mengandung minimal satu huruf.',
++        'mixed' => 'Kolom :attribute harus mengandung minimal satu huruf besar dan satu huruf kecil.',
++        'numbers' => 'Kolom :attribute harus mengandung minimal satu angka.',
++        'symbols' => 'Kolom :attribute harus mengandung minimal satu simbol.',
++        'uncompromised' => 'Kata sandi :attribute ini pernah muncul di kebocoran data. Silakan pilih kata sandi lain.',
++    ],
++    'present' => 'Kolom :attribute wajib ada.',
++    'present_if' => 'Kolom :attribute wajib ada jika :other bernilai :value.',
++    'present_unless' => 'Kolom :attribute wajib ada kecuali :other bernilai :value.',
++    'present_with' => 'Kolom :attribute wajib ada jika :values diisi.',
++    'present_with_all' => 'Kolom :attribute wajib ada jika :values diisi.',
++    'prohibited' => 'Kolom :attribute tidak diizinkan.',
++    'prohibited_if' => 'Kolom :attribute tidak diizinkan jika :other bernilai :value.',
++    'prohibited_unless' => 'Kolom :attribute tidak diizinkan kecuali :other ada di dalam :values.',
++    'prohibits' => 'Kolom :attribute melarang :other untuk diisi.',
++    'regex' => 'Format :attribute tidak valid.',
++    'required' => 'Kolom :attribute wajib diisi.',
++    'required_array_keys' => 'Kolom :attribute harus berisi entri untuk: :values.',
++    'required_if' => 'Kolom :attribute wajib diisi jika :other bernilai :value.',
++    'required_if_accepted' => 'Kolom :attribute wajib diisi jika :other diterima.',
++    'required_unless' => 'Kolom :attribute wajib diisi kecuali :other ada di dalam :values.',
++    'required_with' => 'Kolom :attribute wajib diisi jika :values diisi.',
++    'required_with_all' => 'Kolom :attribute wajib diisi jika :values diisi.',
++    'required_without' => 'Kolom :attribute wajib diisi jika :values tidak diisi.',
++    'required_without_all' => 'Kolom :attribute wajib diisi jika tidak ada :values yang diisi.',
++    'same' => 'Kolom :attribute harus sama dengan :other.',
++    'size' => [
++        'array' => 'Kolom :attribute harus berisi :size item.',
++        'file' => 'Ukuran berkas :attribute harus :size kilobyte.',
++        'numeric' => 'Nilai :attribute harus :size.',
++        'string' => 'Jumlah karakter :attribute harus :size.',
++    ],
++    'starts_with' => 'Kolom :attribute harus diawali dengan salah satu dari: :values.',
++    'string' => 'Kolom :attribute harus berupa teks.',
++    'timezone' => 'Kolom :attribute harus berupa zona waktu yang valid.',
++    'unique' => ':attribute sudah digunakan.',
++    'uploaded' => 'Gagal mengunggah :attribute.',
++    'uppercase' => 'Kolom :attribute harus berisi huruf besar semua.',
++    'url' => 'Format URL pada kolom :attribute tidak valid.',
++    'ulid' => 'Kolom :attribute harus berupa ULID yang valid.',
++    'uuid' => 'Kolom :attribute harus berupa UUID yang valid.',
++
++    /*
++    |--------------------------------------------------------------------------
++    | Pesan Validasi Khusus
++    |--------------------------------------------------------------------------
++    */
++
++    'custom' => [],
++
++    /*
++    |--------------------------------------------------------------------------
++    | Nama Atribut
++    |--------------------------------------------------------------------------
++    | Nama yang lebih mudah dibaca untuk ditampilkan pada pesan error.
++    */
++
++    'attributes' => [
++        'name' => 'nama',
++        'nama' => 'nama',
++        'username' => 'nama pengguna',
++        'email' => 'email',
++        'password' => 'kata sandi',
++        'password_confirmation' => 'konfirmasi kata sandi',
++        'current_password' => 'kata sandi saat ini',
++        'token' => 'token',
++        'prodi' => 'program studi',
++        'kota' => 'kota',
++        'kampus' => 'kampus',
++        'tema' => 'tema',
++        'konten' => 'isi postingan',
++        'isi' => 'isi komentar',
++        'scope' => 'jangkauan',
++        'tipe' => 'jenis postingan',
++        'judul' => 'judul event',
++        'penyelenggara' => 'penyelenggara',
++        'kategori' => 'kategori',
++        'tanggal' => 'tanggal',
++        'tanggal_selesai' => 'tanggal selesai',
++        'waktu' => 'jam pelaksanaan',
++        'biaya' => 'biaya pendaftaran',
++        'deskripsi' => 'deskripsi',
++        'status' => 'status pendaftaran',
++        'lokasi' => 'lokasi',
++        'lokasi_nama' => 'nama lokasi',
++        'foto' => 'foto',
++        'video' => 'video',
++        'alasan' => 'alasan',
++        'keterangan' => 'keterangan',
++        'keputusan' => 'keputusan',
++        'tindakan' => 'tindakan',
++        'tenggang_hari' => 'jangka waktu',
++        'lampiran' => 'lampiran',
++        'alasan_banding' => 'alasan banding',
++        'nama_kota' => 'nama kota',
++        'nama_kampus' => 'nama kampus',
++    ],
++];
+diff --git a/resources/css/app.css b/resources/css/app.css
+index 1945d91..1267edd 100644
+--- a/resources/css/app.css
++++ b/resources/css/app.css
+@@ -420,171 +420,386 @@ .is-invalid {
+ /* ==========================================================================
+    Tema gelap (diatur di Pengaturan > Tema tampilan)
+    Atribut data-aktif diisi oleh script di layouts/app.blade.php
++   Prinsip: latar gelap tidak terlalu pekat, teks utama putih lembut,
++   aksen dibuat lebih terang agar kontras cukup untuk dibaca.
+    ========================================================================== */
+ html[data-aktif="gelap"] {
+     color-scheme: dark;
+ }
+ 
+ html[data-aktif="gelap"] body {
+-    background-color: #121212;
+-    color: #e5e5e5;
++    background-color: #141414;
++    color: #ececec;
+ }
+ 
++/* --- Permukaan: kartu, navbar, panel --- */
+ html[data-aktif="gelap"] .bg-white,
+-html[data-aktif="gelap"] .bg-white\/90 {
+-    background-color: #1c1c1c;
++html[data-aktif="gelap"] .bg-white\/80,
++html[data-aktif="gelap"] .bg-white\/90,
++html[data-aktif="gelap"] .bg-white\/95 {
++    background-color: #1e1e1e;
+ }
+ 
+-html[data-aktif="gelap"] .bg-neutral-50 {
+-    background-color: #1f1f1f;
++html[data-aktif="gelap"] .bg-neutral-50,
++html[data-aktif="gelap"] .bg-gray-50,
++html[data-aktif="gelap"] .bg-slate-50,
++html[data-aktif="gelap"] .bg-zinc-50 {
++    background-color: #1a1a1a;
+ }
+ 
+-html[data-aktif="gelap"] .bg-neutral-100 {
++html[data-aktif="gelap"] .bg-neutral-100,
++html[data-aktif="gelap"] .bg-gray-100,
++html[data-aktif="gelap"] .bg-slate-100,
++html[data-aktif="gelap"] .bg-zinc-100 {
++    background-color: #262626;
++}
++
++html[data-aktif="gelap"] .bg-neutral-200,
++html[data-aktif="gelap"] .bg-gray-200,
++html[data-aktif="gelap"] .bg-slate-200,
++html[data-aktif="gelap"] .bg-zinc-200 {
++    background-color: #303030;
++}
++
++html[data-aktif="gelap"] .disabled\:bg-neutral-100:disabled {
++    background-color: #1a1a1a;
++}
++
++/* Latar saat hover dan fokus */
++html[data-aktif="gelap"] .hover\:bg-white:hover,
++html[data-aktif="gelap"] .hover\:bg-neutral-50:hover,
++html[data-aktif="gelap"] .hover\:bg-neutral-100:hover,
++html[data-aktif="gelap"] .hover\:bg-gray-50:hover,
++html[data-aktif="gelap"] .hover\:bg-gray-100:hover {
+     background-color: #2a2a2a;
+ }
+ 
+-html[data-aktif="gelap"] .bg-neutral-200 {
+-    background-color: #333333;
++html[data-aktif="gelap"] .hover\:bg-neutral-50\/60:hover {
++    background-color: rgba(42, 42, 42, 0.6);
+ }
+ 
+-html[data-aktif="gelap"] .hover\:bg-neutral-50:hover {
++html[data-aktif="gelap"] .focus\:bg-gray-50:focus,
++html[data-aktif="gelap"] .focus\:bg-gray-100:focus {
+     background-color: #262626;
+ }
+ 
+-html[data-aktif="gelap"] .text-neutral-900 {
+-    color: #f5f5f5;
++/* --- Tombol utama (latar neutral-900) dibuat terang agar tetap terlihat, teksnya gelap --- */
++html[data-aktif="gelap"] .bg-neutral-900 {
++    background-color: #ededed;
+ }
+ 
+-html[data-aktif="gelap"] .text-neutral-700 {
+-    color: #d4d4d4;
++html[data-aktif="gelap"] .text-white.bg-neutral-900 {
++    color: #121212;
+ }
+ 
+-html[data-aktif="gelap"] .text-neutral-600 {
+-    color: #bdbdbd;
++html[data-aktif="gelap"] .hover\:bg-neutral-900:hover {
++    background-color: #ededed;
++    color: #121212;
+ }
+ 
+-html[data-aktif="gelap"] .text-neutral-500 {
+-    color: #a3a3a3;
++html[data-aktif="gelap"] .hover\:bg-neutral-700:hover {
++    background-color: #d4d4d4;
++    color: #121212;
+ }
+ 
+-html[data-aktif="gelap"] .border-neutral-100 {
+-    border-color: #2a2a2a;
++/* --- Latar status: merah, hijau, kuning, biru, indigo dibuat gelap dengan tint --- */
++html[data-aktif="gelap"] .bg-rose-50,
++html[data-aktif="gelap"] .hover\:bg-rose-50:hover {
++    background-color: #3a1520;
+ }
+ 
+-html[data-aktif="gelap"] .border-neutral-200 {
+-    border-color: #333333;
++html[data-aktif="gelap"] .bg-rose-100 {
++    background-color: #4a1b2b;
++}
++
++html[data-aktif="gelap"] .bg-emerald-50 {
++    background-color: #10281f;
++}
++
++html[data-aktif="gelap"] .bg-emerald-100,
++html[data-aktif="gelap"] .hover\:bg-emerald-100:hover {
++    background-color: #15392b;
++}
++
++html[data-aktif="gelap"] .bg-amber-50 {
++    background-color: #2c240f;
++}
++
++html[data-aktif="gelap"] .bg-amber-100 {
++    background-color: #3b3014;
++}
++
++html[data-aktif="gelap"] .bg-blue-100 {
++    background-color: #172c4d;
++}
++
++html[data-aktif="gelap"] .bg-indigo-50 {
++    background-color: #1e2040;
+ }
+ 
+-html[data-aktif="gelap"] .border-neutral-300 {
+-    border-color: #444444;
++html[data-aktif="gelap"] .focus\:bg-indigo-100:focus {
++    background-color: #262a55;
+ }
+ 
+ /* ==========================================================================
+-   Perbaikan tema gelap: teks dan latar yang belum ter-mapping
++   Teks
+    ========================================================================== */
+-
+-/* Teks yang tadinya gelap tetap gelap di tema gelap */
+-html[data-aktif="gelap"] .text-black,
++html[data-aktif="gelap"] .text-neutral-900,
+ html[data-aktif="gelap"] .text-gray-900,
+-html[data-aktif="gelap"] .text-slate-900,
+-html[data-aktif="gelap"] .text-zinc-900 {
++html[data-aktif="gelap"] .text-black,
++html[data-aktif="gelap"] .text-neutral-800,
++html[data-aktif="gelap"] .text-gray-800 {
+     color: #f5f5f5;
+ }
+ 
+-html[data-aktif="gelap"] .text-gray-800,
+-html[data-aktif="gelap"] .text-slate-800,
+-html[data-aktif="gelap"] .text-zinc-800 {
+-    color: #e5e5e5;
++html[data-aktif="gelap"] .text-neutral-700,
++html[data-aktif="gelap"] .text-gray-700 {
++    color: #dedede;
+ }
+ 
+-html[data-aktif="gelap"] .text-gray-700,
+-html[data-aktif="gelap"] .text-slate-700,
+-html[data-aktif="gelap"] .text-zinc-700 {
+-    color: #d4d4d4;
++html[data-aktif="gelap"] .text-neutral-600,
++html[data-aktif="gelap"] .text-gray-600 {
++    color: #c4c4c4;
+ }
+ 
+-html[data-aktif="gelap"] .text-gray-600,
+-html[data-aktif="gelap"] .text-slate-600,
+-html[data-aktif="gelap"] .text-zinc-600 {
+-    color: #bdbdbd;
++html[data-aktif="gelap"] .text-neutral-500,
++html[data-aktif="gelap"] .text-gray-500 {
++    color: #a8a8a8;
+ }
+ 
+-html[data-aktif="gelap"] .text-gray-500,
+-html[data-aktif="gelap"] .text-slate-500,
+-html[data-aktif="gelap"] .text-zinc-500,
+-html[data-aktif="gelap"] .text-neutral-400 {
+-    color: #a3a3a3;
++html[data-aktif="gelap"] .text-neutral-400,
++html[data-aktif="gelap"] .text-gray-400,
++html[data-aktif="gelap"] .placeholder\:text-neutral-400::placeholder {
++    color: #8f8f8f;
+ }
+ 
+-/* Latar terang lain (gray, slate, zinc, neutral) menjadi gelap */
+-html[data-aktif="gelap"] .bg-gray-50,
+-html[data-aktif="gelap"] .bg-slate-50,
+-html[data-aktif="gelap"] .bg-zinc-50 {
+-    background-color: #1f1f1f;
++html[data-aktif="gelap"] .text-gray-300 {
++    color: #6e6e6e;
+ }
+ 
+-html[data-aktif="gelap"] .bg-gray-100,
+-html[data-aktif="gelap"] .bg-slate-100,
+-html[data-aktif="gelap"] .bg-zinc-100 {
+-    background-color: #2a2a2a;
++html[data-aktif="gelap"] .text-gray-200 {
++    color: #565656;
+ }
+ 
+-html[data-aktif="gelap"] .bg-gray-200,
+-html[data-aktif="gelap"] .bg-slate-200,
+-html[data-aktif="gelap"] .bg-zinc-200 {
+-    background-color: #333333;
++html[data-aktif="gelap"] .hover\:text-neutral-900:hover,
++html[data-aktif="gelap"] .hover\:text-neutral-700:hover,
++html[data-aktif="gelap"] .hover\:text-gray-700:hover,
++html[data-aktif="gelap"] .hover\:text-gray-800:hover,
++html[data-aktif="gelap"] .hover\:text-gray-900:hover,
++html[data-aktif="gelap"] .focus\:text-gray-700:focus,
++html[data-aktif="gelap"] .focus\:text-gray-800:focus {
++    color: #ffffff;
+ }
+ 
+-html[data-aktif="gelap"] .bg-neutral-50 {
+-    background-color: #1f1f1f;
++/* Warna aksen dibuat lebih terang agar teks kecil tetap terbaca di latar gelap */
++html[data-aktif="gelap"] .text-rose-500,
++html[data-aktif="gelap"] .text-rose-600,
++html[data-aktif="gelap"] .hover\:text-rose-600:hover,
++html[data-aktif="gelap"] .hover\:text-rose-800:hover {
++    color: #fb7185;
+ }
+ 
+-html[data-aktif="gelap"] .bg-neutral-100 {
+-    background-color: #2a2a2a;
++html[data-aktif="gelap"] .text-rose-700,
++html[data-aktif="gelap"] .text-rose-800 {
++    color: #fda4af;
+ }
+ 
+-html[data-aktif="gelap"] .bg-neutral-200 {
+-    background-color: #333333;
++html[data-aktif="gelap"] .text-emerald-600 {
++    color: #34d399;
+ }
+ 
+-/* Hover yang memakai latar atau teks terang di tema gelap */
+-html[data-aktif="gelap"] .hover\:bg-white:hover,
+-html[data-aktif="gelap"] .hover\:bg-neutral-50:hover,
+-html[data-aktif="gelap"] .hover\:bg-neutral-100:hover {
+-    background-color: #262626;
++html[data-aktif="gelap"] .text-emerald-700 {
++    color: #6ee7b7;
+ }
+ 
+-html[data-aktif="gelap"] .hover\:text-white:hover {
+-    color: #ffffff;
++html[data-aktif="gelap"] .text-emerald-800 {
++    color: #a7f3d0;
+ }
+ 
+-/* Jika ada elemen teks putih di latar putih, beri latar gelap */
+-html[data-aktif="gelap"] .bg-white\/80,
+-html[data-aktif="gelap"] .bg-white\/90,
+-html[data-aktif="gelap"] .bg-white\/95 {
+-    background-color: rgba(28, 28, 28, 0.95);
++html[data-aktif="gelap"] .text-blue-500,
++html[data-aktif="gelap"] .text-blue-600 {
++    color: #93c5fd;
++}
++
++html[data-aktif="gelap"] .text-amber-600 {
++    color: #fcd34d;
++}
++
++html[data-aktif="gelap"] .text-amber-800 {
++    color: #fde68a;
++}
++
++html[data-aktif="gelap"] .text-indigo-600,
++html[data-aktif="gelap"] .text-indigo-700 {
++    color: #a5b4fc;
++}
++
++html[data-aktif="gelap"] .text-green-600 {
++    color: #4ade80;
++}
++
++/* Teks putih di tombol berwarna (merah, hijau) tetap putih; hanya tombol terang yang diubah di atas */
++
++/* ==========================================================================
++   Garis tepi
++   ========================================================================== */
++html[data-aktif="gelap"] .border-neutral-100,
++html[data-aktif="gelap"] .border-gray-100 {
++    border-color: #272727;
++}
++
++html[data-aktif="gelap"] .border-neutral-200,
++html[data-aktif="gelap"] .border-gray-200 {
++    border-color: #333333;
++}
++
++html[data-aktif="gelap"] .border-neutral-300,
++html[data-aktif="gelap"] .border-gray-300 {
++    border-color: #474747;
++}
++
++html[data-aktif="gelap"] .border-neutral-400,
++html[data-aktif="gelap"] .border-gray-400 {
++    border-color: #5c5c5c;
+ }
+ 
+-/* Form: input, select, textarea, dan opsi dropdown */
+-html[data-aktif="gelap"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
++html[data-aktif="gelap"] .border-neutral-900,
++html[data-aktif="gelap"] .border-black,
++html[data-aktif="gelap"] .hover\:border-neutral-900:hover,
++html[data-aktif="gelap"] .hover\:border-black:hover,
++html[data-aktif="gelap"] .focus\:border-neutral-900:focus,
++html[data-aktif="gelap"] .focus-within\:border-neutral-900:focus-within {
++    border-color: #e5e5e5;
++}
++
++html[data-aktif="gelap"] .hover\:border-neutral-400:hover,
++html[data-aktif="gelap"] .hover\:border-gray-300:hover {
++    border-color: #6b6b6b;
++}
++
++html[data-aktif="gelap"] .border-rose-200 {
++    border-color: #6e1f38;
++}
++
++html[data-aktif="gelap"] .border-emerald-200 {
++    border-color: #1f5c45;
++}
++
++/* ==========================================================================
++   Form: input, select, textarea, opsi dropdown, tombol file
++   ========================================================================== */
++html[data-aktif="gelap"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),
+ html[data-aktif="gelap"] select,
+ html[data-aktif="gelap"] textarea {
+-    background-color: #242424;
++    background-color: #232323;
+     color: #f5f5f5;
+-    border-color: #444444;
++    border-color: #474747;
+ }
+ 
+ html[data-aktif="gelap"] input::placeholder,
+ html[data-aktif="gelap"] textarea::placeholder {
+-    color: #7a7a7a;
++    color: #8f8f8f;
++    opacity: 1;
++}
++
++html[data-aktif="gelap"] input:disabled,
++html[data-aktif="gelap"] select:disabled,
++html[data-aktif="gelap"] textarea:disabled {
++    background-color: #1a1a1a;
++    color: #8f8f8f;
+ }
+ 
+ html[data-aktif="gelap"] option {
+-    background-color: #242424;
++    background-color: #232323;
++    color: #f5f5f5;
++}
++
++html[data-aktif="gelap"] input[type="file"]::file-selector-button {
++    background-color: #2e2e2e;
++    color: #ececec;
++    border: 0;
++}
++
++html[data-aktif="gelap"] input[type="file"]:hover::file-selector-button {
++    background-color: #3a3a3a;
++}
++
++/* Tombol bertipe terang (latar neutral-900) yang juga memakai teks putih */
++html[data-aktif="gelap"] .text-white.hover\:bg-neutral-700:hover {
++    color: #121212;
++}
++
++/* ==========================================================================
++   Komponen khusus aplikasi (diatur di app.css bagian terang)
++   ========================================================================== */
++html[data-aktif="gelap"] .type-switcher {
++    background-color: #262626;
++}
++
++html[data-aktif="gelap"] .type-switcher-btn.active {
++    background-color: #3a3a3a;
++    color: #f5f5f5;
++    box-shadow: none;
++}
++
++html[data-aktif="gelap"] .type-switcher-btn.inactive {
++    color: #a3a3a3;
++}
++
++html[data-aktif="gelap"] .type-switcher-btn.inactive:hover {
+     color: #f5f5f5;
+ }
+ 
+-/* Teks putih yang berada di latar putih: paksa latar gelap */
+-html[data-aktif="gelap"] .text-white:not([class*="bg-"]) {
++html[data-aktif="gelap"] .attachment-panel {
++    background-color: #1f1f1f;
++    border-color: #333333;
++}
++
++html[data-aktif="gelap"] .toolbar-icon-btn {
++    color: #a3a3a3;
++}
++
++html[data-aktif="gelap"] .toolbar-icon-btn:hover {
++    background-color: #2a2a2a;
++}
++
++html[data-aktif="gelap"] .toolbar-icon-btn.btn-foto:hover {
++    color: #34d399;
++}
++
++html[data-aktif="gelap"] .toolbar-icon-btn.btn-video:hover {
++    color: #93c5fd;
++}
++
++html[data-aktif="gelap"] .toolbar-icon-btn.btn-lokasi:hover {
++    color: #fb7185;
++}
++
++html[data-aktif="gelap"] .chip-lokasi {
++    background-color: #10281f;
++    border-color: #1f5c45;
++    color: #a7f3d0;
++}
++
++html[data-aktif="gelap"] .preview-media-box {
++    border-color: #333333;
++}
++
++html[data-aktif="gelap"] .sidebar-nav-link {
++    color: #bdbdbd;
++}
++
++html[data-aktif="gelap"] .sidebar-nav-link:hover {
++    background-color: #262626;
+     color: #f5f5f5;
+-}
+\ No newline at end of file
++}
++
++html[data-aktif="gelap"] .sidebar-nav-link.active {
++    background-color: #2a2a2a;
++    color: #f5f5f5;
++    box-shadow: none;
++}
++
++html[data-aktif="gelap"] .desktop-sidebar-container {
++    border-right-color: #2a2a2a;
++}
+diff --git a/resources/views/errors/400.blade.php b/resources/views/errors/400.blade.php
+new file mode 100644
+index 0000000..62c8a9d
+--- /dev/null
++++ b/resources/views/errors/400.blade.php
+@@ -0,0 +1 @@
++@include('errors.halaman', ['kode' => 400, 'judul' => 'Permintaan tidak valid', 'pesan' => 'Permintaan yang dikirim tidak dapat diproses. Silakan periksa kembali lalu coba lagi.'])
+diff --git a/resources/views/errors/403.blade.php b/resources/views/errors/403.blade.php
+new file mode 100644
+index 0000000..3b8498c
+--- /dev/null
++++ b/resources/views/errors/403.blade.php
+@@ -0,0 +1 @@
++@include('errors.halaman', ['kode' => 403, 'judul' => 'Akses ditolak', 'pesan' => 'Kamu tidak memiliki izin untuk membuka halaman ini.'])
+diff --git a/resources/views/errors/404.blade.php b/resources/views/errors/404.blade.php
+new file mode 100644
+index 0000000..a3a5b16
+--- /dev/null
++++ b/resources/views/errors/404.blade.php
+@@ -0,0 +1 @@
++@include('errors.halaman', ['kode' => 404, 'judul' => 'Halaman tidak ditemukan', 'pesan' => 'Halaman yang kamu cari tidak ada atau sudah dipindahkan.'])
+diff --git a/resources/views/errors/405.blade.php b/resources/views/errors/405.blade.php
+new file mode 100644
+index 0000000..ca1d3f0
+--- /dev/null
++++ b/resources/views/errors/405.blade.php
+@@ -0,0 +1 @@
++@include('errors.halaman', ['kode' => 405, 'judul' => 'Metode tidak diizinkan', 'pesan' => 'Cara pengiriman data ke halaman ini tidak diizinkan.'])
+diff --git a/resources/views/errors/419.blade.php b/resources/views/errors/419.blade.php
+new file mode 100644
+index 0000000..c640635
+--- /dev/null
++++ b/resources/views/errors/419.blade.php
+@@ -0,0 +1 @@
++@include('errors.halaman', ['kode' => 419, 'judul' => 'Sesi sudah berakhir', 'pesan' => 'Sesi kamu sudah berakhir. Silakan muat ulang halaman lalu coba lagi.'])
+diff --git a/resources/views/errors/429.blade.php b/resources/views/errors/429.blade.php
+new file mode 100644
+index 0000000..57a63a5
+--- /dev/null
++++ b/resources/views/errors/429.blade.php
+@@ -0,0 +1 @@
++@include('errors.halaman', ['kode' => 429, 'judul' => 'Terlalu banyak permintaan', 'pesan' => 'Kamu terlalu sering mengirim permintaan. Silakan tunggu sebentar lalu coba lagi.'])
+diff --git a/resources/views/errors/500.blade.php b/resources/views/errors/500.blade.php
+new file mode 100644
+index 0000000..e055437
+--- /dev/null
++++ b/resources/views/errors/500.blade.php
+@@ -0,0 +1 @@
++@include('errors.halaman', ['kode' => 500, 'judul' => 'Terjadi kesalahan di server', 'pesan' => 'Maaf, terjadi kesalahan di server kami. Silakan coba lagi beberapa saat lagi.'])
+diff --git a/resources/views/errors/503.blade.php b/resources/views/errors/503.blade.php
+new file mode 100644
+index 0000000..0a58ca0
+--- /dev/null
++++ b/resources/views/errors/503.blade.php
+@@ -0,0 +1 @@
++@include('errors.halaman', ['kode' => 503, 'judul' => 'Sedang dalam pemeliharaan', 'pesan' => 'Situs sedang dalam pemeliharaan. Silakan kembali lagi beberapa saat lagi.'])
+diff --git a/resources/views/errors/halaman.blade.php b/resources/views/errors/halaman.blade.php
+new file mode 100644
+index 0000000..5718e89
+--- /dev/null
++++ b/resources/views/errors/halaman.blade.php
+@@ -0,0 +1,60 @@
++<!DOCTYPE html>
++<html lang="id">
++<head>
++    <meta charset="utf-8">
++    <meta name="viewport" content="width=device-width, initial-scale=1">
++    <title>{{ $kode }} - {{ $judul }} | Campushub</title>
++    <style>
++        :root { color-scheme: light dark; }
++        body {
++            margin: 0;
++            min-height: 100vh;
++            display: flex;
++            align-items: center;
++            justify-content: center;
++            font-family: ui-sans-serif, system-ui, sans-serif;
++            background: #f5f5f5;
++            color: #171717;
++            padding: 1.5rem;
++        }
++        .kartu {
++            max-width: 28rem;
++            width: 100%;
++            background: #ffffff;
++            border: 1px solid #e5e5e5;
++            border-radius: 1rem;
++            padding: 2rem;
++            text-align: center;
++        }
++        .kode { font-size: 3rem; font-weight: 800; margin: 0; }
++        h1 { font-size: 1.25rem; margin: .5rem 0; }
++        p { color: #525252; line-height: 1.6; margin: .5rem 0 1.5rem; }
++        a {
++            display: inline-block;
++            padding: .6rem 1.25rem;
++            border-radius: 9999px;
++            background: #171717;
++            color: #ffffff;
++            text-decoration: none;
++            font-weight: 600;
++            font-size: .9rem;
++        }
++        a:hover { background: #404040; }
++        @media (prefers-color-scheme: dark) {
++            body { background: #141414; color: #ececec; }
++            .kartu { background: #1e1e1e; border-color: #333; }
++            p { color: #bdbdbd; }
++            a { background: #ededed; color: #121212; }
++            a:hover { background: #d4d4d4; }
++        }
++    </style>
++</head>
++<body>
++    <div class="kartu">
++        <p class="kode">{{ $kode }}</p>
++        <h1>{{ $judul }}</h1>
++        <p>{{ $pesan }}</p>
++        <a href="{{ url('/') }}">Kembali ke beranda</a>
++    </div>
++</body>
++</html>
+diff --git a/resources/views/komponen/validasi-indonesia.blade.php b/resources/views/komponen/validasi-indonesia.blade.php
+new file mode 100644
+index 0000000..d155c6d
+--- /dev/null
++++ b/resources/views/komponen/validasi-indonesia.blade.php
+@@ -0,0 +1,71 @@
++<script>
++    (function () {
++        function pesanValidasi(el) {
++            var v = el.validity;
++            var tipe = (el.getAttribute('type') || '').toLowerCase();
++
++            if (v.valueMissing) {
++                if (el.tagName === 'SELECT') {
++                    return 'Silakan pilih salah satu pilihan.';
++                }
++                if (tipe === 'file') {
++                    return 'Silakan pilih berkas terlebih dahulu.';
++                }
++                if (tipe === 'checkbox') {
++                    return 'Centang kotak ini untuk melanjutkan.';
++                }
++                return 'Kolom ini wajib diisi.';
++            }
++            if (v.typeMismatch) {
++                if (tipe === 'email') {
++                    return 'Masukkan alamat email yang valid, contoh: nama@email.com.';
++                }
++                if (tipe === 'url') {
++                    return 'Masukkan tautan (URL) yang valid, contoh: https://contoh.com.';
++                }
++                if (tipe === 'file') {
++                    return 'Jenis berkas yang dipilih tidak diizinkan.';
++                }
++                return 'Format isian tidak sesuai.';
++            }
++            if (v.tooShort) {
++                return 'Isian minimal ' + el.minLength + ' karakter.';
++            }
++            if (v.tooLong) {
++                return 'Isian maksimal ' + el.maxLength + ' karakter.';
++            }
++            if (v.rangeUnderflow) {
++                return 'Nilai minimal adalah ' + el.min + '.';
++            }
++            if (v.rangeOverflow) {
++                return 'Nilai maksimal adalah ' + el.max + '.';
++            }
++            if (v.stepMismatch) {
++                return 'Nilai yang dimasukkan tidak sesuai aturan.';
++            }
++            if (v.patternMismatch) {
++                return el.getAttribute('title') || 'Format isian tidak sesuai.';
++            }
++            if (v.badInput) {
++                return 'Isian yang dimasukkan tidak valid.';
++            }
++            return 'Isian belum sesuai.';
++        }
++
++        document.addEventListener('invalid', function (e) {
++            if (!e.target.setCustomValidity) {
++                return;
++            }
++            e.target.setCustomValidity(pesanValidasi(e.target));
++        }, true);
++
++        function hapusPesan(e) {
++            if (e.target.setCustomValidity) {
++                e.target.setCustomValidity('');
++            }
++        }
++
++        document.addEventListener('input', hapusPesan, true);
++        document.addEventListener('change', hapusPesan, true);
++    })();
++</script>
+diff --git a/resources/views/layouts/app.blade.php b/resources/views/layouts/app.blade.php
+index fac9e57..e2aca6b 100644
+--- a/resources/views/layouts/app.blade.php
++++ b/resources/views/layouts/app.blade.php
+@@ -262,5 +262,6 @@ function cekNotifikasi() {
+         </script>
+         @endauth
+     @include('komponen.lightbox-media')
++    @include('komponen.validasi-indonesia')
+     </body>
+ </html>
+\ No newline at end of file
+diff --git a/resources/views/layouts/guest.blade.php b/resources/views/layouts/guest.blade.php
+index e95334c..437c7cd 100644
+--- a/resources/views/layouts/guest.blade.php
++++ b/resources/views/layouts/guest.blade.php
+@@ -22,5 +22,6 @@
+         <div class="mt-6 w-full sm:max-w-md rounded-2xl border border-neutral-200 bg-white p-6 sm:p-7">
+             {{ $slot }}
+         </div>
++    @include('komponen.validasi-indonesia')
+     </body>
+ </html>
+\ No newline at end of file
