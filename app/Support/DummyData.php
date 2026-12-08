@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Event;
 use App\Models\Post;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -62,33 +63,6 @@ class DummyData
         ];
     }
 
-    public static function komentar(int $id): array
-    {
-        $semua = [
-            1 => [
-                ['penulis' => 'Dimas_Frontend', 'isi' => 'Saya bisa ikut, sudah pernah pakai Vue dan Tailwind untuk tugas kelompok.', 'waktu' => '1 jam lalu'],
-                ['penulis' => 'Nadia_TI', 'isi' => 'Hackathonnya online atau offline? Lokasinya di mana ya?', 'waktu' => '45 menit lalu'],
-            ],
-            2 => [
-                ['penulis' => 'Fajar_Elektro', 'isi' => 'Coba cek toko elektronik di sekitar Jalan Soekarno Hatta, biasanya stok ESP32 lebih lengkap.', 'waktu' => '2 jam lalu'],
-            ],
-            3 => [
-                ['penulis' => 'Kevin_Manajemen', 'isi' => 'Dosennya tegas tapi jelas. Tugas dikumpulkan tepat waktu dan rapi, itu sudah cukup.', 'waktu' => '4 jam lalu'],
-            ],
-        ];
-
-        return $semua[$id] ?? [];
-    }
-
-    /** Waktu upload dummy (dalam jam yang lalu) */
-    private static function waktuDasar(): array
-    {
-        return [
-            'post' => [1 => 2, 2 => 3, 3 => 5, 4 => 24],
-            'event' => [1 => 48, 2 => 72, 3 => 96, 4 => 120],
-        ];
-    }
-
     public static function waktuRelatif(int $ts): string
     {
         $selisih = max(0, time() - $ts);
@@ -104,14 +78,6 @@ class DummyData
         }
 
         return intdiv($selisih, 86400).' hari lalu';
-    }
-
-    public static function jumlahKomentar(string $tipe, int $id): int
-    {
-        $dasar = $tipe === 'post' ? self::komentar($id) : self::komentarEvent($id);
-        $sesi = session($tipe === 'post' ? "komentar.$id" : "komentar_event.$id", []);
-
-        return count($dasar) + count($sesi);
     }
 
     /**
@@ -184,30 +150,55 @@ public static function postById(int $id): ?array
         ];
     }
 
+    /**
+     * Semua event dari database, dalam bentuk yang dipakai tampilan dan feed.
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public static function events(): array
     {
-        $disukai = session('disukai_event', []);
-        $jamDasar = self::waktuDasar()['event'];
-        $edits = session('events_edit', []);
+        $pengguna = self::penggunaLogin();
+        $idDisukai = $pengguna
+            ? $pengguna->eventDisukai()->pluck('events.id')->all()
+            : [];
 
-        $semua = array_merge(self::eventsDasar(), session('events_baru', []));
+        return Event::query()
+            ->get()
+            ->map(fn (Event $e) => self::formatEvent($e, $idDisukai))
+            ->all();
+    }
 
-        $dihapus = session('events_dihapus', []);
-
-        $terproses = array_map(function ($e) use ($disukai, $jamDasar, $edits) {
-            if (isset($edits[$e['id']])) {
-                $e = array_merge($e, $edits[$e['id']]);
-            }
-            $e['dibuat'] ??= time() - ($jamDasar[$e['id']] ?? 0) * 3600;
-            $e['kota'] ??= 'Malang';
-            $e['status'] ??= 'Dibuka';
-            $e['suka'] = in_array($e['id'], $disukai, true) ? 1 : ($e['suka'] ?? 0);
-            $e['komentar'] = self::jumlahKomentar('event', $e['id']);
-
-            return $e;
-        }, $semua);
-
-        return array_values(array_filter($terproses, fn (array $e): bool => ! in_array($e['id'], $dihapus, true)));
+    /**
+     * @param  array<int, int>  $idDisukai
+     * @return array<string, mixed>
+     */
+    private static function formatEvent(Event $e, array $idDisukai): array
+    {
+        return [
+            'id' => $e->id,
+            'user_id' => $e->user_id,
+            'penulis' => $e->penulis,
+            'penyelenggara' => $e->penyelenggara,
+            'kampus' => $e->kampus,
+            'kota' => $e->kota,
+            'kategori' => $e->kategori,
+            'scope' => $e->scope,
+            'judul' => $e->judul,
+            'tanggal' => $e->tanggal->format('Y-m-d'),
+            'tanggal_selesai' => $e->tanggal_selesai?->format('Y-m-d'),
+            'waktu' => $e->waktu,
+            'lokasi' => $e->lokasi,
+            'lokasi_url' => $e->lokasi_url,
+            'biaya' => $e->biaya,
+            'deskripsi' => $e->deskripsi,
+            'foto' => $e->foto,
+            'video' => $e->video,
+            'status' => $e->status,
+            'suka' => $e->suka,
+            'komentar' => $e->komentar,
+            'dibuat' => $e->created_at->timestamp,
+            'disukai' => in_array($e->id, $idDisukai, true),
+        ];
     }
 
     public static function feed(Request $request, ?string $scope = null): array
@@ -486,69 +477,6 @@ public static function postById(int $id): ?array
         }
 
         return true;
-    }
-
-    public static function komentarEvent(int $id): array
-    {
-        $semua = [
-            1 => [
-                ['penulis' => 'Rizky_Informatika', 'isi' => 'Apakah sertifikat diberikan untuk peserta yang hadir penuh?', 'waktu' => '3 jam lalu'],
-            ],
-            2 => [
-                ['penulis' => 'Ayu_Sastra', 'isi' => 'Untuk lomba ini, apakah boleh tim beranggotakan dua orang?', 'waktu' => '1 jam lalu'],
-            ],
-            3 => [
-                ['penulis' => 'Dina_Komunikasi', 'isi' => 'Kamera pinjamannya tipe apa ya? Perlu bawa memory card sendiri?', 'waktu' => '5 jam lalu'],
-            ],
-            4 => [],
-        ];
-
-        return $semua[$id] ?? [];
-    }
-
-    public static function eventsDasar(): array
-    {
-        return [
-            [
-                'id' => 1,
-                'judul' => 'Seminar Nasional Kecerdasan Buatan',
-                'penyelenggara' => 'HMIF Universitas Brawijaya',
-                'kampus' => 'Universitas Brawijaya',
-                'kategori' => 'Seminar',
-                'scope' => 'Kampus',
-                'tanggal' => '2026-11-05',
-                'waktu' => '08.00 - 12.00 WIB',
-                'lokasi' => 'Gedung Teknik Informatika, Malang',
-                'biaya' => 'Gratis',
-                'deskripsi' => 'Seminar tentang penerapan AI di dunia kerja dan riset kampus, dengan pembicara dari industri.',
-            ],
-            [
-                'id' => 2,
-                'judul' => 'Lomba Karya Tulis Ilmiah Nasional',
-                'penyelenggara' => 'UIN Maulana Malik Ibrahim',
-                'kampus' => 'UIN Maulana Malik Ibrahim',
-                'kategori' => 'Lomba',
-                'scope' => 'Umum',
-                'tanggal' => '2026-11-12',
-                'waktu' => 'Sepanjang hari',
-                'lokasi' => 'Kota Malang (daring dan luring)',
-                'biaya' => 'Rp 50.000',
-                'deskripsi' => 'Lomba KTI terbuka untuk mahasiswa seluruh Indonesia dengan tema pendidikan dan teknologi.',
-            ],
-            [
-                'id' => 3,
-                'judul' => 'Workshop Fotografi Dasar',
-                'penyelenggara' => 'UKM Fotografi Universitas Negeri Malang',
-                'kampus' => 'Universitas Negeri Malang',
-                'kategori' => 'Workshop',
-                'scope' => 'Kampus',
-                'tanggal' => '2026-11-20',
-                'waktu' => '13.00 - 16.00 WIB',
-                'lokasi' => 'Aula FIK UM',
-                'biaya' => 'Rp 25.000',
-                'deskripsi' => 'Pengenalan komposisi, eksposur, dan teknik dasar fotografi. Kamera dipinjamkan untuk peserta pemula.',
-            ],
-        ];
     }
 
     public static function daftarProdi(): array

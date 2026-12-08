@@ -2,20 +2,87 @@
 
 namespace Database\Seeders;
 
+use App\Models\KomentarPost;
 use App\Models\Post;
 use App\Models\User;
+use Carbon\Carbon;
+use Database\Seeders\Support\BankKonten;
+use Database\Seeders\Support\BuatKomentarBertingkat;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PostSeeder extends Seeder
 {
+    use BuatKomentarBertingkat;
+
+    private const JUMLAH_POSTINGAN = 500;
+
     public function run(): void
     {
-        $pengguna = User::all();
+        // Hanya mahasiswa yang punya kampus dan kota; akun admin dibuat migrasi tanpa keduanya
+        $pengguna = User::whereNotNull('kota')->whereNotNull('kampus')->get();
+        $idPengguna = $pengguna->pluck('id')->all();
 
-        // Setiap postingan ditulis oleh mahasiswa acak, sehingga kota dan kampusnya
-        // mengikuti profil penulis dan muncul di forum yang tepat
-        foreach (range(1, 80) as $nomor) {
-            Post::factory()->oleh($pengguna->random())->create();
+        DB::transaction(function () use ($pengguna, $idPengguna) {
+            foreach (range(1, self::JUMLAH_POSTINGAN) as $nomor) {
+                $penulis = $pengguna->random();
+                $scope = random_int(1, 100) <= 55 ? 'Kampus' : 'Kota';
+                $waktuBuat = now()->subMinutes(random_int(1, 90 * 24 * 60));
+
+                $post = Post::factory()->oleh($penulis)->make();
+                $post->scope = $scope;
+                $post->konten = BankKonten::kontenPost($scope, $penulis->kota, $penulis->kampus);
+                [$post->lokasi, $post->lokasi_nama] = BankKonten::lokasiPost($penulis->kota, $penulis->kampus);
+                $post->suka = 0;
+                $post->komentar = 0;
+                $post->dari_seed = true;
+                $post->created_at = $waktuBuat;
+                $post->updated_at = $waktuBuat;
+                $post->save();
+
+                $this->isiInteraksi($post, $idPengguna, $waktuBuat);
+            }
+        });
+    }
+
+    /** Suka dan komentar bertingkat untuk satu postingan, lalu penghitungnya diperbarui. */
+    private function isiInteraksi(Post $post, array $idPengguna, Carbon $waktuBuat): void
+    {
+        $peserta = collect($idPengguna)->shuffle()->take(BankKonten::jumlahLike(count($idPengguna)))->all();
+
+        if ($peserta) {
+            DB::table('post_likes')->insert(array_map(fn (int $id) => [
+                'user_id' => $id,
+                'post_id' => $post->id,
+                'created_at' => $waktuBuat,
+                'updated_at' => $waktuBuat,
+            ], $peserta));
         }
+
+        $total = $this->buatUtasKomentar(
+            fn (array $data) => $this->simpanKomentar($post, $data),
+            $idPengguna,
+            $waktuBuat,
+            BankKonten::jumlahKomentarUtama(false),
+        );
+
+        $post->suka = count($peserta);
+        $post->komentar = $total;
+        $post->save();
+    }
+
+    private function simpanKomentar(Post $post, array $data): int
+    {
+        $komentar = new KomentarPost([
+            'post_id' => $post->id,
+            'induk_id' => $data['induk_id'],
+            'user_id' => $data['user_id'],
+            'isi' => $data['isi'],
+        ]);
+        $komentar->created_at = $data['waktu'];
+        $komentar->updated_at = $data['waktu'];
+        $komentar->save();
+
+        return $komentar->id;
     }
 }

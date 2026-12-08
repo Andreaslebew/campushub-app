@@ -7,7 +7,7 @@
         ? $tanggalAwal->translatedFormat('d F Y').' – '.\Carbon\Carbon::parse($event['tanggal_selesai'])->locale('id')->translatedFormat('d F Y')
         : $tanggalAwal->translatedFormat('l, d F Y');
     $statusDibuka = ($event['status'] ?? 'Dibuka') !== 'Ditutup';
-    $sudahSuka = in_array($event['id'], session('disukai_event', []), true);
+    $sudahSuka = (bool) ($event['disukai'] ?? false);
     $mapsUrl = !empty($event['lokasi_url']) ? $event['lokasi_url'] : 'https://www.google.com/maps/search/?api=1&query=' . urlencode($event['lokasi'] ?? '');
 @endphp
 

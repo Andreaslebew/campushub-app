@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
+use App\Models\KomentarEvent;
 use App\Support\DummyData;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class EventController extends Controller
 {
@@ -21,22 +24,21 @@ class EventController extends Controller
             'daftarKategori' => array_values(array_unique(array_column($semua, 'kategori'))),
         ]);
     }
-    
+
     public function show(int $id)
     {
         $event = collect(DummyData::events())->firstWhere('id', $id);
         abort_if(! $event, 404);
 
-        $datar = $this->komentarEventDatar($id);
-        $komentar = $this->bangunPohonKomentar($datar);
-        $jumlahKomentar = count($datar);
+        $komentar = KomentarEvent::pohonUntukEvent($id);
+        $jumlahKomentar = $event['komentar'];
 
         return view('event.show', compact('event', 'komentar', 'jumlahKomentar'));
     }
 
     public function komentar(Request $request, int $id)
     {
-        abort_if(! collect(DummyData::events())->firstWhere('id', $id), 404);
+        $event = Event::findOrFail($id);
 
         $data = $request->validate([
             'isi' => 'nullable|string|max:500',
@@ -44,16 +46,19 @@ class EventController extends Controller
             'video' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska|max:51200',
             'lokasi' => 'nullable|string|max:500',
             'lokasi_nama' => 'nullable|string|max:255',
-            'balas_ke' => 'nullable|string|max:40',
+            'balas_ke' => ['nullable', 'regex:/^e\d+$/'],
         ]);
 
         if (empty($data['isi']) && ! $request->hasFile('foto') && ! $request->hasFile('video') && empty($data['lokasi']) && empty($data['lokasi_nama'])) {
             return back()->withErrors(['isi' => 'Tulis komentar atau sertakan foto/video/lokasi.'])->withInput();
         }
 
-        $balasKe = $data['balas_ke'] ?? null;
-        if ($balasKe !== null && ! collect($this->komentarEventDatar($id))->firstWhere('uid', $balasKe)) {
-            return back()->withErrors(['isi' => 'Komentar yang dibalas tidak ditemukan.'])->withInput();
+        $induk = null;
+        if (! empty($data['balas_ke'])) {
+            $induk = KomentarEvent::where('event_id', $event->id)->find((int) substr($data['balas_ke'], 1));
+            if (! $induk) {
+                return back()->withErrors(['isi' => 'Komentar yang dibalas tidak ditemukan.'])->withInput();
+            }
         }
 
         $fotoPath = null;
@@ -84,19 +89,18 @@ class EventController extends Controller
             $lokasiNama = ! empty($data['lokasi_nama']) ? trim($data['lokasi_nama']) : $lokasiRaw;
         }
 
-        $daftar = session("komentar_event.$id", []);
-        $daftar[] = [
-            'uid' => 's'.uniqid(),
-            'induk' => $balasKe,
-            'penulis' => auth()->check() ? auth()->user()->name : 'Anda',
-            'isi' => $data['isi'] ?? '',
-            'waktu' => 'baru saja',
+        $komentar = KomentarEvent::create([
+            'event_id' => $event->id,
+            'induk_id' => $induk?->id,
+            'user_id' => Auth::id(),
+            'isi' => $data['isi'] ?? null,
             'foto' => $fotoPath,
             'video' => $videoPath,
             'lokasi' => $lokasiUrl,
             'lokasi_nama' => $lokasiNama,
-        ];
-        session(["komentar_event.$id" => $daftar]);
+        ]);
+
+        $event->increment('komentar');
 
         $redirectParams = ['id' => $id];
         if ($request->filled('from')) {
@@ -104,63 +108,24 @@ class EventController extends Controller
         }
 
         $respon = redirect()->route('event.show', $redirectParams);
-        if ($balasKe) {
-            $respon = $respon->withFragment('komentar-'.$balasKe);
+        if ($induk) {
+            $respon = $respon->withFragment('komentar-e'.$induk->id);
         }
 
         return $respon->with('sukses', 'Komentar berhasil dikirim.');
     }
 
-    /**
-     * Seluruh komentar event (data dasar + sesi) dalam bentuk datar, masing-masing punya uid dan induk.
-     */
-    private function komentarEventDatar(int $id): array
-    {
-        $daftar = [];
-
-        foreach (DummyData::komentarEvent($id) as $i => $k) {
-            $daftar[] = array_merge($k, ['uid' => 'd'.$i, 'induk' => null]);
-        }
-
-        foreach (session("komentar_event.$id", []) as $i => $k) {
-            $daftar[] = array_merge(['uid' => 'l'.$i, 'induk' => null], $k);
-        }
-
-        return $daftar;
-    }
-
-    /**
-     * Menyusun komentar datar menjadi pohon: setiap komentar membawa daftar balasannya.
-     */
-    private function bangunPohonKomentar(array $datar): array
-    {
-        $perInduk = [];
-        foreach ($datar as $k) {
-            $perInduk[$k['induk'] ?? ''][] = $k;
-        }
-
-        $bangun = function (?string $induk) use (&$bangun, $perInduk): array {
-            return array_map(function (array $k) use ($bangun) {
-                $k['balasan'] = $bangun($k['uid']);
-
-                return $k;
-            }, $perInduk[$induk ?? ''] ?? []);
-        };
-
-        return $bangun(null);
-    }
-
     public function suka(int $id)
     {
-        abort_if(! collect(DummyData::events())->firstWhere('id', $id), 404);
+        $event = Event::findOrFail($id);
 
-        $disukai = session('disukai_event', []);
+        $perubahan = Auth::user()->eventDisukai()->toggle($event->id);
 
-        $disukai = in_array($id, $disukai, true)
-            ? array_values(array_diff($disukai, [$id]))
-            : array_merge($disukai, [$id]);
-
-        session(['disukai_event' => $disukai]);
+        if (count($perubahan['attached']) > 0) {
+            $event->increment('suka');
+        } elseif ($event->suka > 0) {
+            $event->decrement('suka');
+        }
 
         return back();
     }
@@ -169,7 +134,7 @@ class EventController extends Controller
     {
         $event = collect(DummyData::events())->firstWhere('id', $id);
         abort_if(! $event, 404);
-        abort_if(($event['penulis'] ?? $event['penyelenggara']) !== auth()->user()->name && $event['penyelenggara'] !== auth()->user()->name, 403);
+        abort_if($event['user_id'] !== auth()->id(), 403);
 
         $daftarKategori = array_values(array_unique(array_column(DummyData::events(), 'kategori')));
 
@@ -181,9 +146,8 @@ class EventController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $event = collect(DummyData::events())->firstWhere('id', $id);
-        abort_if(! $event, 404);
-        abort_if(($event['penulis'] ?? $event['penyelenggara']) !== auth()->user()->name && $event['penyelenggara'] !== auth()->user()->name, 403);
+        $event = Event::findOrFail($id);
+        abort_if($event->user_id !== auth()->id(), 403);
 
         $data = $request->validate([
             'judul' => 'required|string|max:150',
@@ -208,7 +172,7 @@ class EventController extends Controller
             return back()->withErrors(['waktu' => 'Jam selesai harus setelah jam mulai.'])->withInput();
         }
 
-        $fotoPath = $event['foto'] ?? null;
+        $fotoPath = $event->foto;
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
             $nama = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
@@ -216,7 +180,7 @@ class EventController extends Controller
             $fotoPath = '/uploads/posts/'.$nama;
         }
 
-        $videoPath = $event['video'] ?? null;
+        $videoPath = $event->video;
         if ($request->hasFile('video')) {
             $file = $request->file('video');
             $nama = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
@@ -224,8 +188,8 @@ class EventController extends Controller
             $videoPath = '/uploads/posts/'.$nama;
         }
 
-        $lokasiUrl = $event['lokasi_url'] ?? null;
-        $lokasiNama = $event['lokasi'] ?? null;
+        $lokasiUrl = $event->lokasi_url;
+        $lokasiNama = $event->lokasi;
         $lokasiRaw = ! empty($data['lokasi']) ? trim($data['lokasi']) : (! empty($data['lokasi_nama']) ? trim($data['lokasi_nama']) : null);
         if ($lokasiRaw) {
             if (str_starts_with($lokasiRaw, 'http://') || str_starts_with($lokasiRaw, 'https://')) {
@@ -236,8 +200,7 @@ class EventController extends Controller
             $lokasiNama = ! empty($data['lokasi_nama']) ? trim($data['lokasi_nama']) : $lokasiRaw;
         }
 
-        $edits = session('events_edit', []);
-        $edits[$id] = [
+        $event->update([
             'judul' => $data['judul'],
             'penyelenggara' => $data['penyelenggara'],
             'kategori' => $data['kategori'],
@@ -252,8 +215,7 @@ class EventController extends Controller
             'video' => $videoPath,
             'lokasi' => $lokasiNama,
             'lokasi_url' => $lokasiUrl,
-        ];
-        session(['events_edit' => $edits]);
+        ]);
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
             ->with('sukses', 'Event berhasil diperbarui.');
@@ -261,13 +223,11 @@ class EventController extends Controller
 
     public function destroy(int $id)
     {
-        $event = collect(DummyData::events())->firstWhere('id', $id);
-        abort_if(! $event, 404);
-        abort_if(($event['penulis'] ?? $event['penyelenggara']) !== auth()->user()->name && $event['penyelenggara'] !== auth()->user()->name, 403);
+        $event = Event::findOrFail($id);
+        abort_if($event->user_id !== auth()->id(), 403);
 
-        $dihapus = session('events_dihapus', []);
-        $dihapus[] = $id;
-        session(['events_dihapus' => array_values(array_unique($dihapus))]);
+        // Suka dan komentar event ikut terhapus lewat foreign key
+        $event->delete();
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
             ->with('sukses', 'Event berhasil dihapus.');

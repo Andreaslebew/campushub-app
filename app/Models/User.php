@@ -108,6 +108,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Post::class, 'post_likes')->withTimestamps();
     }
 
+    public function eventDisukai(): BelongsToMany
+    {
+        return $this->belongsToMany(Event::class, 'event_likes')->withTimestamps();
+    }
+
     public function laporanDiterima(): HasManyThrough
     {
         return $this->hasManyThrough(LaporanPost::class, Post::class);

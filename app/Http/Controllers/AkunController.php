@@ -14,7 +14,6 @@ class AkunController extends Controller
         $semuaPosts = DummyData::posts();
         $semuaEvents = DummyData::events();
         $idPostDisukai = $user->postsDisukai()->pluck('posts.id')->all();
-        $disukaiEvents = session('disukai_event', []);
 
         // Postingan saya (post biasa dan event yang diposting oleh user)
         $userPosts = array_map(fn ($p) => ['tipe' => 'post', 'data' => $p, 'dibuat' => $p['dibuat'] ?? 0],
@@ -22,19 +21,19 @@ class AkunController extends Controller
         );
 
         $userEvents = array_map(fn ($e) => ['tipe' => 'event', 'data' => $e, 'dibuat' => $e['dibuat'] ?? 0],
-            array_values(array_filter($semuaEvents, fn ($e) => ($e['penulis'] ?? '') === $user->name || ($e['penyelenggara'] ?? '') === $user->name))
+            array_values(array_filter($semuaEvents, fn ($e) => (int) ($e['user_id'] ?? 0) === $user->id))
         );
 
         $postingan = array_merge($userPosts, $userEvents);
         usort($postingan, fn ($a, $b) => ($b['dibuat'] ?? 0) <=> ($a['dibuat'] ?? 0));
 
-        // Disukai list (posts dari database, events masih dari session)
+        // Disukai list (posts dan events dari database)
         $likedPosts = array_map(fn ($p) => ['tipe' => 'post', 'data' => $p, 'dibuat' => $p['dibuat'] ?? 0],
             array_values(array_filter($semuaPosts, fn ($p) => in_array($p['id'], $idPostDisukai, true)))
         );
 
         $likedEvents = array_map(fn ($e) => ['tipe' => 'event', 'data' => $e, 'dibuat' => $e['dibuat'] ?? 0],
-            array_values(array_filter($semuaEvents, fn ($e) => in_array($e['id'], $disukaiEvents, true)))
+            array_values(array_filter($semuaEvents, fn ($e) => $e['disukai']))
         );
 
         $disukaiList = array_merge($likedPosts, $likedEvents);

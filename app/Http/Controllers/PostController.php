@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\DummyData;
+use App\Models\Event;
 use App\Models\Post;
 use App\Models\KomentarPost;
 use App\Models\Notifikasi;
@@ -207,19 +208,17 @@ class PostController extends Controller
                 $lokasiNama = ! empty($data['lokasi_nama']) ? trim($data['lokasi_nama']) : $lokasiRaw;
             }
 
-            $baruEvent = session('events_baru', []);
-            $baruEvent[] = [
-                'id' => 5000 + count($baruEvent) + 1,
-                'judul' => $data['judul'],
-                'penyelenggara' => $data['penyelenggara'],
+            Event::create([
+                'user_id' => Auth::id(),
                 'penulis' => Auth::user()->name,
+                'penyelenggara' => $data['penyelenggara'],
                 'kampus' => Auth::user()->kampus,
                 'kota' => Auth::user()->kota,
                 'kategori' => $data['kategori'],
                 'scope' => $data['scope'],
+                'judul' => $data['judul'],
                 'tanggal' => $data['tanggal'],
                 'tanggal_selesai' => $data['tanggal_selesai'] ?? null,
-                'status' => $data['status'] ?? 'Dibuka',
                 'waktu' => $data['waktu'],
                 'lokasi' => $lokasiNama ?? 'Lokasi via Google Maps',
                 'lokasi_url' => $lokasiUrl,
@@ -227,11 +226,8 @@ class PostController extends Controller
                 'deskripsi' => $data['deskripsi'],
                 'foto' => $fotoPath,
                 'video' => $videoPath,
-                'dibuat' => time(),
-                'suka' => 0,
-                'komentar' => 0,
-            ];
-            session(['events_baru' => $baruEvent]);
+                'status' => $data['status'] ?? 'Dibuka',
+            ]);
 
             return redirect()->route('akun.index', ['tab' => 'postingan'])->with('sukses', 'Event berhasil dipublikasikan.');
         }
