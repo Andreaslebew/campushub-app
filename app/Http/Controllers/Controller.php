@@ -25,9 +25,15 @@ abstract class Controller
         );
 
         if ($request->ajax()) {
-            return response()
+            $respon = response()
                 ->view('komponen.daftar-feed', ['feed' => $halaman['items']])
-                ->header('X-Feed-Kursor', $halaman['kursor'] ?? '');
+                ->header('X-Feed-Habis', $halaman['kursor'] === null ? '1' : '0');
+
+            if ($halaman['kursor'] !== null) {
+                $respon->header('X-Feed-Kursor', $halaman['kursor']);
+            }
+
+            return $respon;
         }
 
         return view('home', [

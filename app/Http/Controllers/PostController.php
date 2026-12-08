@@ -27,9 +27,15 @@ class PostController extends Controller
         );
 
         if ($request->ajax()) {
-            return response()
+            $respon = response()
                 ->view('komponen.daftar-komentar', ['komentar' => $halaman['items'], 'postId' => $id])
-                ->header('X-Komentar-Kursor', (string) ($halaman['kursor'] ?? ''));
+                ->header('X-Komentar-Habis', $halaman['kursor'] === null ? '1' : '0');
+
+            if ($halaman['kursor'] !== null) {
+                $respon->header('X-Komentar-Kursor', (string) $halaman['kursor']);
+            }
+
+            return $respon;
         }
 
         return view('post.show', [
