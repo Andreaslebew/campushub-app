@@ -1,0 +1,190 @@
+@php
+    $scopeTerpilih = $scopeTerpilih ?? 'Umum';
+    $tanggalMulai = $tanggalMulai ?? '';
+    $tanggalSelesai = $tanggalSelesai ?? '';
+    $waktuTerpilih = $waktuTerpilih ?? '';
+    $modeRentang = filled($tanggalSelesai);
+
+    preg_match('/^(\d{2})\.(\d{2})\s*-\s*(\d{2})\.(\d{2})/', (string) $waktuTerpilih, $cocokWaktu);
+    $jamMulai = $cocokWaktu[1] ?? '08';
+    $menitMulai = $cocokWaktu[2] ?? '00';
+    $jamSelesai = $cocokWaktu[3] ?? '12';
+    $menitSelesai = $cocokWaktu[4] ?? '00';
+    $nilaiWaktu = $jamMulai.'.'.$menitMulai.' - '.$jamSelesai.'.'.$menitSelesai.' WIB';
+
+    $daftarJam = array_map(fn (int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT), range(0, 23));
+    $daftarMenit = array_map(fn (int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT), range(0, 59));
+@endphp
+
+<div id="jadwal-event" class="space-y-4">
+    {{-- Jangkauan event --}}
+    <div class="space-y-1.5">
+        <label for="scope-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">Jangkauan event</label>
+        <select id="scope-event" name="scope"
+            class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0 @error('scope') is-invalid @enderror">
+            <option value="Umum" @selected($scopeTerpilih === 'Umum')>Umum (boleh diikuti semua orang)</option>
+            <option value="Kampus" @selected($scopeTerpilih === 'Kampus')>Kampus (hanya mahasiswa {{ auth()->user()->kampus ?? 'kampus ini' }})</option>
+        </select>
+        <p class="text-[11px] text-neutral-500">
+            Umum tampil di Forum Kota, Forum Kampus, dan beranda. Kampus hanya tampil di Forum Kampus.
+        </p>
+        @error('scope')
+            <p class="text-xs text-rose-600">{{ $message }}</p>
+        @enderror
+    </div>
+
+    {{-- Tanggal: satu hari atau beberapa hari --}}
+    <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-semibold text-neutral-900">Tanggal pelaksanaan</span>
+            <div class="inline-flex rounded-full border border-neutral-300 bg-white p-0.5">
+                <button type="button" data-mode="satu"
+                    class="rounded-full px-3 py-1 text-xs font-semibold transition {{ $modeRentang ? 'text-neutral-600' : 'bg-neutral-900 text-white' }}">
+                    1 hari
+                </button>
+                <button type="button" data-mode="rentang"
+                    class="rounded-full px-3 py-1 text-xs font-semibold transition {{ $modeRentang ? 'bg-neutral-900 text-white' : 'text-neutral-600' }}">
+                    Beberapa hari
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="space-y-1">
+                <label for="tanggal" data-label-tanggal class="text-[11px] font-semibold text-neutral-600">
+                    {{ $modeRentang ? 'Dari tanggal' : 'Tanggal' }}
+                </label>
+                <input id="tanggal" name="tanggal" type="date" value="{{ $tanggalMulai }}"
+                    class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                @error('tanggal')
+                    <p class="text-xs text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div data-wrap-selesai class="space-y-1 {{ $modeRentang ? '' : 'is-hidden' }}">
+                <label for="tanggal-selesai" class="text-[11px] font-semibold text-neutral-600">Sampai tanggal</label>
+                <input id="tanggal-selesai" name="tanggal_selesai" type="date" value="{{ $tanggalSelesai }}" @disabled(! $modeRentang)
+                    class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                @error('tanggal_selesai')
+                    <p class="text-xs text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+    </div>
+
+    {{-- Jam: pilih dari daftar, format 24 jam --}}
+    <div class="space-y-2">
+        <span class="text-xs sm:text-sm font-semibold text-neutral-900">
+            Jam pelaksanaan <span class="font-normal text-neutral-500">(format 24 jam)</span>
+        </span>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="space-y-1">
+                <span class="text-[11px] font-semibold text-neutral-600">Jam mulai</span>
+                <div class="flex items-center gap-1.5">
+                    <select data-jam="mulai-jam"
+                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                        @foreach ($daftarJam as $jam)
+                            <option value="{{ $jam }}" @selected($jam === $jamMulai)>{{ $jam }}</option>
+                        @endforeach
+                    </select>
+                    <span class="font-bold text-neutral-500">:</span>
+                    <select data-jam="mulai-menit"
+                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                        @foreach ($daftarMenit as $menit)
+                            <option value="{{ $menit }}" @selected($menit === $menitMulai)>{{ $menit }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <span class="text-[11px] font-semibold text-neutral-600">Jam selesai</span>
+                <div class="flex items-center gap-1.5">
+                    <select data-jam="selesai-jam"
+                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                        @foreach ($daftarJam as $jam)
+                            <option value="{{ $jam }}" @selected($jam === $jamSelesai)>{{ $jam }}</option>
+                        @endforeach
+                    </select>
+                    <span class="font-bold text-neutral-500">:</span>
+                    <select data-jam="selesai-menit"
+                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                        @foreach ($daftarMenit as $menit)
+                            <option value="{{ $menit }}" @selected($menit === $menitSelesai)>{{ $menit }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" id="waktu" name="waktu" value="{{ $nilaiWaktu }}">
+        @error('waktu')
+            <p class="text-xs text-rose-600">{{ $message }}</p>
+        @enderror
+    </div>
+</div>
+
+<script>
+    (function () {
+        const wadah = document.getElementById('jadwal-event');
+        if (!wadah) {
+            return;
+        }
+
+        const tombolSatu = wadah.querySelector('[data-mode="satu"]');
+        const tombolRentang = wadah.querySelector('[data-mode="rentang"]');
+        const labelTanggal = wadah.querySelector('[data-label-tanggal]');
+        const wrapSelesai = wadah.querySelector('[data-wrap-selesai]');
+        const tanggalMulai = document.getElementById('tanggal');
+        const tanggalSelesai = document.getElementById('tanggal-selesai');
+        const jamMulai = wadah.querySelector('[data-jam="mulai-jam"]');
+        const menitMulai = wadah.querySelector('[data-jam="mulai-menit"]');
+        const jamSelesai = wadah.querySelector('[data-jam="selesai-jam"]');
+        const menitSelesai = wadah.querySelector('[data-jam="selesai-menit"]');
+        const inputWaktu = document.getElementById('waktu');
+
+        function aturMode(rentang) {
+            wrapSelesai.classList.toggle('is-hidden', !rentang);
+            tanggalSelesai.disabled = !rentang;
+            if (!rentang) {
+                tanggalSelesai.value = '';
+            }
+            labelTanggal.textContent = rentang ? 'Dari tanggal' : 'Tanggal';
+
+            tombolRentang.classList.toggle('bg-neutral-900', rentang);
+            tombolRentang.classList.toggle('text-white', rentang);
+            tombolRentang.classList.toggle('text-neutral-600', !rentang);
+
+            tombolSatu.classList.toggle('bg-neutral-900', !rentang);
+            tombolSatu.classList.toggle('text-white', !rentang);
+            tombolSatu.classList.toggle('text-neutral-600', rentang);
+
+            sinkronTanggal();
+        }
+
+        function sinkronTanggal() {
+            tanggalSelesai.min = tanggalMulai.value;
+            if (tanggalSelesai.value && tanggalSelesai.value < tanggalMulai.value) {
+                tanggalSelesai.value = tanggalMulai.value;
+            }
+        }
+
+        function perbaruiWaktu() {
+            inputWaktu.value = jamMulai.value + '.' + menitMulai.value + ' - ' + jamSelesai.value + '.' + menitSelesai.value + ' WIB';
+        }
+
+        tombolSatu.addEventListener('click', function () {
+            aturMode(false);
+        });
+        tombolRentang.addEventListener('click', function () {
+            aturMode(true);
+        });
+        tanggalMulai.addEventListener('change', sinkronTanggal);
+        [jamMulai, menitMulai, jamSelesai, menitSelesai].forEach(function (elemen) {
+            elemen.addEventListener('change', perbaruiWaktu);
+        });
+
+        aturMode(!tanggalSelesai.disabled);
+    })();
+</script>

@@ -7,6 +7,14 @@ use App\Support\DummyData;
 use Illuminate\Http\Request;
 
 /**
+ * Jumlah event yang tampil di beranda, yaitu event berjangkauan Umum.
+ */
+function jumlahEventBeranda(): int
+{
+    return count(array_filter(DummyData::events(), fn (array $event): bool => DummyData::sesuaiLingkupEvent($event, null)));
+}
+
+/**
  * Mengambil seluruh feed batch demi batch sampai kursor habis.
  *
  * @return array{items: array<int, array<string, mixed>>, batch: int}
@@ -32,8 +40,8 @@ function ambilSemuaFeedBatch(int $batas, string $urut = 'teramai'): array
 it('memuat feed per batch tanpa duplikat dan tanpa item yang hilang', function () {
     Post::factory()->count(45)->create();
 
-    // Event ikut masuk feed, jadi total dihitung dari postingan + event
-    $total = Post::count() + count(DummyData::events());
+    // Event Umum ikut masuk beranda, jadi total dihitung dari postingan + event Umum
+    $total = Post::count() + jumlahEventBeranda();
 
     $hasil = ambilSemuaFeedBatch(20);
     $idUnik = collect($hasil['items'])->map(fn ($i) => $i['tipe'].'-'.$i['data']['id'])->unique();
@@ -55,7 +63,7 @@ it('batch pertama berisi tepat sesuai batas dan memberi kursor untuk batch berik
 it('batch terakhir tidak memberi kursor lagi', function () {
     Post::factory()->count(5)->create();
 
-    $total = Post::count() + count(DummyData::events());
+    $total = Post::count() + jumlahEventBeranda();
     $halaman = DummyData::feedHalaman(Request::create('/', 'GET'), null, $total + 10, null);
 
     expect($halaman['items'])->toHaveCount($total);
@@ -88,7 +96,7 @@ it('postingan dengan waktu dan skor yang sama tidak saling tumpang tindih antar 
 });
 
 it('permintaan AJAX batch tengah mengembalikan kursor di header', function () {
-    // 45 postingan + 3 event = 48 item, jadi batch kedua masih punya batch lanjutan
+    // 45 postingan + 1 event Umum = 46 item, jadi batch kedua masih punya batch lanjutan
     Post::factory()->count(45)->create();
 
     $kursor = DummyData::feedHalaman(Request::create('/', 'GET'), null, 20, null)['kursor'];
@@ -105,7 +113,7 @@ it('permintaan AJAX batch tengah mengembalikan kursor di header', function () {
 });
 
 it('permintaan AJAX batch terakhir menandai feed habis tanpa kursor', function () {
-    // 25 postingan + 3 event = 28 item, batch kedua adalah batch terakhir
+    // 25 postingan + 1 event Umum = 26 item, batch kedua adalah batch terakhir
     Post::factory()->count(25)->create();
 
     $kursor = DummyData::feedHalaman(Request::create('/', 'GET'), null, 20, null)['kursor'];

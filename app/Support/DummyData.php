@@ -359,16 +359,10 @@ public static function postById(int $id): ?array
             return [];
         }
 
-        $events = array_values(array_filter(
+        return array_values(array_filter(
             self::filterEvents(self::events(), $request),
-            fn ($e) => self::sesuaiForum($e, $scope)
+            fn ($e) => self::sesuaiLingkupEvent($e, $scope) && self::sesuaiForum($e, $scope)
         ));
-
-        if ($scope) {
-            $events = array_values(array_filter($events, fn ($e) => $e['scope'] === $scope));
-        }
-
-        return $events;
     }
 
     /** @return array<string, mixed> */
@@ -459,6 +453,20 @@ public static function postById(int $id): ?array
         return ! $pengguna->kampus || ($item['kampus'] ?? null) === $pengguna->kampus;
     }
 
+    /**
+     * Event Umum tampil di beranda dan kedua forum. Event Kampus hanya tampil di Forum Kampus.
+     *
+     * @param  array<string, mixed>  $event
+     */
+    public static function sesuaiLingkupEvent(array $event, ?string $scope): bool
+    {
+        if (($event['scope'] ?? 'Umum') === 'Kampus') {
+            return $scope === 'Kampus';
+        }
+
+        return true;
+    }
+
     public static function komentarEvent(int $id): array
     {
         $semua = [
@@ -499,7 +507,7 @@ public static function postById(int $id): ?array
                 'penyelenggara' => 'UIN Maulana Malik Ibrahim',
                 'kampus' => 'UIN Maulana Malik Ibrahim',
                 'kategori' => 'Lomba',
-                'scope' => 'Kota',
+                'scope' => 'Umum',
                 'tanggal' => '2026-11-12',
                 'waktu' => 'Sepanjang hari',
                 'lokasi' => 'Kota Malang (daring dan luring)',

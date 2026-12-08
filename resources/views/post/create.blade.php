@@ -102,35 +102,21 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div class="space-y-1.5">
-                    <label for="tanggal" class="block text-xs sm:text-sm font-semibold text-neutral-900">Tanggal pelaksanaan</label>
-                    <input id="tanggal" name="tanggal" type="date" value="{{ old('tanggal', date('Y-m-d')) }}"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                    @error('tanggal')
-                        <p class="text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
+            @include('komponen.pilih-jadwal-event', [
+                'scopeTerpilih' => old('scope', 'Umum'),
+                'tanggalMulai' => old('tanggal', date('Y-m-d')),
+                'tanggalSelesai' => old('tanggal_selesai'),
+                'waktuTerpilih' => old('waktu'),
+            ])
 
-                <div class="space-y-1.5">
-                    <label for="waktu" class="block text-xs sm:text-sm font-semibold text-neutral-900">Waktu / Jam</label>
-                    <input id="waktu" name="waktu" type="text" value="{{ old('waktu') }}" maxlength="100"
-                        placeholder="Contoh: 08.00 - 12.00 WIB"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                    @error('waktu')
-                        <p class="text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="biaya" class="block text-xs sm:text-sm font-semibold text-neutral-900">Biaya pendaftaran</label>
-                    <input id="biaya" name="biaya" type="text" value="{{ old('biaya', 'Gratis') }}" maxlength="50"
-                        placeholder="Contoh: Gratis atau Rp 50.000"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                    @error('biaya')
-                        <p class="text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
+            <div class="space-y-1.5">
+                <label for="biaya" class="block text-xs sm:text-sm font-semibold text-neutral-900">Biaya pendaftaran</label>
+                <input id="biaya" name="biaya" type="text" value="{{ old('biaya', 'Gratis') }}" maxlength="50"
+                    placeholder="Contoh: Gratis atau Rp 50.000"
+                    class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                @error('biaya')
+                    <p class="text-xs text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="space-y-1.5">
@@ -280,6 +266,8 @@
 
         function setMode(mode) {
             inputTipe.value = mode;
+            document.getElementById('scope-post').disabled = mode === 'event';
+            document.getElementById('scope-event').disabled = mode !== 'event';
             if (mode === 'event') {
                 tabEvent.classList.add('active');
                 tabEvent.classList.remove('inactive');
@@ -310,9 +298,7 @@
         tabPost.addEventListener('click', () => setMode('post'));
         tabEvent.addEventListener('click', () => setMode('event'));
 
-        if (inputTipe.value === 'event') {
-            setMode('event');
-        }
+        setMode(inputTipe.value === 'event' ? 'event' : 'post');
 
         // Foto
         const btnFoto = document.getElementById('btn-pilih-foto');

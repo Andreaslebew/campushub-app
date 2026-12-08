@@ -49,35 +49,12 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div class="space-y-1.5">
-                    <label for="scope-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">Jangkauan</label>
-                    <select id="scope-event" name="scope"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        <option value="Kota" @selected(old('scope', $event['scope'] ?? '') === 'Kota')>Event Kota</option>
-                        <option value="Kampus" @selected(old('scope', $event['scope'] ?? '') === 'Kampus')>Event Kampus</option>
-                    </select>
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="tanggal" class="block text-xs sm:text-sm font-semibold text-neutral-900">Tanggal pelaksanaan</label>
-                    <input id="tanggal" name="tanggal" type="date" value="{{ old('tanggal', $event['tanggal'] ?? '') }}" required
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                    @error('tanggal')
-                        <p class="text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="waktu" class="block text-xs sm:text-sm font-semibold text-neutral-900">Waktu / Jam</label>
-                    <input id="waktu" name="waktu" type="text" value="{{ old('waktu', $event['waktu'] ?? '') }}" maxlength="100" required
-                        placeholder="Contoh: 08.00 - 12.00 WIB"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                    @error('waktu')
-                        <p class="text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
-            </div>
+            @include('komponen.pilih-jadwal-event', [
+                'scopeTerpilih' => old('scope', $event['scope'] ?? 'Umum'),
+                'tanggalMulai' => old('tanggal', $event['tanggal'] ?? ''),
+                'tanggalSelesai' => old('tanggal_selesai', $event['tanggal_selesai'] ?? ''),
+                'waktuTerpilih' => old('waktu', $event['waktu'] ?? ''),
+            ])
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="space-y-1.5">

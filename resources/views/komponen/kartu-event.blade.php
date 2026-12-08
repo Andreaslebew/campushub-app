@@ -1,7 +1,11 @@
 @php
     $inisial = mb_strtoupper(mb_substr($event['penyelenggara'] ?? 'E', 0, 1));
     $isKampus = ($event['scope'] ?? '') === 'Kampus';
-    $tanggal = \Carbon\Carbon::parse($event['tanggal'])->locale('id')->translatedFormat('l, d F Y');
+    $tanggalAwal = \Carbon\Carbon::parse($event['tanggal'])->locale('id');
+    $adaRentang = ! empty($event['tanggal_selesai']) && $event['tanggal_selesai'] !== $event['tanggal'];
+    $tanggal = $adaRentang
+        ? $tanggalAwal->translatedFormat('d F Y').' – '.\Carbon\Carbon::parse($event['tanggal_selesai'])->locale('id')->translatedFormat('d F Y')
+        : $tanggalAwal->translatedFormat('l, d F Y');
     $sudahSuka = in_array($event['id'], session('disukai_event', []), true);
     $mapsUrl = !empty($event['lokasi_url']) ? $event['lokasi_url'] : 'https://www.google.com/maps/search/?api=1&query=' . urlencode($event['lokasi'] ?? '');
 @endphp
@@ -32,7 +36,7 @@
 
             <span class="rounded-full border px-3 py-0.5 text-xs font-semibold
                 {{ $isKampus ? 'border-neutral-900 text-neutral-900' : 'border-neutral-300 text-neutral-600' }}">
-                {{ $isKampus ? 'Kampus' : 'Kota' }}
+                {{ $isKampus ? 'Kampus' : 'Umum' }}
             </span>
         </div>
     </div>
