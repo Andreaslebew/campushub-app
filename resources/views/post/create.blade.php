@@ -107,6 +107,7 @@
                 'tanggalMulai' => old('tanggal', date('Y-m-d')),
                 'tanggalSelesai' => old('tanggal_selesai'),
                 'waktuTerpilih' => old('waktu'),
+                'statusTerpilih' => old('status', 'Dibuka'),
             ])
 
             <div class="space-y-1.5">

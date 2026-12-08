@@ -6,6 +6,7 @@
     $tanggal = $adaRentang
         ? $tanggalAwal->translatedFormat('d F Y').' – '.\Carbon\Carbon::parse($event['tanggal_selesai'])->locale('id')->translatedFormat('d F Y')
         : $tanggalAwal->translatedFormat('l, d F Y');
+    $statusDibuka = ($event['status'] ?? 'Dibuka') !== 'Ditutup';
     $sudahSuka = in_array($event['id'], session('disukai_event', []), true);
     $mapsUrl = !empty($event['lokasi_url']) ? $event['lokasi_url'] : 'https://www.google.com/maps/search/?api=1&query=' . urlencode($event['lokasi'] ?? '');
 @endphp
@@ -38,6 +39,10 @@
                 {{ $isKampus ? 'border-neutral-900 text-neutral-900' : 'border-neutral-300 text-neutral-600' }}">
                 {{ $isKampus ? 'Kampus' : 'Umum' }}
             </span>
+
+            <span class="rounded-full px-3 py-0.5 text-xs font-semibold {{ $statusDibuka ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700' }}">
+                {{ $statusDibuka ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup' }}
+            </span>
         </div>
     </div>
 
@@ -60,15 +65,22 @@
 
     {{-- Lampiran Foto Event --}}
     @if (!empty($event['foto']))
-        <div class="mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
-            <img src="{{ asset($event['foto']) }}" alt="Foto event" class="max-h-96 w-full object-cover">
-        </div>
+        <button type="button" data-lightbox="image" data-src="{{ asset($event['foto']) }}" aria-label="Perbesar foto event"
+            class="mt-3 block w-full cursor-zoom-in overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
+            <img src="{{ asset($event['foto']) }}" alt="Foto event" class="max-h-96 w-full object-contain">
+        </button>
     @endif
 
     {{-- Lampiran Video Event --}}
     @if (!empty($event['video']))
-        <div class="mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-black">
-            <video src="{{ asset($event['video']) }}" controls class="max-h-96 w-full"></video>
+        <div class="relative mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-black">
+            <video src="{{ asset($event['video']) }}" controls class="max-h-96 w-full object-contain"></video>
+            <button type="button" data-lightbox="video" data-src="{{ asset($event['video']) }}" aria-label="Perbesar video event" title="Perbesar video"
+                class="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+            </button>
         </div>
     @endif
 

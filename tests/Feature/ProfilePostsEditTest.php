@@ -14,6 +14,7 @@ test('events posted by user appear on their profile page', function () {
         'scope' => 'Kampus',
         'tanggal' => '2026-12-01',
         'waktu' => '09.00 WIB',
+        'lokasi_nama' => 'Gedung Teknik Informatika',
         'biaya' => 'Gratis',
         'deskripsi' => 'Deskripsi event kampus yang diposting oleh user.',
     ]);

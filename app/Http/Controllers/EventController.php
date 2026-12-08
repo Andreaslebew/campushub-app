@@ -144,8 +144,15 @@ class EventController extends Controller
             'foto' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:10240',
             'video' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska|max:51200',
             'lokasi' => 'nullable|string|max:500',
-            'lokasi_nama' => 'nullable|string|max:255',
+            'lokasi_nama' => 'required_without:lokasi|string|max:255',
+            'status' => 'nullable|in:Dibuka,Ditutup',
+        ], [
+            'lokasi_nama.required_without' => 'Lokasi acara wajib diisi.',
         ]);
+
+        if (! DummyData::waktuTidakMundur($data['tanggal'], $data['tanggal_selesai'] ?? null, $data['waktu'])) {
+            return back()->withErrors(['waktu' => 'Jam selesai harus setelah jam mulai.'])->withInput();
+        }
 
         $fotoPath = $event['foto'] ?? null;
         if ($request->hasFile('foto')) {
@@ -183,6 +190,7 @@ class EventController extends Controller
             'scope' => $data['scope'],
             'tanggal' => $data['tanggal'],
             'tanggal_selesai' => $data['tanggal_selesai'] ?? null,
+            'status' => $data['status'] ?? 'Dibuka',
             'waktu' => $data['waktu'],
             'biaya' => $data['biaya'],
             'deskripsi' => $data['deskripsi'],
@@ -195,5 +203,19 @@ class EventController extends Controller
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
             ->with('sukses', 'Event berhasil diperbarui.');
+    }
+
+    public function destroy(int $id)
+    {
+        $event = collect(DummyData::events())->firstWhere('id', $id);
+        abort_if(! $event, 404);
+        abort_if(($event['penulis'] ?? $event['penyelenggara']) !== auth()->user()->name && $event['penyelenggara'] !== auth()->user()->name, 403);
+
+        $dihapus = session('events_dihapus', []);
+        $dihapus[] = $id;
+        session(['events_dihapus' => array_values(array_unique($dihapus))]);
+
+        return redirect()->route('akun.index', ['tab' => 'postingan'])
+            ->with('sukses', 'Event berhasil dihapus.');
     }
 }

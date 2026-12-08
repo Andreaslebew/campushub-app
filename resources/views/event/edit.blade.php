@@ -7,6 +7,15 @@
             <h1 class="text-lg font-bold text-neutral-900">Edit Event</h1>
             <p class="mt-0.5 text-xs sm:text-sm text-neutral-500">Perbarui informasi dan jadwal event kampus.</p>
         </div>
+        <form method="POST" action="{{ route('event.destroy', $event['id']) }}"
+            onsubmit="return confirm('Hapus event ini? Event tidak akan tampil lagi di aplikasi.')">
+            @csrf
+            @method('DELETE')
+            <button type="submit"
+                class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-600 hover:text-white">
+                Hapus event
+            </button>
+        </form>
     </div>
 
     <form method="POST" action="{{ route('event.update', $event['id']) }}" enctype="multipart/form-data" class="space-y-4">
@@ -54,6 +63,7 @@
                 'tanggalMulai' => old('tanggal', $event['tanggal'] ?? ''),
                 'tanggalSelesai' => old('tanggal_selesai', $event['tanggal_selesai'] ?? ''),
                 'waktuTerpilih' => old('waktu', $event['waktu'] ?? ''),
+                'statusTerpilih' => old('status', $event['status'] ?? 'Dibuka'),
             ])
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -70,9 +80,13 @@
                 <div class="space-y-1.5">
                     <label for="lokasi-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">Lokasi / Tempat acara</label>
                     <input id="lokasi-event" name="lokasi_nama" type="text" value="{{ old('lokasi_nama', $event['lokasi'] ?? '') }}" maxlength="255"
+                        required
                         placeholder="Contoh: Gedung Widyaloka UB"
                         class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
                     <input type="hidden" name="lokasi" value="{{ old('lokasi', $event['lokasi_url'] ?? '') }}">
+                    @error('lokasi_nama')
+                        <p class="text-xs text-rose-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 

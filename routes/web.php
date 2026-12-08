@@ -72,6 +72,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/post/{id}', [KelolaKontenController::class, 'hapusPostingan'])->whereNumber('id')->name('post.destroy');
     Route::get('/event/{id}/edit', [EventController::class, 'edit'])->whereNumber('id')->name('event.edit');
     Route::put('/event/{id}', [EventController::class, 'update'])->whereNumber('id')->name('event.update');
+    Route::delete('/event/{id}', [EventController::class, 'destroy'])->whereNumber('id')->name('event.destroy');
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
     Route::get('/notifikasi/terbaru', [NotifikasiController::class, 'terbaru'])->name('notifikasi.terbaru');
     Route::get('/notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->whereNumber('id')->name('notifikasi.baca');

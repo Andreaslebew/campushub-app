@@ -144,8 +144,15 @@ class PostController extends Controller
                 'foto' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:10240',
                 'video' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska|max:51200',
                 'lokasi' => 'nullable|string|max:500',
-                'lokasi_nama' => 'nullable|string|max:255',
+                'lokasi_nama' => 'required_without:lokasi|string|max:255',
+                'status' => 'nullable|in:Dibuka,Ditutup',
+            ], [
+                'lokasi_nama.required_without' => 'Lokasi acara wajib diisi. Pilih lokasi lewat ikon peta di bawah form.',
             ]);
+
+            if (! DummyData::waktuTidakMundur($data['tanggal'], $data['tanggal_selesai'] ?? null, $data['waktu'])) {
+                return back()->withErrors(['waktu' => 'Jam selesai harus setelah jam mulai.'])->withInput();
+            }
 
             $fotoPath = null;
             if ($request->hasFile('foto')) {
@@ -187,6 +194,7 @@ class PostController extends Controller
                 'scope' => $data['scope'],
                 'tanggal' => $data['tanggal'],
                 'tanggal_selesai' => $data['tanggal_selesai'] ?? null,
+                'status' => $data['status'] ?? 'Dibuka',
                 'waktu' => $data['waktu'],
                 'lokasi' => $lokasiNama ?? 'Lokasi via Google Maps',
                 'lokasi_url' => $lokasiUrl,

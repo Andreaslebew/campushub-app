@@ -261,5 +261,6 @@
             })();
         </script>
         @endauth
+    @include('komponen.lightbox-media')
     </body>
 </html>

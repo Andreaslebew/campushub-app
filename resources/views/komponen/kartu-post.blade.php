@@ -97,15 +97,22 @@
 
     {{-- Lampiran Foto --}}
     @if (!empty($post['foto']))
-        <div class="mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
-            <img src="{{ asset($post['foto']) }}" alt="Foto postingan" class="max-h-96 w-full object-cover">
-        </div>
+        <button type="button" data-lightbox="image" data-src="{{ asset($post['foto']) }}" aria-label="Perbesar foto postingan"
+            class="mt-3 block w-full cursor-zoom-in overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
+            <img src="{{ asset($post['foto']) }}" alt="Foto postingan" class="max-h-96 w-full object-contain">
+        </button>
     @endif
 
     {{-- Lampiran Video --}}
     @if (!empty($post['video']))
-        <div class="mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-black">
-            <video src="{{ asset($post['video']) }}" controls class="max-h-96 w-full"></video>
+        <div class="relative mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-black">
+            <video src="{{ asset($post['video']) }}" controls class="max-h-96 w-full object-contain"></video>
+            <button type="button" data-lightbox="video" data-src="{{ asset($post['video']) }}" aria-label="Perbesar video postingan" title="Perbesar video"
+                class="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+            </button>
         </div>
     @endif
 

@@ -192,17 +192,22 @@ public static function postById(int $id): ?array
 
         $semua = array_merge(self::eventsDasar(), session('events_baru', []));
 
-        return array_map(function ($e) use ($disukai, $jamDasar, $edits) {
+        $dihapus = session('events_dihapus', []);
+
+        $terproses = array_map(function ($e) use ($disukai, $jamDasar, $edits) {
             if (isset($edits[$e['id']])) {
                 $e = array_merge($e, $edits[$e['id']]);
             }
             $e['dibuat'] ??= time() - ($jamDasar[$e['id']] ?? 0) * 3600;
             $e['kota'] ??= 'Malang';
+            $e['status'] ??= 'Dibuka';
             $e['suka'] = in_array($e['id'], $disukai, true) ? 1 : ($e['suka'] ?? 0);
             $e['komentar'] = self::jumlahKomentar('event', $e['id']);
 
             return $e;
         }, $semua);
+
+        return array_values(array_filter($terproses, fn (array $e): bool => ! in_array($e['id'], $dihapus, true)));
     }
 
     public static function feed(Request $request, ?string $scope = null): array
@@ -451,6 +456,22 @@ public static function postById(int $id): ?array
         }
 
         return ! $pengguna->kampus || ($item['kampus'] ?? null) === $pengguna->kampus;
+    }
+
+    /**
+     * Jika tanggal selesai sama dengan tanggal mulai (atau hanya satu hari), jam selesai harus setelah jam mulai.
+     */
+    public static function waktuTidakMundur(string $tanggal, ?string $tanggalSelesai, string $waktu): bool
+    {
+        if (! preg_match('/^(\d{2})\.(\d{2})\s*-\s*(\d{2})\.(\d{2})/', $waktu, $cocok)) {
+            return true;
+        }
+
+        if (! empty($tanggalSelesai) && $tanggalSelesai !== $tanggal) {
+            return true;
+        }
+
+        return ((int) $cocok[3] * 60 + (int) $cocok[4]) > ((int) $cocok[1] * 60 + (int) $cocok[2]);
     }
 
     /**

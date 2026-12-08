@@ -1,5 +1,6 @@
 @php
     $scopeTerpilih = $scopeTerpilih ?? 'Umum';
+    $statusTerpilih = $statusTerpilih ?? 'Dibuka';
     $tanggalMulai = $tanggalMulai ?? '';
     $tanggalSelesai = $tanggalSelesai ?? '';
     $waktuTerpilih = $waktuTerpilih ?? '';
@@ -123,6 +124,19 @@
             <p class="text-xs text-rose-600">{{ $message }}</p>
         @enderror
     </div>
+
+    {{-- Status pendaftaran --}}
+    <div class="space-y-1.5">
+        <label for="status-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">Status pendaftaran</label>
+        <select id="status-event" name="status"
+            class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+            <option value="Dibuka" @selected($statusTerpilih === 'Dibuka')>Dibuka (masih bisa diikuti)</option>
+            <option value="Ditutup" @selected($statusTerpilih === 'Ditutup')>Ditutup (sudah tidak bisa diikuti)</option>
+        </select>
+        @error('status')
+            <p class="text-xs text-rose-600">{{ $message }}</p>
+        @enderror
+    </div>
 </div>
 
 <script>
@@ -144,6 +158,60 @@
         const menitSelesai = wadah.querySelector('[data-jam="selesai-menit"]');
         const inputWaktu = document.getElementById('waktu');
 
+        function dua(angka) {
+            return String(angka).padStart(2, '0');
+        }
+
+        function menitDariWaktu(jam, menit) {
+            return parseInt(jam.value, 10) * 60 + parseInt(menit.value, 10);
+        }
+
+        function satuHari() {
+            return tanggalSelesai.disabled || !tanggalSelesai.value || tanggalSelesai.value === tanggalMulai.value;
+        }
+
+        function sinkronTanggal() {
+            tanggalSelesai.min = tanggalMulai.value;
+            if (tanggalSelesai.value && tanggalSelesai.value < tanggalMulai.value) {
+                tanggalSelesai.value = tanggalMulai.value;
+            }
+        }
+
+        // Jika hari yang sama, jam selesai tidak boleh sebelum atau sama dengan jam mulai
+        function batasiJamSelesai() {
+            const adaBatas = satuHari();
+            const jamMulaiAngka = parseInt(jamMulai.value, 10);
+            const menitMulaiAngka = parseInt(menitMulai.value, 10);
+
+            Array.from(jamSelesai.options).forEach(function (opsi) {
+                opsi.disabled = adaBatas && parseInt(opsi.value, 10) < jamMulaiAngka;
+            });
+
+            const jamSelesaiSama = parseInt(jamSelesai.value, 10) === jamMulaiAngka;
+            Array.from(menitSelesai.options).forEach(function (opsi) {
+                opsi.disabled = adaBatas && jamSelesaiSama && parseInt(opsi.value, 10) <= menitMulaiAngka;
+            });
+
+            if (adaBatas && menitDariWaktu(jamSelesai, menitSelesai) <= menitDariWaktu(jamMulai, menitMulai)) {
+                if (menitMulaiAngka < 59) {
+                    jamSelesai.value = dua(jamMulaiAngka);
+                    menitSelesai.value = dua(menitMulaiAngka + 1);
+                } else if (jamMulaiAngka < 23) {
+                    jamSelesai.value = dua(jamMulaiAngka + 1);
+                    menitSelesai.value = '00';
+                }
+            }
+        }
+
+        function perbaruiWaktu() {
+            inputWaktu.value = jamMulai.value + '.' + menitMulai.value + ' - ' + jamSelesai.value + '.' + menitSelesai.value + ' WIB';
+        }
+
+        function perbaruiSemua() {
+            batasiJamSelesai();
+            perbaruiWaktu();
+        }
+
         function aturMode(rentang) {
             wrapSelesai.classList.toggle('is-hidden', !rentang);
             tanggalSelesai.disabled = !rentang;
@@ -161,17 +229,7 @@
             tombolSatu.classList.toggle('text-neutral-600', rentang);
 
             sinkronTanggal();
-        }
-
-        function sinkronTanggal() {
-            tanggalSelesai.min = tanggalMulai.value;
-            if (tanggalSelesai.value && tanggalSelesai.value < tanggalMulai.value) {
-                tanggalSelesai.value = tanggalMulai.value;
-            }
-        }
-
-        function perbaruiWaktu() {
-            inputWaktu.value = jamMulai.value + '.' + menitMulai.value + ' - ' + jamSelesai.value + '.' + menitSelesai.value + ' WIB';
+            perbaruiSemua();
         }
 
         tombolSatu.addEventListener('click', function () {
@@ -180,9 +238,13 @@
         tombolRentang.addEventListener('click', function () {
             aturMode(true);
         });
-        tanggalMulai.addEventListener('change', sinkronTanggal);
+        tanggalMulai.addEventListener('change', function () {
+            sinkronTanggal();
+            perbaruiSemua();
+        });
+        tanggalSelesai.addEventListener('change', perbaruiSemua);
         [jamMulai, menitMulai, jamSelesai, menitSelesai].forEach(function (elemen) {
-            elemen.addEventListener('change', perbaruiWaktu);
+            elemen.addEventListener('change', perbaruiSemua);
         });
 
         aturMode(!tanggalSelesai.disabled);
