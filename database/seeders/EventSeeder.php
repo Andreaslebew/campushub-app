@@ -28,7 +28,12 @@ class EventSeeder extends Seeder
                 $penyelenggara = $pengguna->random();
                 $waktuBuat = now()->subMinutes(random_int(60, 120 * 24 * 60));
 
-                $event = Event::factory()->oleh($penyelenggara)->make();
+                // Judul, deskripsi, dan komentar event dibuat sebagai satu utas agar saling terhubung
+                $utas = BankKonten::utasEvent($penyelenggara->kampus, $penyelenggara->kota);
+                $komentar = $utas['komentar'];
+                unset($utas['komentar']);
+
+                $event = Event::factory()->oleh($penyelenggara)->make($utas);
                 $event->suka = 0;
                 $event->komentar = 0;
                 $event->dari_seed = true;
@@ -36,13 +41,13 @@ class EventSeeder extends Seeder
                 $event->updated_at = $waktuBuat;
                 $event->save();
 
-                $this->isiInteraksi($event, $idPengguna, $waktuBuat);
+                $this->isiInteraksi($event, $idPengguna, $waktuBuat, $komentar);
             }
         });
     }
 
     /** Suka dan komentar bertingkat untuk satu event, lalu penghitungnya diperbarui. */
-    private function isiInteraksi(Event $event, array $idPengguna, Carbon $waktuBuat): void
+    private function isiInteraksi(Event $event, array $idPengguna, Carbon $waktuBuat, array $komentar): void
     {
         $peserta = collect($idPengguna)->shuffle()->take(BankKonten::jumlahLike(count($idPengguna)))->all();
 
@@ -55,11 +60,11 @@ class EventSeeder extends Seeder
             ], $peserta));
         }
 
-        $total = $this->buatUtasKomentar(
+        $total = $this->simpanUtas(
             fn (array $data) => $this->simpanKomentar($event, $data),
             $idPengguna,
             $waktuBuat,
-            BankKonten::jumlahKomentarUtama(true),
+            $komentar,
         );
 
         $event->suka = count($peserta);

@@ -16,7 +16,7 @@ class EventFactory extends Factory
 
     public function definition(): array
     {
-        return BankKonten::eventAcak('Universitas Brawijaya', 'Malang') + [
+        return BankKonten::atributEvent('Universitas Brawijaya', 'Malang') + [
             'user_id' => null,
             'penulis' => fake('id_ID')->name(),
             'suka' => 0,
@@ -29,7 +29,7 @@ class EventFactory extends Factory
      */
     public function oleh(User $user): static
     {
-        return $this->state(fn () => BankKonten::eventAcak($user->kampus, $user->kota) + [
+        return $this->state(fn () => BankKonten::atributEvent($user->kampus, $user->kota) + [
             'user_id' => $user->id,
             'penulis' => $user->name,
         ]);

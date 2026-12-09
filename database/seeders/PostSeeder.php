@@ -29,9 +29,12 @@ class PostSeeder extends Seeder
                 $scope = random_int(1, 100) <= 55 ? 'Kampus' : 'Kota';
                 $waktuBuat = now()->subMinutes(random_int(1, 90 * 24 * 60));
 
+                // Postingan dan komentarnya dibuat sebagai satu utas agar saling terhubung
+                $utas = BankKonten::utasPost($scope, $penulis->kota, $penulis->kampus);
+
                 $post = Post::factory()->oleh($penulis)->make();
                 $post->scope = $scope;
-                $post->konten = BankKonten::kontenPost($scope, $penulis->kota, $penulis->kampus);
+                $post->konten = $utas['konten'];
                 [$post->lokasi, $post->lokasi_nama] = BankKonten::lokasiPost($penulis->kota, $penulis->kampus);
                 $post->suka = 0;
                 $post->komentar = 0;
@@ -40,13 +43,13 @@ class PostSeeder extends Seeder
                 $post->updated_at = $waktuBuat;
                 $post->save();
 
-                $this->isiInteraksi($post, $idPengguna, $waktuBuat);
+                $this->isiInteraksi($post, $idPengguna, $waktuBuat, $utas['komentar']);
             }
         });
     }
 
     /** Suka dan komentar bertingkat untuk satu postingan, lalu penghitungnya diperbarui. */
-    private function isiInteraksi(Post $post, array $idPengguna, Carbon $waktuBuat): void
+    private function isiInteraksi(Post $post, array $idPengguna, Carbon $waktuBuat, array $komentar): void
     {
         $peserta = collect($idPengguna)->shuffle()->take(BankKonten::jumlahLike(count($idPengguna)))->all();
 
@@ -59,11 +62,11 @@ class PostSeeder extends Seeder
             ], $peserta));
         }
 
-        $total = $this->buatUtasKomentar(
+        $total = $this->simpanUtas(
             fn (array $data) => $this->simpanKomentar($post, $data),
             $idPengguna,
             $waktuBuat,
-            BankKonten::jumlahKomentarUtama(false),
+            $komentar,
         );
 
         $post->suka = count($peserta);
