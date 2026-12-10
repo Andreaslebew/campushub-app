@@ -162,7 +162,11 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'custom' => [],
+    'custom' => [
+        'nim' => [
+            'regex' => 'NIM hanya boleh berisi angka.',
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -174,6 +178,7 @@ return [
     'attributes' => [
         'name' => 'nama',
         'nama' => 'nama',
+        'nim' => 'NIM',
         'username' => 'nama pengguna',
         'email' => 'email',
         'password' => 'kata sandi',

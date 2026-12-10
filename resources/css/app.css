@@ -15,6 +15,20 @@ body {
     background-color: #eaeaea;
 }
 
+/* Sembunyikan scrollbar vertikal maupun horizontal tanpa mematikan fungsi gulir */
+html,
+body,
+* {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+    display: none;
+}
+
 /* ==========================================================================
    Reusable External Styles
    ========================================================================== */
@@ -275,15 +289,6 @@ body {
     }
 
     /* --- Desktop Tab Bar: centered --- */
-    .tab-bar-wrapper {
-        justify-content: center;
-    }
-
-    .tab-bar-tabs {
-        flex: none;
-        justify-content: center;
-    }
-
     .tab-bar-tabs a {
         font-size: 1.05rem !important;
         padding-left: 1.5rem !important;

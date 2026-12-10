@@ -59,40 +59,44 @@
 
                 <!-- Baris 2: tab navigasi + tombol filter -->
                 @unless ($sembunyikanTab)
-                    <div class="tab-bar-wrapper flex items-center border-t border-neutral-100 px-2">
+                    <div class="tab-bar-wrapper grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center border-t border-neutral-100 px-2 sm:px-4 lg:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem]">
+                        <div aria-hidden="true"></div>
 
                         {{-- Tab-tab --}}
-                        <div class="tab-bar-tabs flex flex-1 overflow-x-auto">
+                        <div class="tab-bar-tabs flex w-full overflow-x-auto">
                             @foreach ($tabs as $tab)
                                 <a href="{{ $tab['url'] }}"
-                                    class="relative flex h-11 shrink-0 items-center whitespace-nowrap px-3 text-sm transition
-                                    {{ $tab['aktif'] ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}">
+                                    class="relative flex h-11 shrink-0 items-center whitespace-nowrap px-2 text-xs transition sm:px-4 sm:text-sm
+                                    {{ $tab['aktif'] ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}
+                                    {{ $loop->first ? 'ml-auto' : '' }} {{ $loop->last ? 'mr-auto' : '' }}">
                                     {{ $tab['label'] }}
                                     @if ($tab['aktif'])
-                                        <span class="absolute inset-x-3 bottom-0 h-0.75 rounded-full bg-neutral-900"></span>
+                                        <span class="absolute inset-x-2 bottom-0 h-0.75 rounded-full bg-neutral-900 sm:inset-x-4"></span>
                                     @endif
                                 </a>
                             @endforeach
                         </div>
 
-                        {{-- Tombol filter (muncul jika halaman menyediakan konten filter) --}}
-                        @hasSection('filter-panel')
-                            <button type="button" id="tombol-filter-navbar"
-                                class="relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900 active:bg-neutral-100"
-                                aria-label="Buka filter">
-                                {{-- Ikon slider / filter --}}
-                                <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <line x1="4"  y1="6"  x2="20" y2="6"  stroke-linecap="round"/>
-                                    <line x1="4"  y1="12" x2="20" y2="12" stroke-linecap="round"/>
-                                    <line x1="4"  y1="18" x2="20" y2="18" stroke-linecap="round"/>
-                                    <circle cx="9"  cy="6"  r="2.5" fill="white" stroke="currentColor"/>
-                                    <circle cx="15" cy="12" r="2.5" fill="white" stroke="currentColor"/>
-                                    <circle cx="9"  cy="18" r="2.5" fill="white" stroke="currentColor"/>
-                                </svg>
-                                {{-- Titik indikator filter aktif --}}
-                                @yield('filter-aktif-indikator')
-                            </button>
-                        @endif
+                        <div class="flex justify-end">
+                            {{-- Tombol filter (muncul jika halaman menyediakan konten filter) --}}
+                            @hasSection('filter-panel')
+                                <button type="button" id="tombol-filter-navbar"
+                                    class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900 active:bg-neutral-100"
+                                    aria-label="Buka filter">
+                                    {{-- Ikon slider / filter --}}
+                                    <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <line x1="4"  y1="6"  x2="20" y2="6"  stroke-linecap="round"/>
+                                        <line x1="4"  y1="12" x2="20" y2="12" stroke-linecap="round"/>
+                                        <line x1="4"  y1="18" x2="20" y2="18" stroke-linecap="round"/>
+                                        <circle cx="9"  cy="6"  r="2.5" fill="white" stroke="currentColor"/>
+                                        <circle cx="15" cy="12" r="2.5" fill="white" stroke="currentColor"/>
+                                        <circle cx="9"  cy="18" r="2.5" fill="white" stroke="currentColor"/>
+                                    </svg>
+                                    {{-- Titik indikator filter aktif --}}
+                                    @yield('filter-aktif-indikator')
+                                </button>
+                            @endif
+                        </div>
                     </div>
 
                     {{-- Panel filter (tersembunyi, toggle via JS) --}}

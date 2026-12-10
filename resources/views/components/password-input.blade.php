@@ -1,6 +1,6 @@
 @props(['id', 'name', 'autocomplete' => 'current-password', 'required' => false])
 
-<div class="relative" x-data="{ tampil: false }">
+<div class="relative" data-wadah-input x-data="{ tampil: false }">
     <input
         id="{{ $id }}"
         name="{{ $name }}"

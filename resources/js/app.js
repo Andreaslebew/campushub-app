@@ -32,6 +32,8 @@ Alpine.data('comboBox', (konfig) => ({
         this.terbuka = false;
         this.cari = this.nilai;
         this.sorot = 0;
+
+        this.validasiInput();
     },
 
     pilih(item) {
@@ -41,6 +43,16 @@ Alpine.data('comboBox', (konfig) => ({
         this.sorot = 0;
 
         this.$dispatch('combo-berubah', { nama: this.nama, nilai: item });
+        this.validasiInput();
+    },
+
+    validasiInput() {
+        this.$nextTick(() => {
+            const input = this.$el.querySelector('[data-combo-input]');
+            if (input) {
+                input.dispatchEvent(new CustomEvent('combo-validasi', { bubbles: true }));
+            }
+        });
     },
 
     pilihSorotan() {

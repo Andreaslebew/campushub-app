@@ -11,6 +11,9 @@ test('tab navigasi beranda tampil di halaman fyp, forum kota, forum kampus, dan 
 
     $response->assertOk();
     $response->assertSee('tab-bar-wrapper', false);
+    $response->assertSee('grid-cols-[2.5rem_minmax(0,1fr)_2.5rem]', false);
+    $response->assertSee('ml-auto', false);
+    $response->assertSee('mr-auto', false);
     $response->assertSee('FYP');
     $response->assertSee('Forum Kota');
     $response->assertSee('Forum Kampus');

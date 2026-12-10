@@ -26,10 +26,22 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
-            'nim' => ['nullable', 'string', 'max:20', Rule::unique(User::class)->ignore($this->user()->id)],
+            'nim' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:20', Rule::unique(User::class)->ignore($this->user()->id)],
             'prodi' => ['nullable', 'string', 'max:255'],
             'kota' => ['nullable', 'string', 'max:255'],
             'kampus' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    /**
+     * Pesan kesalahan validasi khusus.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
         ];
     }
 }

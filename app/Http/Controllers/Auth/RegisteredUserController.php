@@ -43,12 +43,14 @@ class RegisteredUserController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'nim' => ['required', 'string', 'max:20', 'unique:'.User::class.',nim'],
+            'nim' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20', 'unique:'.User::class.',nim'],
             'prodi' => ['required', 'string', Rule::in(config('akademik.prodi'))],
             'kota' => ['required', 'string', Rule::in(array_keys($kampusPerKota))],
             'kampus' => ['required', 'string', Rule::in($kampusDiKotaTerpilih)],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
         ]);
 
         $user = User::create([

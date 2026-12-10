@@ -83,3 +83,20 @@ test('correct password must be provided to delete account', function () {
 
     $this->assertNotNull($user->fresh());
 });
+
+test('profile update rejects non numeric nim', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->from('/profile')
+        ->patch('/profile', [
+            'name' => $user->name,
+            'email' => $user->email,
+            'nim' => 'ABC123',
+        ]);
+
+    $response
+        ->assertSessionHasErrors(['nim' => 'NIM hanya boleh berisi angka.'])
+        ->assertRedirect('/profile');
+});

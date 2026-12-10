@@ -17,12 +17,12 @@
 
         @php
             $kolom = [
-                ['nama' => 'name', 'label' => 'Nama', 'tipe' => 'text'],
-                ['nama' => 'email', 'label' => 'Email', 'tipe' => 'email'],
-                ['nama' => 'nim', 'label' => 'NIM', 'tipe' => 'text'],
-                ['nama' => 'prodi', 'label' => 'Prodi', 'tipe' => 'text'],
-                ['nama' => 'kampus', 'label' => 'Kampus', 'tipe' => 'text'],
-                ['nama' => 'kota', 'label' => 'Kota', 'tipe' => 'text'],
+                ['nama' => 'name', 'label' => 'Nama', 'tipe' => 'text', 'atribut' => 'required maxlength="255"'],
+                ['nama' => 'email', 'label' => 'Email', 'tipe' => 'email', 'atribut' => 'required maxlength="255"'],
+                ['nama' => 'nim', 'label' => 'NIM', 'tipe' => 'text', 'atribut' => 'inputmode="numeric" pattern="[0-9]+" maxlength="20" data-pesan-pola="NIM hanya boleh berisi angka."'],
+                ['nama' => 'prodi', 'label' => 'Prodi', 'tipe' => 'text', 'atribut' => 'maxlength="255"'],
+                ['nama' => 'kampus', 'label' => 'Kampus', 'tipe' => 'text', 'atribut' => 'maxlength="255"'],
+                ['nama' => 'kota', 'label' => 'Kota', 'tipe' => 'text', 'atribut' => 'maxlength="255"'],
             ];
         @endphp
 
@@ -33,6 +33,7 @@
                 </label>
                 <input id="{{ $field['nama'] }}" name="{{ $field['nama'] }}" type="{{ $field['tipe'] }}"
                     value="{{ old($field['nama'], $user->{$field['nama']}) }}"
+                    {!! $field['atribut'] !!}
                     class="mt-1 block w-full rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-neutral-900">
                 @error($field['nama'])
                     <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>

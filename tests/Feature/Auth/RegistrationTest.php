@@ -166,3 +166,31 @@ test('external referers are ignored when opening register', function () {
     $this->assertAuthenticated();
     $response->assertRedirect(route('home', absolute: false));
 });
+
+test('registration rejects non numeric nim with indonesian warning', function () {
+    $response = $this->from('/register')->post('/register', [
+        'name' => 'Test User',
+        'nim' => '2026ABC',
+        'prodi' => 'Teknik Informatika',
+        'kota' => 'Malang',
+        'kampus' => 'Universitas Brawijaya',
+        'email' => 'huruf@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $response->assertRedirect('/register');
+    $response->assertSessionHasErrors([
+        'nim' => 'NIM hanya boleh berisi angka.',
+    ]);
+    $this->assertGuest();
+});
+
+test('registration view renders inline validation constraints for nim and password confirmation', function () {
+    $response = $this->get('/register');
+
+    $response->assertOk();
+    $response->assertSee('pattern="[0-9]+"', false);
+    $response->assertSee('data-pesan-pola="NIM hanya boleh berisi angka."', false);
+    $response->assertSee('data-cocok-dengan="password"', false);
+});

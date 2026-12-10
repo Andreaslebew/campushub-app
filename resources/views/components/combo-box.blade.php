@@ -9,12 +9,15 @@
     'placeholder' => 'Ketik untuk mencari...',
 ])
 
-<div class="relative"
+<div class="relative" data-wadah-input
     x-data="comboBox(@js(['nama' => $name, 'opsi' => $opsi, 'nilai' => $nilai, 'peta' => $peta, 'induk' => $induk, 'nilaiInduk' => $nilaiInduk]))"
     @combo-berubah.window="dengarInduk($event.detail)"
     @click.outside="tutup()">
 
     <input type="text" id="{{ $id ?? $name }}" role="combobox" autocomplete="off"
+        data-combo-input
+        :data-combo-nilai="nilai"
+        :data-combo-cocok="hasil.length > 0 ? '1' : '0'"
         x-model="cari"
         :aria-expanded="terbuka.toString()"
         :disabled="peta && opsi.length === 0"
