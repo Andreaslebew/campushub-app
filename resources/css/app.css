@@ -290,9 +290,9 @@ body::-webkit-scrollbar,
 
     /* --- Desktop Tab Bar: centered --- */
     .tab-bar-tabs a {
-        font-size: 1.05rem !important;
-        padding-left: 1.5rem !important;
-        padding-right: 1.5rem !important;
+        font-size: 1.0625rem !important;
+        padding-left: 1.25rem !important;
+        padding-right: 1.25rem !important;
         height: 3.25rem !important;
     }
 

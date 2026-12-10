@@ -63,15 +63,15 @@
                         <div aria-hidden="true"></div>
 
                         {{-- Tab-tab --}}
-                        <div class="tab-bar-tabs flex w-full overflow-x-auto">
+                        <div class="tab-bar-tabs flex w-full items-center gap-3 overflow-x-auto sm:gap-6 md:gap-8 lg:gap-10 xl:gap-12">
                             @foreach ($tabs as $tab)
                                 <a href="{{ $tab['url'] }}"
-                                    class="relative flex h-11 shrink-0 items-center whitespace-nowrap px-2 text-xs transition sm:px-4 sm:text-sm
+                                    class="relative flex h-12 shrink-0 items-center whitespace-nowrap px-3 text-sm transition sm:px-4 sm:text-[15px]
                                     {{ $tab['aktif'] ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}
                                     {{ $loop->first ? 'ml-auto' : '' }} {{ $loop->last ? 'mr-auto' : '' }}">
                                     {{ $tab['label'] }}
                                     @if ($tab['aktif'])
-                                        <span class="absolute inset-x-2 bottom-0 h-0.75 rounded-full bg-neutral-900 sm:inset-x-4"></span>
+                                        <span class="absolute inset-x-3 bottom-0 h-0.75 rounded-full bg-neutral-900 sm:inset-x-4 lg:inset-x-5"></span>
                                     @endif
                                 </a>
                             @endforeach
