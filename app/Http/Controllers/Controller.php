@@ -42,4 +42,61 @@ abstract class Controller
             'daftarProdi' => DummyData::daftarProdi(),
         ]);
     }
+
+    /**
+     * Simpan halaman internal terakhir sebagai tujuan pengalihan setelah autentikasi jika belum ada.
+     */
+    protected function simpanTujuanSebelumAuth(Request $request): void
+    {
+        if ($request->session()->has('url.intended')) {
+            return;
+        }
+
+        $referer = $request->headers->get('referer');
+
+        if (! is_string($referer) || $referer === '' || str_starts_with($referer, '//')) {
+            return;
+        }
+
+        $komponen = parse_url($referer);
+
+        if (! is_array($komponen)) {
+            return;
+        }
+
+        if (! str_starts_with($referer, '/')) {
+            $skema = $komponen['scheme'] ?? '';
+            $host = $komponen['host'] ?? '';
+
+            if (! in_array($skema, ['http', 'https'], true) || $host !== $request->getHost()) {
+                return;
+            }
+
+            if (isset($komponen['port']) && (int) $komponen['port'] !== (int) $request->getPort()) {
+                return;
+            }
+        }
+
+        $jalur = '/'.ltrim($komponen['path'] ?? '/', '/');
+
+        if ($this->apakahJalurAutentikasi($jalur)) {
+            return;
+        }
+
+        $tujuan = isset($komponen['query']) ? $jalur.'?'.$komponen['query'] : $jalur;
+
+        $request->session()->put('url.intended', $tujuan);
+    }
+
+    /**
+     * Periksa apakah jalur termasuk rute autentikasi yang tidak boleh menjadi tujuan pengalihan.
+     */
+    private function apakahJalurAutentikasi(string $jalur): bool
+    {
+        if (in_array($jalur, ['/login', '/register', '/forgot-password', '/confirm-password', '/logout'], true)) {
+            return true;
+        }
+
+        return str_starts_with($jalur, '/reset-password') || str_starts_with($jalur, '/verify-email');
+    }
 }

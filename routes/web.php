@@ -1,31 +1,31 @@
 <?php
 
+use App\Http\Controllers\AdminBandingController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminPenggunaController;
+use App\Http\Controllers\AdminWilayahController;
 use App\Http\Controllers\AkunController;
+use App\Http\Controllers\BandingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KampusController;
+use App\Http\Controllers\KelolaKontenController;
 use App\Http\Controllers\KotaController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PengaturanController;
+use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\LaporanController;
-use App\Http\Controllers\PenggunaController;
-use App\Http\Controllers\AdminPenggunaController;
-use App\Http\Controllers\AdminWilayahController;
-use App\Http\Controllers\AdminBandingController;
-use App\Http\Controllers\BandingController;
-use App\Http\Controllers\KelolaKontenController;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kota', function (Request $request) {
     if (! Auth::check()) {
-        return redirect()->route('register');
+        return redirect()->guest(route('register'));
     }
 
     return app(KotaController::class)->index($request);
@@ -33,7 +33,7 @@ Route::get('/kota', function (Request $request) {
 
 Route::get('/kampus', function (Request $request) {
     if (! Auth::check()) {
-        return redirect()->route('register');
+        return redirect()->guest(route('register'));
     }
 
     return app(KampusController::class)->index($request);

@@ -21,7 +21,7 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('home', absolute: false));
 
     $this->assertDatabaseHas('users', [
         'email' => 'test@example.com',
@@ -72,4 +72,97 @@ test('kampus must belong to the selected kota', function () {
         'password' => 'password',
         'password_confirmation' => 'password',
     ])->assertSessionHasErrors('kampus');
+});
+
+test('new users are redirected to kota after registering from kota forum', function () {
+    $this->get('/kota')->assertRedirect(route('register'));
+
+    $response = $this->post('/register', [
+        'name' => 'Pengguna Kota',
+        'nim' => '2026000004',
+        'prodi' => 'Teknik Informatika',
+        'kota' => 'Malang',
+        'kampus' => 'Universitas Brawijaya',
+        'email' => 'kota@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('kota'));
+});
+
+test('new users are redirected to kampus after registering from kampus forum', function () {
+    $this->get('/kampus')->assertRedirect(route('register'));
+
+    $response = $this->post('/register', [
+        'name' => 'Pengguna Kampus',
+        'nim' => '2026000005',
+        'prodi' => 'Teknik Informatika',
+        'kota' => 'Malang',
+        'kampus' => 'Universitas Brawijaya',
+        'email' => 'kampus@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('kampus'));
+});
+
+test('new users are redirected to protected page visited before opening register via login', function () {
+    $this->get('/buat')->assertRedirect(route('login'));
+    $this->get('/register')->assertOk();
+
+    $response = $this->post('/register', [
+        'name' => 'Pengguna Buat',
+        'nim' => '2026000006',
+        'prodi' => 'Teknik Informatika',
+        'kota' => 'Malang',
+        'kampus' => 'Universitas Brawijaya',
+        'email' => 'buat@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('post.create'));
+});
+
+test('new users are redirected back to public page visited before clicking register', function () {
+    $this->from('/event')->get('/register')->assertOk();
+
+    $response = $this->post('/register', [
+        'name' => 'Pengguna Event',
+        'nim' => '2026000007',
+        'prodi' => 'Teknik Informatika',
+        'kota' => 'Malang',
+        'kampus' => 'Universitas Brawijaya',
+        'email' => 'event@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect('/event');
+});
+
+test('external referers are ignored when opening register', function () {
+    $this->withHeader('Referer', 'https://evil.example/phish')
+        ->get('/register')
+        ->assertOk();
+
+    $response = $this->post('/register', [
+        'name' => 'Pengguna Aman',
+        'nim' => '2026000008',
+        'prodi' => 'Teknik Informatika',
+        'kota' => 'Malang',
+        'kampus' => 'Universitas Brawijaya',
+        'email' => 'aman@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('home', absolute: false));
 });

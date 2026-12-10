@@ -31,11 +31,11 @@
             @php
                 $tabs = [
                     ['label' => 'FYP', 'url' => '/', 'aktif' => request()->is('/')],
-                    ['label' => 'Forum Kota', 'url' => '/kota', 'aktif' => request()->is('kota*')],
-                    ['label' => 'Forum Kampus', 'url' => '/kampus', 'aktif' => request()->is('kampus*')],
-                    ['label' => 'Event', 'url' => '/event', 'aktif' => request()->is('event*')],
+                    ['label' => 'Forum Kota', 'url' => '/kota', 'aktif' => request()->is('kota')],
+                    ['label' => 'Forum Kampus', 'url' => '/kampus', 'aktif' => request()->is('kampus')],
+                    ['label' => 'Event', 'url' => '/event', 'aktif' => request()->is('event')],
                 ];
-                $sembunyikanTab = request()->is('buat*', 'akun*', 'pengaturan*', 'post/*', 'event/*', 'cari*', 'notifikasi*', 'banding*');
+                $sembunyikanTab = ! request()->is('/', 'kota', 'kampus', 'event');
             @endphp
 
             <div class="mx-auto max-w-6xl">

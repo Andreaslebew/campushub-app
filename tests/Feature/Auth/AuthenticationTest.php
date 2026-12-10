@@ -39,3 +39,17 @@ test('users can logout', function () {
     $this->assertGuest();
     $response->assertRedirect('/');
 });
+
+test('users are redirected back to public page visited before clicking login', function () {
+    $user = User::factory()->create();
+
+    $this->from('/event')->get('/login')->assertOk();
+
+    $response = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect('/event');
+});
