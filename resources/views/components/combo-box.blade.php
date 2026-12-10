@@ -7,10 +7,12 @@
     'induk' => null,
     'nilaiInduk' => '',
     'placeholder' => 'Ketik untuk mencari...',
+    'hanyaPilih' => false,
+    'kosongkan' => null,
 ])
 
 <div class="relative" data-wadah-input
-    x-data="comboBox(@js(['nama' => $name, 'opsi' => $opsi, 'nilai' => $nilai, 'peta' => $peta, 'induk' => $induk, 'nilaiInduk' => $nilaiInduk]))"
+    x-data="comboBox(@js(['nama' => $name, 'opsi' => $opsi, 'nilai' => $nilai, 'peta' => $peta, 'induk' => $induk, 'nilaiInduk' => $nilaiInduk, 'hanyaPilih' => $hanyaPilih, 'kosongkan' => $kosongkan]))"
     @combo-berubah.window="dengarInduk($event.detail)"
     @click.outside="tutup()">
 
@@ -18,11 +20,16 @@
         data-combo-input
         :data-combo-nilai="nilai"
         :data-combo-cocok="hasil.length > 0 ? '1' : '0'"
-        x-model="cari"
+        @if ($hanyaPilih)
+            readonly inputmode="none" :value="tampilan"
+        @else
+            x-model="cari"
+        @endif
         :aria-expanded="terbuka.toString()"
         :disabled="peta && opsi.length === 0"
         placeholder="{{ $placeholder }}"
         @focus="bukaSemua()"
+        @click="hanyaPilih && (terbuka ? tutup() : bukaSemua())"
         @input="terbuka = true; sorot = 0"
         @keydown.down.prevent="turun()"
         @keydown.up.prevent="naik()"

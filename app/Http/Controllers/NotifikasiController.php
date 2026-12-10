@@ -11,6 +11,7 @@ class NotifikasiController extends Controller
     public function index()
     {
         $notifikasi = auth()->user()->notifikasiUntukDitampilkan()
+            ->with(['pelaku', 'komentar'])
             ->latest('id')
             ->take(100)
             ->get()
@@ -29,6 +30,7 @@ class NotifikasiController extends Controller
         $sejak = (int) $request->query('sejak', 0);
 
         $baru = $user->notifikasiUntukDitampilkan()
+            ->with(['pelaku', 'komentar'])
             ->where('id', '>', $sejak)
             ->oldest('id')
             ->get()
@@ -70,7 +72,7 @@ class NotifikasiController extends Controller
         return [
             'id' => $item->id,
             'tipe' => $item->tipe,
-            'pesan' => $item->pesan,
+            'pesan' => $item->pesanTerkini(),
             'waktu' => $item->created_at->diffForHumans(),
             'dibaca' => $item->dibaca_pada !== null,
             'post_id' => $item->post_id,

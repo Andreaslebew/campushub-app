@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Kota;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,9 +28,9 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'nim' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:20', Rule::unique(User::class)->ignore($this->user()->id)],
-            'prodi' => ['nullable', 'string', 'max:255'],
-            'kota' => ['nullable', 'string', 'max:255'],
-            'kampus' => ['nullable', 'string', 'max:255'],
+            'prodi' => ['nullable', 'string', Rule::in(config('akademik.prodi'))],
+            'kota' => ['nullable', 'string', Rule::in(array_keys(Kota::peta()))],
+            'kampus' => ['nullable', 'string', Rule::in(Kota::peta()[(string) $this->input('kota', '')] ?? [])],
         ];
     }
 

@@ -22,25 +22,20 @@
         </label>
 
         {{-- Kategori & Scope --}}
-        <div class="flex gap-2">
-            <select name="kategori"
-                class="min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:ring-0">
-                <option value="">Semua kategori</option>
-                @foreach ($daftarKategori as $k)
-                    <option value="{{ $k }}" @selected(request('kategori') === $k)>{{ $k }}</option>
-                @endforeach
-            </select>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="space-y-1.5">
+                <label for="kategori" class="text-xs font-semibold text-neutral-700">Kategori</label>
+                <x-combo-box name="kategori" :opsi="$daftarKategori" :nilai="request('kategori', '')" :hanya-pilih="true" kosongkan="Semua kategori" />
+            </div>
 
             @auth
-                <select name="scope"
-                    class="min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:ring-0">
-                    <option value="">Umum & Kampus</option>
-                    <option value="Umum" @selected(request('scope') === 'Umum')>Umum</option>
-                    <option value="Kampus" @selected(request('scope') === 'Kampus')>Kampus</option>
-                </select>
+                <div class="space-y-1.5">
+                    <label for="scope" class="text-xs font-semibold text-neutral-700">Cakupan</label>
+                    <x-combo-box name="scope" :opsi="['Umum', 'Kampus']" :nilai="request('scope', '')" :hanya-pilih="true" kosongkan="Umum & Kampus" />
+                </div>
             @endauth
         </div>
-        
+
         {{-- Aksi --}}
         <div class="flex gap-2">
             <button type="submit"

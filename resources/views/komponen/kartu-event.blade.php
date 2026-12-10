@@ -1,5 +1,5 @@
 @php
-    $inisial = mb_strtoupper(mb_substr($event['penyelenggara'] ?? 'E', 0, 1));
+    $inisial = mb_strtoupper(mb_substr($event['penulis'] ?? $event['penyelenggara'] ?? 'E', 0, 1));
     $isKampus = ($event['scope'] ?? '') === 'Kampus';
     $tanggalAwal = \Carbon\Carbon::parse($event['tanggal'])->locale('id');
     $adaRentang = ! empty($event['tanggal_selesai']) && $event['tanggal_selesai'] !== $event['tanggal'];
@@ -9,9 +9,16 @@
     $statusDibuka = ($event['status'] ?? 'Dibuka') !== 'Ditutup';
     $sudahSuka = (bool) ($event['disukai'] ?? false);
     $mapsUrl = !empty($event['lokasi_url']) ? $event['lokasi_url'] : 'https://www.google.com/maps/search/?api=1&query=' . urlencode($event['lokasi'] ?? '');
+    $urlDetail = route('event.show', ['id' => $event['id'], 'from' => request()->getRequestUri()]);
+    $bisaBuka = ! ($tanpaLinkDetail ?? false);
 @endphp
 
-<article id="event-{{ $event['id'] }}" class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 transition hover:bg-neutral-50/60">
+<article id="event-{{ $event['id'] }}"
+    @if ($bisaBuka)
+        data-href="{{ $urlDetail }}"
+        onclick="if (!event.target.closest('a,button,form,details,summary,input,select,textarea,label,video') && !window.getSelection().toString()) { window.location.href = this.dataset.href; }"
+    @endif
+    class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 transition hover:bg-neutral-50/60 {{ $bisaBuka ? 'cursor-pointer' : '' }}">
     <div class="flex items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3">
             <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-bold text-neutral-600">
@@ -19,7 +26,13 @@
             </div>
 
             <div class="min-w-0">
-                <h6 class="truncate text-[15px] font-bold leading-tight text-neutral-900">{{ $event['penyelenggara'] }}</h6>
+                <h6 class="truncate text-[15px] font-bold leading-tight text-neutral-900">
+                    @if (!empty($event['user_id']))
+                        <a href="{{ route('pengguna.show', $event['user_id']) }}" class="hover:underline">{{ $event['penulis'] }}</a>
+                    @else
+                        {{ $event['penulis'] }}
+                    @endif
+                </h6>
                 <p class="truncate text-sm text-neutral-500">Event · {{ $tanggal }}</p>
             </div>
         </div>
@@ -59,6 +72,7 @@
             </a>
         </p>
         <p>🎟️ {{ $event['biaya'] }}</p>
+        <p>🏷️ Penyelenggara: {{ $event['penyelenggara'] }}</p>
     </div>
 
     <p class="mt-3 text-[15px] leading-relaxed text-neutral-900">{{ $event['deskripsi'] }}</p>

@@ -539,17 +539,45 @@ public static function postById(int $id): ?array
         return $hasil;
     }
 
+    /**
+     * Cakupan event di halaman Event:
+     * - Umum: semua event Umum dari kampus dan kota mana pun.
+     * - Kampus: hanya event Kampus dari kampus yang sama dengan pengguna.
+     * - Kosong (Umum & Kampus): gabungan keduanya.
+     *
+     * @param  array<string, mixed>  $event
+     */
+    public static function sesuaiCakupanEvent(array $event, ?string $scope, ?\App\Models\User $pengguna): bool
+    {
+        $adalahKampus = ($event['scope'] ?? 'Umum') === 'Kampus';
+
+        if ($scope === 'Umum' && $adalahKampus) {
+            return false;
+        }
+        if ($scope === 'Kampus' && ! $adalahKampus) {
+            return false;
+        }
+        if (! $adalahKampus) {
+            return true;
+        }
+
+        return $pengguna !== null
+            && filled($pengguna->kampus)
+            && ($event['kampus'] ?? null) === $pengguna->kampus;
+    }
+
     public static function filterEvents(array $events, Request $request): array
     {
         $q = strtolower(trim((string) $request->query('q', '')));
         $kategori = $request->query('kategori');
         $scope = $request->query('scope');
+        $pengguna = self::penggunaLogin();
 
-        $hasil = array_values(array_filter($events, function ($e) use ($q, $kategori, $scope) {
+        $hasil = array_values(array_filter($events, function ($e) use ($q, $kategori, $scope, $pengguna) {
             if ($kategori && $e['kategori'] !== $kategori) {
                 return false;
             }
-            if ($scope && $e['scope'] !== $scope) {
+            if (! self::sesuaiCakupanEvent($e, $scope, $pengguna)) {
                 return false;
             }
             if ($q !== '') {

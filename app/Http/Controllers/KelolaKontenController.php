@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\KomentarPost;
+use App\Models\Notifikasi;
 use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class KelolaKontenController extends Controller
         $this->hapusFile($post->foto);
         $this->hapusFile($post->video);
 
+        Notifikasi::whereIn('komentar_post_id', KomentarPost::where('post_id', $post->id)->pluck('id'))->delete();
         $post->forceDelete();
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])

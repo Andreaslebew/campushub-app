@@ -23,6 +23,17 @@ class KomentarPost extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        $hapusNotifikasi = function (KomentarPost $komentar): void {
+            $idKomentar = $komentar->keturunan()->pluck('id')->push($komentar->id);
+            Notifikasi::whereIn('komentar_post_id', $idKomentar)->delete();
+        };
+
+        static::deleting($hapusNotifikasi);
+        static::forceDeleting($hapusNotifikasi);
+    }
+
     public function post(): BelongsTo
     {
         return $this->belongsTo(Post::class);

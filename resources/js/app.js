@@ -13,10 +13,20 @@ Alpine.data('comboBox', (konfig) => ({
         : (konfig.opsi ?? []),
     nilai: konfig.nilai ?? '',
     cari: konfig.nilai ?? '',
+    hanyaPilih: konfig.hanyaPilih ?? false,
+    kosongkan: konfig.kosongkan ?? null,
     terbuka: false,
     sorot: 0,
 
+    get tampilan() {
+        return this.nilai || this.kosongkan || '';
+    },
+
     get hasil() {
+        if (this.hanyaPilih) {
+            return this.kosongkan ? [this.kosongkan, ...this.opsi] : [...this.opsi];
+        }
+
         const kata = this.cari.trim().toLowerCase();
 
         return this.opsi.filter((item) => item.toLowerCase().includes(kata));
@@ -37,8 +47,8 @@ Alpine.data('comboBox', (konfig) => ({
     },
 
     pilih(item) {
-        this.nilai = item;
-        this.cari = item;
+        this.nilai = item === this.kosongkan ? '' : item;
+        this.cari = this.nilai;
         this.terbuka = false;
         this.sorot = 0;
 

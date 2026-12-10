@@ -98,7 +98,7 @@ class PostController extends Controller
             $lokasiNama = ! empty($data['lokasi_nama']) ? trim($data['lokasi_nama']) : $lokasiRaw;
         }
 
-        KomentarPost::create([
+        $komentarBaru = KomentarPost::create([
             'post_id' => $post->id,
             'induk_id' => $induk?->id,
             'user_id' => Auth::id(),
@@ -116,18 +116,20 @@ class PostController extends Controller
                 Notifikasi::kirim(
                     $induk->user,
                     Notifikasi::TIPE_KOMENTAR,
-                    Auth::user()->name.' membalas balasanmu: '.Str::limit($data['isi'], 80),
+                    Notifikasi::pesanKomentar(Auth::user()->name, true, $data['isi'] ?? null),
                     postId: $post->id,
                     pelakuId: Auth::id(),
+                    komentarId: $komentarBaru->id,
                 );
             }
         } elseif ($post->user && $post->user_id !== Auth::id()) {
             Notifikasi::kirim(
                 $post->user,
                 Notifikasi::TIPE_KOMENTAR,
-                Auth::user()->name.' membalas postinganmu: '.Str::limit($data['isi'] ?? 'mengirim lampiran', 80),
+                Notifikasi::pesanKomentar(Auth::user()->name, false, $data['isi'] ?? null),
                 postId: $post->id,
                 pelakuId: Auth::id(),
+                komentarId: $komentarBaru->id,
             );
         }
         

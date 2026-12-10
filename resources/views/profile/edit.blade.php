@@ -20,9 +20,6 @@
                 ['nama' => 'name', 'label' => 'Nama', 'tipe' => 'text', 'atribut' => 'required maxlength="255"'],
                 ['nama' => 'email', 'label' => 'Email', 'tipe' => 'email', 'atribut' => 'required maxlength="255"'],
                 ['nama' => 'nim', 'label' => 'NIM', 'tipe' => 'text', 'atribut' => 'inputmode="numeric" pattern="[0-9]+" maxlength="20" data-pesan-pola="NIM hanya boleh berisi angka."'],
-                ['nama' => 'prodi', 'label' => 'Prodi', 'tipe' => 'text', 'atribut' => 'maxlength="255"'],
-                ['nama' => 'kampus', 'label' => 'Kampus', 'tipe' => 'text', 'atribut' => 'maxlength="255"'],
-                ['nama' => 'kota', 'label' => 'Kota', 'tipe' => 'text', 'atribut' => 'maxlength="255"'],
             ];
         @endphp
 
@@ -40,6 +37,38 @@
                 @enderror
             </div>
         @endforeach
+
+        <div>
+            <label for="prodi" class="block text-sm font-medium text-neutral-700">Prodi</label>
+            <div class="mt-1">
+                <x-combo-box name="prodi" :opsi="$daftarProdi" :nilai="old('prodi', $user->prodi ?? '')" placeholder="Ketik untuk mencari prodi" />
+            </div>
+            @error('prodi')
+                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label for="kota" class="block text-sm font-medium text-neutral-700">Kota</label>
+                <div class="mt-1">
+                    <x-combo-box name="kota" :opsi="$daftarKota" :nilai="old('kota', $user->kota ?? '')" placeholder="Ketik untuk mencari kota" />
+                </div>
+                @error('kota')
+                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="kampus" class="block text-sm font-medium text-neutral-700">Kampus</label>
+                <div class="mt-1">
+                    <x-combo-box name="kampus" :peta="$kampusPerKota" induk="kota" :nilai-induk="old('kota', $user->kota ?? '')" :nilai="old('kampus', $user->kampus ?? '')" placeholder="Pilih kota dulu" />
+                </div>
+                @error('kampus')
+                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
 
         <div class="pt-2">
             <button type="submit"
