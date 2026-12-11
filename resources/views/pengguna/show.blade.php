@@ -1,7 +1,15 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $asalKembali = request('from') ?: url()->previous();
+    if (! $asalKembali || $asalKembali === url()->current()) {
+        $asalKembali = url('/');
+    }
+@endphp
 <div class="space-y-5">
+
+    @include('komponen.tombol-kembali', ['asal' => $asalKembali])
 
     {{-- Kartu profil --}}
     <div class="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
@@ -67,4 +75,5 @@
         @endforelse
     </div>
 </div>
+
 @endsection

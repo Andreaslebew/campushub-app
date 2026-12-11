@@ -16,9 +16,7 @@
         }
     @endphp
 
-    <a href="{{ $asal }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 hover:underline">
-        &larr; Kembali
-    </a>
+    @include('komponen.tombol-kembali', ['asal' => $asal])
 
     {{-- Postingan utama --}}
     @include('komponen.kartu-post', ['post' => $post, 'tanpaLinkDetail' => true])

@@ -512,6 +512,10 @@
                         }));
                     } catch (e) {}
 
+                    if (document.querySelector('[data-geser-tab]')) {
+                        try { sessionStorage.setItem('campushub-pindah-tab-internal', JSON.stringify({ waktu: Date.now() })); } catch (e) {}
+                    }
+
                     var target = targetGeser();
                     if (!target || animasiDikurangi()) {
                         window.location.href = url;
@@ -607,6 +611,95 @@
                 }, { passive: true });
 
                 masukDenganAnimasi();
+            })();
+        </script>
+
+        <script>
+            (function () {
+                // Riwayat aplikasi: tumpukan halaman yang ditinggalkan (terakhir = halaman sebelumnya)
+                var KUNCI_RIWAYAT = 'campushub-riwayat';
+                var KUNCI_PULIH = 'campushub-gulir-kembali';
+                // Penanda: perpindahan ini (tab profil, geseran tab, atau tombol kembali) tidak dicatat sebagai halaman baru
+                var KUNCI_LEWATI = 'campushub-pindah-tab-internal';
+                var MAKS_RIWAYAT = 30;
+
+                function baca(kunci) {
+                    try { return JSON.parse(sessionStorage.getItem(kunci)); } catch (e) { return null; }
+                }
+
+                function tulis(kunci, nilai) {
+                    try { sessionStorage.setItem(kunci, JSON.stringify(nilai)); } catch (e) {}
+                }
+
+                function hapus(kunci) {
+                    try { sessionStorage.removeItem(kunci); } catch (e) {}
+                }
+
+                function ambilRiwayat() {
+                    var riwayat = baca(KUNCI_RIWAYAT);
+                    return Array.isArray(riwayat) ? riwayat : [];
+                }
+
+                // Tandai perpindahan tab di dalam halaman profil agar tidak dicatat sebagai halaman baru
+                document.addEventListener('click', function (event) {
+                    if (event.target.closest && event.target.closest('[data-geser-tab] a')) {
+                        tulis(KUNCI_LEWATI, { waktu: Date.now() });
+                    }
+                }, true);
+
+                // Saat meninggalkan halaman, catat halaman ini ke riwayat beserta posisi gulirnya
+                window.addEventListener('pagehide', function () {
+                    var lewati = baca(KUNCI_LEWATI);
+                    hapus(KUNCI_LEWATI);
+                    if (lewati && Date.now() - lewati.waktu < 5000) return;
+
+                    var riwayat = ambilRiwayat();
+                    if (riwayat.length && riwayat[riwayat.length - 1].url === window.location.href) return;
+
+                    riwayat.push({ url: window.location.href, y: window.scrollY, waktu: Date.now() });
+                    if (riwayat.length > MAKS_RIWAYAT) riwayat = riwayat.slice(-MAKS_RIWAYAT);
+                    tulis(KUNCI_RIWAYAT, riwayat);
+                });
+
+                // Buang entri yang sama dengan halaman ini (mis. setelah reload)
+                var riwayat = ambilRiwayat();
+                while (riwayat.length && riwayat[riwayat.length - 1].url === window.location.href) {
+                    riwayat.pop();
+                }
+                tulis(KUNCI_RIWAYAT, riwayat);
+
+                var pulih = baca(KUNCI_PULIH);
+                hapus(KUNCI_PULIH);
+
+                // Tombol kembali: satu klik langsung ke halaman sebelumnya dari riwayat
+                var tombol = document.querySelector('[data-tombol-kembali]');
+                if (tombol) {
+                    var teratas = riwayat[riwayat.length - 1];
+                    if (teratas && teratas.url) {
+                        tombol.setAttribute('href', teratas.url);
+                    }
+
+                    tombol.addEventListener('click', function (event) {
+                        var riwayatTerkini = ambilRiwayat();
+                        var tujuan = riwayatTerkini.pop();
+                        if (!tujuan) return; // tidak ada riwayat: pakai tujuan bawaan tombol
+
+                        event.preventDefault();
+                        tulis(KUNCI_RIWAYAT, riwayatTerkini);
+                        tulis(KUNCI_PULIH, tujuan);
+                        tulis(KUNCI_LEWATI, { waktu: Date.now() });
+                        window.location.href = tujuan.url;
+                    });
+                }
+
+                // Setelah kembali, pulihkan posisi gulir halaman tujuan
+                function pulihkanGulir() {
+                    if (!pulih || window.location.hash || pulih.url !== window.location.href) return;
+                    window.scrollTo({ top: pulih.y, behavior: 'instant' });
+                }
+
+                pulihkanGulir();
+                window.addEventListener('load', pulihkanGulir);
             })();
         </script>
     @include('komponen.lightbox-media')
