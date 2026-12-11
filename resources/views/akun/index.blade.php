@@ -43,28 +43,30 @@
     </div>
 
     {{-- Tab --}}
-    <div class="grid grid-cols-2 border-b border-neutral-200">
+    <div class="grid grid-cols-2 border-b border-neutral-200" data-geser-tab>
         <a href="{{ route('akun.index', ['tab' => 'postingan']) }}"
+            aria-current="{{ $tab === 'postingan' ? 'page' : 'false' }}"
             class="relative py-3 text-center text-sm transition
             {{ $tab === 'postingan' ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}">
             Postingan saya
             @if ($tab === 'postingan')
-                <span class="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
+                <span data-indikator-tab class="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
             @endif
         </a>
 
         <a href="{{ route('akun.index', ['tab' => 'disukai']) }}"
+            aria-current="{{ $tab === 'disukai' ? 'page' : 'false' }}"
             class="relative py-3 text-center text-sm transition
             {{ $tab === 'disukai' ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}">
             Disukai
             @if ($tab === 'disukai')
-                <span class="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
+                <span data-indikator-tab class="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
             @endif
         </a>
     </div>
 
     {{-- Daftar --}}
-    <div class="space-y-3">
+    <div data-panel-geser class="space-y-3">
         @forelse ($daftar as $item)
             @if ($item['tipe'] === 'event')
                 @include('komponen.kartu-event', ['event' => $item['data'], 'bisaEdit' => ($tab === 'postingan')])

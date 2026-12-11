@@ -63,7 +63,7 @@
                         <div aria-hidden="true"></div>
 
                         {{-- Tab-tab --}}
-                        <div class="tab-bar-tabs flex w-full items-center gap-2 overflow-x-auto sm:gap-3 md:gap-4 lg:gap-3 xl:gap-4">
+                        <div data-tab-navigasi class="tab-bar-tabs flex w-full items-center gap-2 overflow-x-auto sm:gap-3 md:gap-4 lg:gap-3 xl:gap-4">
                             @foreach ($tabs as $tab)
                                 <a href="{{ $tab['url'] }}"
                                     class="relative flex h-12 shrink-0 items-center whitespace-nowrap px-3 text-base transition sm:px-4 sm:text-[17px]
@@ -71,7 +71,7 @@
                                     {{ $loop->first ? 'ml-auto' : '' }} {{ $loop->last ? 'mr-auto' : '' }}">
                                     {{ $tab['label'] }}
                                     @if ($tab['aktif'])
-                                        <span class="absolute inset-x-3 bottom-0 h-0.75 rounded-full bg-neutral-900 sm:inset-x-4 lg:inset-x-5"></span>
+                                        <span data-indikator-tab class="absolute inset-x-3 bottom-0 h-0.75 rounded-full bg-neutral-900 sm:inset-x-4 lg:inset-x-5"></span>
                                     @endif
                                 </a>
                             @endforeach
@@ -314,6 +314,299 @@
                 pulihkanPosisi();
                 // Ulangi setelah seluruh konten (termasuk gambar) dimuat, karena tinggi halaman bisa berubah
                 window.addEventListener('load', pulihkanPosisi);
+            })();
+        </script>
+        <script>
+            (function () {
+                // Geser kiri/kanan di layar kecil (di bawah lg) untuk pindah antar tab, dengan animasi
+                var URUTAN_TAB_UTAMA = ['/', '/kota', '/kampus', '/event'];
+                var JARAK_MINIMAL = 70;
+                var MAKS_DURASI = 600;
+                var DURASI_KELUAR = 240;
+                var DURASI_KEMBALI = 220;
+                var DURASI_MASUK = 280;
+                var DURASI_TAB = 320;
+                var KUNCI_ARAH = 'campushub-arah-geser';
+                var KURVA = 'cubic-bezier(0.22, 1, 0.36, 1)';
+                var ELEMEN_ABAIKAN = 'input, textarea, select, video, [contenteditable="true"], [data-abaikan-geser]';
+                var SELECTOR_TAB = '[data-tab-navigasi] a, [data-geser-tab] a';
+
+                var kontenUtama = document.querySelector('main.main-content');
+                var sentuhan = null;
+                var sedangPindah = false;
+
+                function layarKecil() {
+                    return window.matchMedia('(max-width: 1023px)').matches;
+                }
+
+                function animasiDikurangi() {
+                    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                }
+
+                function lightboxTerbuka() {
+                    var lightbox = document.getElementById('lightbox-media');
+                    return !!lightbox && !lightbox.classList.contains('hidden');
+                }
+
+                // Sentuhan yang dimulai di area yang masih bisa digulir ke arah geseran tidak memicu pindah tab
+                function adaGulirKeArah(elemen, dx) {
+                    for (var el = elemen; el && el !== document.body; el = el.parentElement) {
+                        if (el.nodeType !== 1) continue;
+                        var gaya = window.getComputedStyle(el);
+                        var bisaGulir = (gaya.overflowX === 'auto' || gaya.overflowX === 'scroll')
+                            && el.scrollWidth > el.clientWidth + 1;
+                        if (!bisaGulir) continue;
+                        if (dx < 0 && el.scrollLeft < el.scrollWidth - el.clientWidth - 1) return true;
+                        if (dx > 0 && el.scrollLeft > 1) return true;
+                    }
+                    return false;
+                }
+
+                // Pada halaman Akun/Pengguna hanya bagian tab dan daftar yang digeser; kartu profil tetap
+                function targetGeser() {
+                    return document.querySelector('[data-panel-geser]') || kontenUtama;
+                }
+
+                // Tujuan (URL) untuk arah geseran, atau null jika sudah di ujung tab
+                function tujuanGeser(dx) {
+                    var grupTab = document.querySelector('[data-geser-tab]');
+                    if (grupTab) {
+                        var daftarTab = Array.prototype.slice.call(grupTab.querySelectorAll('a'));
+                        var indeksAktif = daftarTab.findIndex(function (tab) {
+                            return tab.getAttribute('aria-current') === 'page';
+                        });
+                        if (indeksAktif === -1) return null;
+                        var tab = daftarTab[indeksAktif + (dx < 0 ? 1 : -1)];
+                        return tab ? tab.getAttribute('href') : null;
+                    }
+
+                    var halamanSaatIni = window.location.pathname.replace(/\/$/, '') || '/';
+                    var indeksTab = URUTAN_TAB_UTAMA.indexOf(halamanSaatIni);
+                    if (indeksTab === -1) return null;
+                    return URUTAN_TAB_UTAMA[indeksTab + (dx < 0 ? 1 : -1)] || null;
+                }
+
+                // Konten mengikuti jari, dibatasi agar tidak keluar terlalu jauh dari layar
+                function ikutiJari(dx) {
+                    var target = targetGeser();
+                    if (!target || animasiDikurangi()) return;
+
+                    var batas = window.innerWidth * 0.85;
+                    var geseran = Math.max(-batas, Math.min(batas, dx));
+                    target.style.transition = 'none';
+                    target.style.transform = 'translate3d(' + geseran + 'px, 0, 0)';
+                    target.style.opacity = String(1 - Math.min(Math.abs(geseran) / 800, 0.25));
+                }
+
+                // Konten kembali ke posisi semula jika geseran belum cukup
+                function kembali() {
+                    kembaliIndikator();
+                    var target = targetGeser();
+                    if (!target || !target.style.transform) return;
+
+                    target.style.transition = 'transform ' + DURASI_KEMBALI + 'ms ' + KURVA + ', opacity ' + DURASI_KEMBALI + 'ms ease-out';
+                    target.style.transform = '';
+                    target.style.opacity = '';
+                    setTimeout(function () { target.style.transition = ''; }, DURASI_KEMBALI + 20);
+                }
+
+                // Warna teks tab yang tidak aktif, diambil dari tab lain di grup yang sama
+                function warnaTabNonaktif() {
+                    var daftar = document.querySelectorAll(SELECTOR_TAB);
+                    for (var i = 0; i < daftar.length; i++) {
+                        if (!daftar[i].querySelector('[data-indikator-tab]')) {
+                            return getComputedStyle(daftar[i]).color;
+                        }
+                    }
+                    return 'rgb(115, 115, 115)';
+                }
+
+                // Tab lama memudar dan garis bawahnya hilang sebelum pindah halaman
+                function animasiTabKeluar(anchorAktif) {
+                    anchorAktif.animate(
+                        [{ color: getComputedStyle(anchorAktif).color }, { color: warnaTabNonaktif() }],
+                        { duration: DURASI_KELUAR, easing: 'ease-out', fill: 'forwards' }
+                    );
+                }
+
+                // Tab baru menyala dengan warna yang memudar, dan garis bawah meluncur dari tab lama
+                function animasiTabMasuk(hrefLama) {
+                    if (animasiDikurangi()) return;
+
+                    var indikator = document.querySelector('[data-indikator-tab]');
+                    var anchorBaru = indikator ? indikator.closest('a') : null;
+                    if (!anchorBaru) return;
+
+                    var warnaAwal = warnaTabNonaktif();
+                    anchorBaru.animate(
+                        [{ color: warnaAwal }, { color: getComputedStyle(anchorBaru).color }],
+                        { duration: DURASI_TAB, easing: 'ease-out' }
+                    );
+
+                    var anchorLama = Array.prototype.find.call(document.querySelectorAll(SELECTOR_TAB), function (a) {
+                        return a.getAttribute('href') === hrefLama;
+                    });
+                    if (!hrefLama || !anchorLama || anchorLama === anchorBaru) return;
+
+                    var rLama = anchorLama.getBoundingClientRect();
+                    var rBaru = anchorBaru.getBoundingClientRect();
+                    if (!rBaru.width) return;
+
+                    var dx = rLama.left - rBaru.left;
+                    var skala = rLama.width / rBaru.width;
+                    indikator.style.transformOrigin = 'left center';
+                    indikator.animate(
+                        [
+                            { transform: 'translate3d(' + dx + 'px, 0, 0) scaleX(' + skala + ')' },
+                            { transform: 'translate3d(0, 0, 0) scaleX(1)' }
+                        ],
+                        { duration: DURASI_TAB, easing: KURVA }
+                    );
+                }
+
+                function cariTab(href) {
+                    return Array.prototype.find.call(document.querySelectorAll(SELECTOR_TAB), function (a) {
+                        return a.getAttribute('href') === href;
+                    }) || null;
+                }
+
+                // Garis bawah tab aktif bergeser ke tab tujuan sebesar p (0 = tab aktif, 1 = tab tujuan)
+                function posisikanIndikator(p, hrefTujuan, transisi) {
+                    var indikator = document.querySelector('[data-indikator-tab]');
+                    var anchorAktif = indikator ? indikator.closest('a') : null;
+                    var anchorTujuan = cariTab(hrefTujuan);
+                    if (!indikator || !anchorAktif || !anchorTujuan || anchorTujuan === anchorAktif) return;
+
+                    var rAktif = anchorAktif.getBoundingClientRect();
+                    var rTujuan = anchorTujuan.getBoundingClientRect();
+                    if (!rAktif.width || !rTujuan.width) return;
+
+                    var geserX = (rTujuan.left - rAktif.left) * p;
+                    var skala = 1 + (rTujuan.width / rAktif.width - 1) * p;
+                    indikator.style.transformOrigin = 'left center';
+                    indikator.style.transition = transisi || 'none';
+                    indikator.style.transform = 'translate3d(' + geserX + 'px, 0, 0) scaleX(' + skala + ')';
+                }
+
+                // Garis bawah kembali ke tab aktif jika geseran dibatalkan
+                function kembaliIndikator() {
+                    var indikator = document.querySelector('[data-indikator-tab]');
+                    if (!indikator || !indikator.style.transform) return;
+
+                    indikator.style.transition = 'transform ' + DURASI_KEMBALI + 'ms ' + KURVA;
+                    indikator.style.transform = '';
+                    setTimeout(function () { indikator.style.transition = ''; }, DURASI_KEMBALI + 20);
+                }
+
+                // Konten keluar ke arah geseran, lalu pindah halaman
+                function pindahDenganAnimasi(url, dx) {
+                    sedangPindah = true;
+
+                    var indikatorAktif = document.querySelector('[data-indikator-tab]');
+                    var anchorAktif = indikatorAktif ? indikatorAktif.closest('a') : null;
+                    try {
+                        sessionStorage.setItem(KUNCI_ARAH, JSON.stringify({
+                            arah: dx < 0 ? 'kiri' : 'kanan',
+                            waktu: Date.now(),
+                            dari: anchorAktif ? anchorAktif.getAttribute('href') : null
+                        }));
+                    } catch (e) {}
+
+                    var target = targetGeser();
+                    if (!target || animasiDikurangi()) {
+                        window.location.href = url;
+                        return;
+                    }
+
+                    if (anchorAktif) animasiTabKeluar(anchorAktif);
+                    posisikanIndikator(1, url, 'transform ' + DURASI_KELUAR + 'ms ' + KURVA);
+
+                    var lebar = window.innerWidth;
+                    target.style.transition = 'transform ' + DURASI_KELUAR + 'ms ' + KURVA + ', opacity ' + DURASI_KELUAR + 'ms ease-out';
+                    target.style.transform = 'translate3d(' + (dx < 0 ? -lebar : lebar) + 'px, 0, 0)';
+                    target.style.opacity = '0';
+                    setTimeout(function () { window.location.href = url; }, DURASI_KELUAR);
+                }
+
+                // Konten masuk dari arah geseran setelah halaman baru dimuat
+                function masukDenganAnimasi() {
+                    var data = null;
+                    try {
+                        data = JSON.parse(sessionStorage.getItem(KUNCI_ARAH));
+                        sessionStorage.removeItem(KUNCI_ARAH);
+                    } catch (e) {}
+
+                    if (!data || Date.now() - data.waktu > 2500 || animasiDikurangi()) return;
+
+                    var target = targetGeser();
+                    if (target) {
+                        var geser = data.arah === 'kiri' ? 60 : -60;
+                        target.animate([
+                            { transform: 'translate3d(' + geser + 'px, 0, 0)', opacity: 0 },
+                            { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+                        ], { duration: DURASI_MASUK, easing: KURVA });
+                    }
+
+                    animasiTabMasuk(data.dari);
+                }
+
+                document.addEventListener('touchstart', function (event) {
+                    if (sedangPindah || !layarKecil() || lightboxTerbuka() || event.touches.length !== 1 || event.target.closest(ELEMEN_ABAIKAN)) {
+                        sentuhan = null;
+                        return;
+                    }
+                    var titik = event.touches[0];
+                    sentuhan = { x: titik.clientX, y: titik.clientY, waktu: Date.now(), target: event.target, terkunci: false, dx: 0, tujuan: null };
+                }, { passive: true });
+
+                document.addEventListener('touchmove', function (event) {
+                    if (!sentuhan || sedangPindah || event.touches.length !== 1) return;
+
+                    var titik = event.touches[0];
+                    var dx = titik.clientX - sentuhan.x;
+                    var dy = titik.clientY - sentuhan.y;
+
+                    if (!sentuhan.terkunci) {
+                        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                        // Gerakan vertikal, atau area yang masih bisa digulir: biarkan browser menangani
+                        if (Math.abs(dx) < Math.abs(dy) * 1.5 || adaGulirKeArah(sentuhan.target, dx)) {
+                            sentuhan = null;
+                            return;
+                        }
+                        sentuhan.terkunci = true;
+                    }
+
+                    sentuhan.dx = dx;
+                    sentuhan.tujuan = tujuanGeser(dx);
+
+                    // Sudah di ujung tab: konten tidak bergerak sama sekali
+                    if (!sentuhan.tujuan) return;
+                    ikutiJari(dx);
+                    posisikanIndikator(Math.min(Math.abs(dx) / (window.innerWidth * 0.5), 1), sentuhan.tujuan);
+                }, { passive: true });
+
+                document.addEventListener('touchend', function () {
+                    if (!sentuhan) return;
+                    var asal = sentuhan;
+                    sentuhan = null;
+                    if (!asal.terkunci) return;
+
+                    var jauh = Math.abs(asal.dx) >= JARAK_MINIMAL;
+                    var cepat = Date.now() - asal.waktu <= MAKS_DURASI || Math.abs(asal.dx) > window.innerWidth * 0.4;
+
+                    if (asal.tujuan && jauh && cepat) {
+                        pindahDenganAnimasi(asal.tujuan, asal.dx);
+                    } else {
+                        kembali();
+                    }
+                }, { passive: true });
+
+                document.addEventListener('touchcancel', function () {
+                    if (sentuhan && sentuhan.terkunci) kembali();
+                    sentuhan = null;
+                }, { passive: true });
+
+                masukDenganAnimasi();
             })();
         </script>
     @include('komponen.lightbox-media')
