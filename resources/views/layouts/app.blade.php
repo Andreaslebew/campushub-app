@@ -265,6 +265,57 @@
             })();
         </script>
         @endauth
+
+        <script>
+            (function () {
+                var kunciGulirSuka = 'campushub-gulir-suka';
+                var kunciPosisiMenu = 'campushub-posisi-menu';
+
+                function bacaJson(kunci) {
+                    try { return JSON.parse(sessionStorage.getItem(kunci)); } catch (e) { return null; }
+                }
+
+                function tulisJson(kunci, nilai) {
+                    try { sessionStorage.setItem(kunci, JSON.stringify(nilai)); } catch (e) {}
+                }
+
+                // Simpan posisi gulir halaman saat tombol suka ditekan, agar tidak kembali ke atas setelah halaman dimuat ulang
+                document.addEventListener('submit', function (event) {
+                    var form = event.target;
+                    if (!(form instanceof HTMLFormElement) || !/\/suka$/.test(form.getAttribute('action') || '')) return;
+
+                    tulisJson(kunciGulirSuka, { path: window.location.pathname, y: window.scrollY });
+                });
+
+                // Simpan posisi geser menu yang bisa digulir horizontal (mis. menu panel admin) sebelum pindah halaman
+                window.addEventListener('pagehide', function () {
+                    var posisi = {};
+                    document.querySelectorAll('[data-simpan-posisi]').forEach(function (el) {
+                        posisi[el.dataset.simpanPosisi] = el.scrollLeft;
+                    });
+                    tulisJson(kunciPosisiMenu, posisi);
+                });
+
+                var posisiMenu = bacaJson(kunciPosisiMenu) || {};
+                var gulirSuka = bacaJson(kunciGulirSuka);
+                try { sessionStorage.removeItem(kunciGulirSuka); } catch (e) {}
+
+                function pulihkanPosisi() {
+                    document.querySelectorAll('[data-simpan-posisi]').forEach(function (el) {
+                        var nilai = posisiMenu[el.dataset.simpanPosisi];
+                        if (typeof nilai === 'number') el.scrollLeft = nilai;
+                    });
+
+                    if (gulirSuka && gulirSuka.path === window.location.pathname && !window.location.hash) {
+                        window.scrollTo({ top: gulirSuka.y, behavior: 'instant' });
+                    }
+                }
+
+                pulihkanPosisi();
+                // Ulangi setelah seluruh konten (termasuk gambar) dimuat, karena tinggi halaman bisa berubah
+                window.addEventListener('load', pulihkanPosisi);
+            })();
+        </script>
     @include('komponen.lightbox-media')
     @include('komponen.validasi-indonesia')
     </body>

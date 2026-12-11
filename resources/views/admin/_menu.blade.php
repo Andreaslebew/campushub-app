@@ -10,7 +10,7 @@
     ];
 @endphp
 
-<nav class="flex gap-2 overflow-x-auto">
+<nav id="menu-panel-admin" data-simpan-posisi="menu-panel-admin" class="flex gap-2 overflow-x-auto">
     @foreach ($menuAdmin as $item)
         <a href="{{ $item['url'] }}"
             class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition
