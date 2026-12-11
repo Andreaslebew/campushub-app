@@ -159,14 +159,23 @@
                 </a>
             @endauth
 
-            <span class="text-sm text-neutral-500">{{ $post['komentar'] ?? 0 }} balasan</span>
+            @if ($tanpaLinkDetail ?? false)
+                <span class="flex items-center gap-1.5 text-sm text-neutral-500" aria-label="{{ $post['komentar'] ?? 0 }} balasan">
+                    <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m-6.75 7.5l-3.75 3V6.75A2.25 2.25 0 016 4.5h12a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25H7.5z" />
+                </svg>
+                    <span>{{ $post['komentar'] ?? 0 }}</span>
+                </span>
+            @else
+                <a href="{{ route('post.show', ['id' => $post['id'], 'from' => request()->getRequestUri()]) }}"
+                    aria-label="Komentar, {{ $post['komentar'] ?? 0 }} balasan"
+                    class="flex items-center gap-1.5 text-sm text-neutral-500 transition hover:text-neutral-900">
+                    <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m-6.75 7.5l-3.75 3V6.75A2.25 2.25 0 016 4.5h12a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25H7.5z" />
+                </svg>
+                    <span>{{ $post['komentar'] ?? 0 }}</span>
+                </a>
+            @endif
         </div>
-
-        @unless ($tanpaLinkDetail ?? false)
-        <a href="{{ route('post.show', ['id' => $post['id'], 'from' => request()->getRequestUri()]) }}"
-            class="rounded-full border border-neutral-300 px-4 py-1.5 text-sm font-medium text-neutral-900 transition hover:bg-neutral-900 hover:text-white">
-            Komentar
-        </a>
-        @endunless
     </div>
 </article>
