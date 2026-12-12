@@ -257,7 +257,7 @@
                     const lat = pos.coords.latitude.toFixed(6);
                     const lng = pos.coords.longitude.toFixed(6);
                     inputUrl.value = `https://www.google.com/maps?q=${lat},${lng}`;
-                    inputNama.value = `Lokasi Saat Ini (${lat}, ${lng})`;
+                    inputNama.value = @json(__('app.lokasi_saat_ini_koordinat')).replace(':lat', lat).replace(':lng', lng);
                     textLokasi.textContent = @json(__('app.lokasi_saat_ini_gps'));
                     wrapLokasi.classList.remove('is-hidden');
                     panelLokasi.classList.add('is-hidden');

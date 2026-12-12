@@ -31,8 +31,8 @@
 
         <div class="mt-4 border-t border-neutral-100 pt-4">
             <p class="text-sm text-neutral-600">
-                <span class="font-semibold text-neutral-900">{{ count($postingan) }}</span> postingan ·
-                <span class="font-semibold text-neutral-900">{{ count($postinganDisukai) }}</span> disukai
+                <span class="font-semibold text-neutral-900">{{ count($postingan) }}</span> {{ __('app.postingan') }} ·
+                <span class="font-semibold text-neutral-900">{{ count($postinganDisukai) }}</span> {{ __('app.disukai') }}
             </p>
         </div>
     </div>
@@ -43,7 +43,7 @@
             aria-current="{{ $tab === 'postingan' ? 'page' : 'false' }}"
             class="relative py-3 text-center text-sm transition
             {{ $tab === 'postingan' ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}">
-            Postingan
+            {{ __('app.postingan') }}
             @if ($tab === 'postingan')
                 <span data-indikator-tab class="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
             @endif
@@ -53,7 +53,7 @@
             aria-current="{{ $tab === 'disukai' ? 'page' : 'false' }}"
             class="relative py-3 text-center text-sm transition
             {{ $tab === 'disukai' ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}">
-            Disukai
+            {{ __('app.disukai') }}
             @if ($tab === 'disukai')
                 <span data-indikator-tab class="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
             @endif
@@ -67,9 +67,9 @@
         @empty
             <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center text-sm text-neutral-500">
                 @if ($tab === 'disukai')
-                    {{ $pengguna->name }} belum menyukai postingan apa pun.
+                    {{ __('app.belum_suka_postingan', ['nama' => $pengguna->name]) }}
                 @else
-                    {{ $pengguna->name }} belum membuat postingan.
+                    {{ __('app.belum_buat_postingan', ['nama' => $pengguna->name]) }}
                 @endif
             </div>
         @endforelse

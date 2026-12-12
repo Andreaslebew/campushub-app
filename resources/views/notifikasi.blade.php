@@ -4,13 +4,13 @@
 <div class="space-y-2">
 
     <div class="mb-4 flex items-center justify-between">
-        <h1 class="text-lg font-bold text-neutral-900">Notifikasi</h1>
+        <h1 class="text-lg font-bold text-neutral-900">{{ __('app.notifikasi') }}</h1>
         @php
             $unreadCount = collect($notifikasi)->where('dibaca', false)->count();
         @endphp
         @if ($unreadCount > 0)
             <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700">
-                {{ $unreadCount }} belum dibaca
+                {{ __('app.belum_dibaca_n', ['jumlah' => $unreadCount]) }}
             </span>
         @endif
     </div>
@@ -48,7 +48,7 @@
                     <span>{{ $item['waktu'] }}</span>
                     @if (!empty($item['post_id']))
                         <span>·</span>
-                        <span class="text-neutral-600 hover:underline">Lihat postingan &rarr;</span>
+                        <span class="text-neutral-600 hover:underline">{{ __('app.lihat_postingan') }} &rarr;</span>
                     @endif
                 </div>
             </div>
@@ -60,7 +60,7 @@
         </a>
     @empty
         <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-400">
-            Belum ada notifikasi.
+            {{ __('app.belum_ada_notifikasi') }}
         </div>
     @endforelse
 

@@ -30,9 +30,9 @@
             <input type="hidden" name="from" value="{{ request('from') }}">
         @endif
 
-        <label for="isi" class="text-sm font-semibold text-neutral-900">Tulis balasan</label>
+        <label for="isi" class="text-sm font-semibold text-neutral-900">{{ __('app.tulis_balasan') }}</label>
         <textarea id="isi" name="isi" rows="3" maxlength="1000"
-            placeholder="Bagikan pengalamanmu..."
+            placeholder="{{ __('app.bagikan_pengalaman') }}"
             class="mt-2 w-full rounded-xl border-neutral-300 text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0 @error('isi') is-invalid @enderror">{{ old('isi') }}</textarea>
         
         @error('isi')
@@ -45,7 +45,7 @@
             <div id="c-preview-foto-wrap" class="is-hidden">
                 <div class="preview-media-box">
                     <img id="c-preview-foto-img" src="" alt="" class="h-24 w-24 object-cover">
-                    <button type="button" id="c-btn-hapus-foto" class="preview-media-delete-btn" title="Hapus foto">
+                    <button type="button" id="c-btn-hapus-foto" class="preview-media-delete-btn" title="{{ __('app.hapus_foto') }}">
                         &times;
                     </button>
                 </div>
@@ -55,7 +55,7 @@
             <div id="c-preview-video-wrap" class="is-hidden">
                 <div class="preview-media-box bg-black">
                     <video id="c-preview-video-tag" controls class="h-28 max-w-xs"></video>
-                    <button type="button" id="c-btn-hapus-video" class="preview-media-delete-btn" title="Hapus video">
+                    <button type="button" id="c-btn-hapus-video" class="preview-media-delete-btn" title="{{ __('app.hapus_video') }}">
                         &times;
                     </button>
                 </div>
@@ -69,7 +69,7 @@
                         <circle cx="12" cy="10" r="2.5" />
                     </svg>
                     <span id="c-preview-lokasi-text" class="truncate max-w-50"></span>
-                    <button type="button" id="c-btn-hapus-lokasi" class="ml-1 text-emerald-700 hover:text-rose-600 font-bold" title="Hapus lokasi">&times;</button>
+                    <button type="button" id="c-btn-hapus-lokasi" class="ml-1 text-emerald-700 hover:text-rose-600 font-bold" title="{{ __('app.hapus_lokasi') }}">&times;</button>
                 </span>
             </div>
 
@@ -81,9 +81,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                         </svg>
-                        Bagikan Lokasi
+                        {{ __('app.bagikan_lokasi') }}
                     </span>
-                    <button type="button" id="c-btn-tutup-lokasi" class="text-xs text-neutral-400 hover:text-neutral-700">&times; Tutup</button>
+                    <button type="button" id="c-btn-tutup-lokasi" class="text-xs text-neutral-400 hover:text-neutral-700">&times; {{ __('app.tutup') }}</button>
                 </div>
 
                 {{-- Opsi 1: Gunakan Lokasi Saat Ini (GPS) --}}
@@ -92,20 +92,20 @@
                         <circle cx="12" cy="12" r="3" />
                         <path stroke-linecap="round" d="M12 2v3m0 14v3M2 12h3m14 0h3" />
                     </svg>
-                    <span id="c-gps-status">Gunakan Lokasi Saat Ini (GPS)</span>
+                    <span id="c-gps-status">{{ __('app.gunakan_gps') }}</span>
                 </button>
 
                 <div class="relative flex items-center justify-center">
                     <span class="h-px w-full bg-neutral-200"></span>
-                    <span class="absolute bg-neutral-50 px-2 text-[10px] text-neutral-400 uppercase tracking-wider">atau</span>
+                    <span class="absolute bg-neutral-50 px-2 text-[10px] text-neutral-400 uppercase tracking-wider">{{ __('app.atau') }}</span>
                 </div>
 
                 {{-- Opsi 2: Cari / Ketik Nama Tempat --}}
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <label class="text-[11px] font-semibold text-neutral-600">Pilih tempat atau kampus</label>
+                        <label class="text-[11px] font-semibold text-neutral-600">{{ __('app.pilih_tempat_kampus') }}</label>
                         <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-600 hover:underline inline-flex items-center gap-0.5">
-                            Buka Google Maps
+                            {{ __('app.buka_google_maps') }}
                             <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                             </svg>
@@ -113,11 +113,11 @@
                     </div>
                     <div class="flex gap-2">
                         <input type="text" id="c-input-lokasi-nama" name="lokasi_nama"
-                            placeholder="Contoh: Gedung Filkom UB, Malang"
+                            placeholder="{{ __('app.contoh_gedung_filkom') }}"
                             class="min-w-0 flex-1 rounded-xl border-neutral-300 bg-white text-xs placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0">
                         <button type="button" id="c-btn-simpan-lokasi"
                             class="shrink-0 rounded-xl bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-neutral-700">
-                            Pilih
+                            {{ __('app.pilih') }}
                         </button>
                     </div>
                 </div>
@@ -129,21 +129,21 @@
         {{-- Toolbar Lampiran (Hanya Icon Saja) & Tombol Submit --}}
         <div class="mt-3 flex items-center justify-between border-t border-neutral-100 pt-2.5">
             <div class="flex items-center gap-1">
-                <button type="button" id="c-btn-pilih-foto" class="toolbar-icon-btn btn-foto" title="Tambah Foto">
+                <button type="button" id="c-btn-pilih-foto" class="toolbar-icon-btn btn-foto" title="{{ __('app.tambah_foto') }}">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                     </svg>
                 </button>
                 <input type="file" id="c-input-foto" name="foto" accept="image/*" class="hidden">
 
-                <button type="button" id="c-btn-pilih-video" class="toolbar-icon-btn btn-video" title="Tambah Video">
+                <button type="button" id="c-btn-pilih-video" class="toolbar-icon-btn btn-video" title="{{ __('app.tambah_video') }}">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
                     </svg>
                 </button>
                 <input type="file" id="c-input-video" name="video" accept="video/*" class="hidden">
 
-                <button type="button" id="c-btn-buka-lokasi" class="toolbar-icon-btn btn-lokasi" title="Tambah Lokasi Google Maps">
+                <button type="button" id="c-btn-buka-lokasi" class="toolbar-icon-btn btn-lokasi" title="{{ __('app.tambah_lokasi_maps') }}">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
@@ -153,7 +153,7 @@
 
             <button type="submit"
                 class="rounded-full bg-neutral-900 px-5 py-1.5 text-sm font-semibold text-white hover:bg-neutral-700">
-                Balas
+                {{ __('app.balas') }}
             </button>
         </div>
     </form>
@@ -227,24 +227,24 @@
 
             btnGps.addEventListener('click', function () {
                 if (!navigator.geolocation) {
-                    alert('Fitur lokasi GPS tidak didukung oleh browser Anda.');
+                    alert(@json(__('app.gps_tidak_didukung')));
                     return;
                 }
-                gpsStatus.textContent = 'Mendeteksi lokasi saat ini...';
+                gpsStatus.textContent = @json(__('app.mendeteksi_lokasi'));
                 navigator.geolocation.getCurrentPosition(
                     function (pos) {
                         const lat = pos.coords.latitude.toFixed(6);
                         const lng = pos.coords.longitude.toFixed(6);
                         inputUrl.value = `https://www.google.com/maps?q=${lat},${lng}`;
-                        inputNama.value = `Lokasi Saat Ini (${lat}, ${lng})`;
-                        textLokasi.textContent = 'Lokasi Saat Ini (GPS)';
+                        inputNama.value = @json(__('app.lokasi_saat_ini_koordinat')).replace(':lat', lat).replace(':lng', lng);
+                        textLokasi.textContent = @json(__('app.lokasi_saat_ini_gps'));
                         wrapLokasi.classList.remove('is-hidden');
                         panelLokasi.classList.add('is-hidden');
-                        gpsStatus.textContent = 'Gunakan Lokasi Saat Ini (GPS)';
+                        gpsStatus.textContent = @json(__('app.gunakan_gps'));
                     },
                     function (err) {
-                        gpsStatus.textContent = 'Gunakan Lokasi Saat Ini (GPS)';
-                        alert('Tidak dapat mendeteksi lokasi: ' + err.message + '. Silakan pilih atau ketik nama tempat di bawah.');
+                        gpsStatus.textContent = @json(__('app.gunakan_gps'));
+                        alert(@json(__('app.gagal_lokasi', ['pesan' => '__PESAN__'])).replace('__PESAN__', err.message));
                     },
                     { enableHighAccuracy: true, timeout: 8000 }
                 );
@@ -253,7 +253,7 @@
             btnSimpanLokasi.addEventListener('click', function () {
                 const valNama = inputNama.value.trim();
                 if (!valNama) {
-                    alert('Silakan ketik nama tempat atau kampus terlebih dahulu.');
+                    alert(@json(__('app.ketik_nama_tempat')));
                     return;
                 }
                 inputUrl.value = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(valNama)}`;
@@ -271,13 +271,13 @@
     </script>
     @else
     <div class="rounded-2xl border border-neutral-200 bg-white p-4 text-sm text-neutral-600">
-        <a href="{{ route('login') }}" class="font-semibold text-indigo-600 underline">Masuk</a> terlebih dahulu untuk membalas topik ini.
+        <a href="{{ route('login') }}" class="font-semibold text-indigo-600 underline">{{ __('app.masuk') }}</a> {{ __('app.masuk_untuk_balas') }}
     </div>
     @endauth
 
     {{-- Daftar balasan --}}
     <div class="space-y-3">
-        <h2 class="text-sm font-bold text-neutral-900">{{ $post['komentar'] }} balasan</h2>
+        <h2 class="text-sm font-bold text-neutral-900">{{ __('app.balasan_jumlah', ['jumlah' => $post['komentar']]) }}</h2>
 
         <div id="daftar-komentar" class="space-y-3">
             @include('komponen.daftar-komentar', ['komentar' => $komentar, 'postId' => $post['id']])
@@ -285,7 +285,7 @@
 
         {{-- Penanda: balasan berikutnya dimuat saat mendekati bagian bawah --}}
         <div id="penanda-komentar" data-kursor="{{ $kursorKomentar }}" class="h-px"></div>
-        <p id="indikator-komentar" class="hidden py-4 text-center text-sm text-neutral-500">Memuat balasan...</p>
+        <p id="indikator-komentar" class="hidden py-4 text-center text-sm text-neutral-500">{{ __('app.memuat_balasan') }}</p>
     </div>
 
     <script>
