@@ -93,7 +93,7 @@ class AdminBandingController extends Controller
             );
         });
 
-        return back()->with('sukses', 'Keputusan banding disimpan dan pengguna sudah diberi tahu.');
+        return back()->with('sukses', __('app.c_keputusan_banding_tersimpan'));
     }
 
     public function unduhLampiran(int $id): Response

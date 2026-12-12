@@ -15,7 +15,7 @@ class LaporanController extends Controller
     {
         $post = Post::findOrFail($id);
 
-        abort_if($post->user_id === Auth::id(), 403, 'Kamu tidak bisa melaporkan postinganmu sendiri.');
+        abort_if($post->user_id === Auth::id(), 403, __('app.c_lapor_sendiri'));
 
         $data = $request->validate([
             'alasan' => ['required', Rule::in(LaporanPost::ALASAN)],
@@ -27,6 +27,6 @@ class LaporanController extends Controller
             ['alasan' => $data['alasan'], 'keterangan' => $data['keterangan'] ?? null]
         );
 
-        return back()->with('sukses', 'Terima kasih, laporanmu sudah kami terima dan akan ditinjau admin.');
+        return back()->with('sukses', __('app.c_laporan_diterima'));
     }
 }

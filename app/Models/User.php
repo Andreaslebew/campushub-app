@@ -87,16 +87,16 @@ class User extends Authenticatable
     public function pesanStatusAkun(): string
     {
         if ($this->status_akun === 'dihapus') {
-            return 'Akunmu telah dihapus oleh admin.';
+            return __('app.n_akun_dihapus_admin');
         }
 
         $tindakan = $this->tindakanSuspendAktif();
 
         if ($tindakan?->hapus_pada) {
-            return "Akunmu disuspend dan akan dihapus pada {$tindakan->waktuHapus()}.";
+            return __('app.n_akun_suspend_jadwal', ['waktu' => $tindakan->waktuHapus()]);
         }
 
-        return 'Akunmu disuspend oleh admin.';
+        return __('app.n_akun_suspend_admin');
     }
 
     public function posts(): HasMany

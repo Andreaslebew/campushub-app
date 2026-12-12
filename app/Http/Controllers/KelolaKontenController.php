@@ -32,7 +32,7 @@ class KelolaKontenController extends Controller
         $post->forceDelete();
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
-            ->with('sukses', 'Postingan berhasil dihapus.');
+            ->with('sukses', __('app.c_postingan_terhapus'));
     }
 
     public function updateKomentar(Request $request, int $id, int $komentar): RedirectResponse
@@ -43,8 +43,8 @@ class KelolaKontenController extends Controller
         $data = $request->validateWithBag('edit_'.$komentar, [
             'isi' => ['required', 'string', 'max:1000'],
         ], [
-            'isi.required' => 'Balasan tidak boleh kosong.',
-            'isi.max' => 'Balasan maksimal 1000 karakter.',
+            'isi.required' => __('app.c_balasan_kosong'),
+            'isi.max' => __('app.c_balasan_maks'),
         ]);
 
         $item->forceFill([
@@ -53,7 +53,7 @@ class KelolaKontenController extends Controller
         ])->save();
 
         return redirect(route('post.show', $id).'#komentar-'.$komentar)
-            ->with('sukses', 'Balasan berhasil diperbarui.');
+            ->with('sukses', __('app.c_balasan_diperbarui'));
     }
 
     /**
@@ -76,7 +76,7 @@ class KelolaKontenController extends Controller
         $item->forceDelete();
         Post::whereKey($id)->decrement('komentar', $jumlah);
 
-        return back()->with('sukses', 'Balasan berhasil dihapus.');
+        return back()->with('sukses', __('app.c_balasan_terhapus'));
     }
 
     private function hapusFile(?string $path): void

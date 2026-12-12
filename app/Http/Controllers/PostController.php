@@ -58,15 +58,15 @@ class PostController extends Controller
             'lokasi_nama' => 'nullable|string|max:255',
             'balas_ke' => 'nullable|integer',
         ], [
-            'isi.required' => 'Balasan tidak boleh kosong.',
-            'isi.max' => 'Balasan maksimal 1000 karakter.',
+            'isi.required' => __('app.c_balasan_kosong'),
+            'isi.max' => __('app.c_balasan_maks'),
         ]);
 
         $induk = null;
         if (isset($data['balas_ke'])) {
             $induk = KomentarPost::where('post_id', $post->id)->find($data['balas_ke']);
             if (! $induk) {
-                return back()->withErrors(['isi' => 'Balasan yang dituju tidak ditemukan.'])->withInput();
+                return back()->withErrors(['isi' => __('app.c_balasan_dituju_tidak_ada')])->withInput();
             }
         }
 
@@ -143,7 +143,7 @@ class PostController extends Controller
             $respon = $respon->withFragment('komentar-'.$induk->id);
         }
 
-        return $respon->with('sukses', 'Balasan berhasil dikirim.');
+        return $respon->with('sukses', __('app.c_balasan_terkirim'));
     }
 
     public function create()
@@ -175,11 +175,11 @@ class PostController extends Controller
                 'lokasi_nama' => 'required_without:lokasi|string|max:255',
                 'status' => 'nullable|in:Dibuka,Ditutup',
             ], [
-                'lokasi_nama.required_without' => 'Lokasi acara wajib diisi. Pilih lokasi lewat ikon peta di bawah form.',
+                'lokasi_nama.required_without' => __('app.c_lokasi_wajib_peta'),
             ]);
 
             if (! DummyData::waktuTidakMundur($data['tanggal'], $data['tanggal_selesai'] ?? null, $data['waktu'])) {
-                return back()->withErrors(['waktu' => 'Jam selesai harus setelah jam mulai.'])->withInput();
+                return back()->withErrors(['waktu' => __('app.c_jam_selesai_setelah_mulai')])->withInput();
             }
 
             $fotoPath = null;
@@ -231,7 +231,7 @@ class PostController extends Controller
                 'status' => $data['status'] ?? 'Dibuka',
             ]);
 
-            return redirect()->route('akun.index', ['tab' => 'postingan'])->with('sukses', 'Event berhasil dipublikasikan.');
+            return redirect()->route('akun.index', ['tab' => 'postingan'])->with('sukses', __('app.c_event_terpublikasi'));
         }
 
         // Postingan biasa
@@ -243,11 +243,11 @@ class PostController extends Controller
             'lokasi' => 'nullable|string|max:500',
             'lokasi_nama' => 'nullable|string|max:255',
         ], [
-            'scope.required' => 'Pilih forum tujuan topik Anda.',
-            'scope.in' => 'Pilih salah satu forum yang tersedia: Forum Kota atau Forum Kampus.',
-            'konten.required' => 'Isi topik tidak boleh kosong.',
-            'konten.min' => 'Isi topik minimal 20 karakter.',
-            'konten.max' => 'Isi topik maksimal 500 karakter.',
+            'scope.required' => __('app.c_pilih_forum_tujuan'),
+            'scope.in' => __('app.c_pilih_forum_tersedia'),
+            'konten.required' => __('app.c_isi_topik_kosong'),
+            'konten.min' => __('app.c_isi_topik_min'),
+            'konten.max' => __('app.c_isi_topik_maks'),
         ]);
 
         $fotoPath = null;
@@ -295,7 +295,7 @@ class PostController extends Controller
         ]);
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
-            ->with('sukses', 'Postingan berhasil diterbitkan.');
+            ->with('sukses', __('app.c_postingan_terbit'));
     }
 
     public function suka(int $id)
@@ -358,11 +358,11 @@ class PostController extends Controller
             'lokasi' => 'nullable|string|max:500',
             'lokasi_nama' => 'nullable|string|max:255',
         ], [
-            'scope.required' => 'Pilih forum tujuan topik Anda.',
-            'scope.in' => 'Pilih salah satu forum yang tersedia: Forum Kota atau Forum Kampus.',
-            'konten.required' => 'Isi topik tidak boleh kosong.',
-            'konten.min' => 'Isi topik minimal 20 karakter.',
-            'konten.max' => 'Isi topik maksimal 500 karakter.',
+            'scope.required' => __('app.c_pilih_forum_tujuan'),
+            'scope.in' => __('app.c_pilih_forum_tersedia'),
+            'konten.required' => __('app.c_isi_topik_kosong'),
+            'konten.min' => __('app.c_isi_topik_min'),
+            'konten.max' => __('app.c_isi_topik_maks'),
         ]);
 
         $fotoPath = $post->foto;
@@ -406,5 +406,5 @@ class PostController extends Controller
         ]);
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
-            ->with('sukses', 'Postingan berhasil diperbarui.');
+            ->with('sukses', __('app.c_postingan_diperbarui'));
     }}

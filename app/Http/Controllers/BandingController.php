@@ -23,7 +23,7 @@ class BandingController extends Controller
         $tindakan = $this->tindakanMilikSaya($id);
 
         if (! $tindakan->bisaBanding()) {
-            return back()->withErrors(['isi_banding' => 'Banding tidak bisa diajukan untuk tindakan ini.']);
+            return back()->withErrors(['isi_banding' => __('app.c_banding_tidak_bisa')]);
         }
 
         $data = $request->validate([
@@ -31,12 +31,12 @@ class BandingController extends Controller
             'lampiran' => ['nullable', 'array', 'max:5'],
             'lampiran.*' => ['file', 'max:20480'],
         ], [
-            'isi_banding.required' => 'Jelaskan alasan bandingmu terlebih dahulu.',
-            'isi_banding.min' => 'Penjelasan banding minimal 20 karakter.',
-            'isi_banding.max' => 'Penjelasan banding maksimal 1000 karakter.',
-            'lampiran.max' => 'Maksimal 5 file lampiran.',
-            'lampiran.*.file' => 'Lampiran harus berupa file.',
-            'lampiran.*.max' => 'Ukuran setiap file maksimal 20 MB.',
+            'isi_banding.required' => __('app.c_banding_wajib_jelas'),
+            'isi_banding.min' => __('app.c_banding_min'),
+            'isi_banding.max' => __('app.c_banding_maks'),
+            'lampiran.max' => __('app.c_lampiran_maks'),
+            'lampiran.*.file' => __('app.c_lampiran_harus_file'),
+            'lampiran.*.max' => __('app.c_ukuran_file_maks'),
         ]);
 
         DB::transaction(function () use ($request, $tindakan, $data) {
@@ -56,7 +56,7 @@ class BandingController extends Controller
             }
         });
 
-        return back()->with('sukses', 'Bandingmu sudah dikirim. Admin akan meninjaunya.');
+        return back()->with('sukses', __('app.c_banding_terkirim'));
     }
 
     private function tindakanMilikSaya(int $id): TindakanModerasi

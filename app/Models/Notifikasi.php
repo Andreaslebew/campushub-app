@@ -94,13 +94,77 @@ class Notifikasi extends Model
     public function pesanTerkini(): string
     {
         if (! $this->komentar) {
-            return $this->pesan;
+            return self::terjemahkanPesan($this->pesan);
         }
 
-        return self::pesanKomentar(
+        return self::terjemahkanPesan(self::pesanKomentar(
             $this->pelaku?->name ?? 'Seseorang',
             $this->komentar->induk_id !== null,
             $this->komentar->isi,
-        );
+        ));
+    }
+
+    /**
+     * Menerjemahkan teks notifikasi sistem yang tersimpan dalam Bahasa Indonesia
+     * sesuai bahasa aktif pengguna. Teks yang tidak dikenali dikembalikan apa adanya.
+     */
+    public static function terjemahkanPesan(string $pesan): string
+    {
+        $tetap = [
+            'Akunmu telah dihapus sesuai jadwal yang ditentukan admin.' => 'n_akun_dihapus_jadwal',
+            'Akunmu telah diaktifkan kembali oleh admin.' => 'n_akun_aktif_kembali',
+            'Akunmu telah dihapus oleh admin.' => 'n_akun_dihapus_admin',
+            'Akunmu disuspend oleh admin.' => 'n_akun_suspend_admin',
+            'Bandinganmu ditolak. Tindakan tetap berlaku.' => 'n_banding_ditolak',
+        ];
+
+        if (isset($tetap[$pesan])) {
+            return __('app.'.$tetap[$pesan]);
+        }
+
+        if (preg_match('/^(.+) menyukai postinganmu\.$/us', $pesan, $cocok)) {
+            return __('app.n_suka', ['nama' => self::namaTerjemahan($cocok[1])]);
+        }
+
+        if (preg_match('/^(.+) (membalas balasanmu|membalas postinganmu): (.*)$/us', $pesan, $cocok)) {
+            return __('app.n_balas', [
+                'nama' => self::namaTerjemahan($cocok[1]),
+                'bagian' => __($cocok[2] === 'membalas balasanmu' ? 'app.n_bagian_balasanmu' : 'app.n_bagian_postinganmu'),
+                'isi' => $cocok[3] === 'mengirim lampiran' ? __('app.n_lampiran') : $cocok[3],
+            ]);
+        }
+
+        if (preg_match('/^Postinganmu dihapus oleh admin\. Alasan: (.*)$/us', $pesan, $cocok)) {
+            return __('app.n_postingan_dihapus', ['alasan' => $cocok[1]]);
+        }
+
+        if (preg_match('/^Balasanmu dihapus oleh admin\. Alasan: (.*)$/us', $pesan, $cocok)) {
+            return __('app.n_balasan_dihapus', ['alasan' => $cocok[1]]);
+        }
+
+        if (preg_match('/^Akunmu telah disuspend oleh admin\. Alasan: (.*) Akun akan dihapus pada (.*)\. Kamu bisa mengajukan banding sebelum waktu tersebut\.$/us', $pesan, $cocok)) {
+            return __('app.n_suspend_jadwal', ['alasan' => $cocok[1], 'waktu' => $cocok[2]]);
+        }
+
+        if (preg_match('/^Akunmu telah disuspend oleh admin\. Alasan: (.*) Kamu bisa mengajukan banding\.$/us', $pesan, $cocok)) {
+            return __('app.n_suspend', ['alasan' => $cocok[1]]);
+        }
+
+        if (preg_match('/^Bandinganmu diterima\. (Postinganmu|Balasanmu|Akunmu) dipulihkan\.$/u', $pesan, $cocok)) {
+            $tujuan = match ($cocok[1]) {
+                'Postinganmu' => 'app.n_tujuan_postingan',
+                'Balasanmu' => 'app.n_tujuan_balasan',
+                default => 'app.n_tujuan_akun',
+            };
+
+            return __('app.n_banding_diterima', ['tujuan' => __($tujuan)]);
+        }
+
+        return $pesan;
+    }
+
+    private static function namaTerjemahan(string $nama): string
+    {
+        return $nama === 'Seseorang' ? __('app.c_seseorang') : $nama;
     }
 }
