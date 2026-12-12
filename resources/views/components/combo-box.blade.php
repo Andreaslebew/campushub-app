@@ -6,7 +6,7 @@
     'peta' => null,
     'induk' => null,
     'nilaiInduk' => '',
-    'placeholder' => 'Ketik untuk mencari...',
+    'placeholder' => null,
     'hanyaPilih' => false,
     'kosongkan' => null,
 ])
@@ -27,7 +27,7 @@
         @endif
         :aria-expanded="terbuka.toString()"
         :disabled="peta && opsi.length === 0"
-        placeholder="{{ $placeholder }}"
+        placeholder="{{ $placeholder ?? __('app.ketik_untuk_mencari') }}"
         @focus="bukaSemua()"
         @click="hanyaPilih && (terbuka ? tutup() : bukaSemua())"
         @input="terbuka = true; sorot = 0"
@@ -48,6 +48,6 @@
                 :class="i === sorot ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-700'"
                 class="cursor-pointer px-4 py-2 text-xs sm:text-sm"></li>
         </template>
-        <li x-show="hasil.length === 0" class="px-4 py-2 text-xs text-neutral-500">Tidak ada hasil</li>
+        <li x-show="hasil.length === 0" class="px-4 py-2 text-xs text-neutral-500">{{ __('app.tidak_ada_hasil') }}</li>
     </ul>
 </div>

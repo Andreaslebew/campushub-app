@@ -65,6 +65,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('privasi', [PengaturanController::class, 'privasi'])->name('privasi');
         Route::patch('privasi', [PengaturanController::class, 'perbaruiPrivasi'])->name('privasi.update');
+
+        Route::get('bahasa', [PengaturanController::class, 'bahasa'])->name('bahasa');
+        Route::patch('bahasa', [PengaturanController::class, 'perbaruiBahasa'])->name('bahasa.update');
     });
     Route::post('/event/{id}/suka', [EventController::class, 'suka'])->whereNumber('id')->name('event.suka');
     Route::get('/post/{id}/edit', [PostController::class, 'edit'])->whereNumber('id')->name('post.edit');

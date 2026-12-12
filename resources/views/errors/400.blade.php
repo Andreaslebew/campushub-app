@@ -1,1 +1,1 @@
-@include('errors.halaman', ['kode' => 400, 'judul' => 'Permintaan tidak valid', 'pesan' => 'Permintaan yang dikirim tidak dapat diproses. Silakan periksa kembali lalu coba lagi.'])
+@include('errors.halaman', ['kode' => 400, 'judul' => __('app.err_400_judul'), 'pesan' => __('app.err_400_pesan')])

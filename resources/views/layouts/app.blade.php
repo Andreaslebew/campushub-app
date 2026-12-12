@@ -30,10 +30,10 @@
         <nav id="navbar-utama" class="sticky top-0 z-50 border-b border-neutral-200 bg-white/90 backdrop-blur">
             @php
                 $tabs = [
-                    ['label' => 'FYP', 'url' => '/', 'aktif' => request()->is('/')],
-                    ['label' => 'Forum Kota', 'url' => '/kota', 'aktif' => request()->is('kota')],
-                    ['label' => 'Forum Kampus', 'url' => '/kampus', 'aktif' => request()->is('kampus')],
-                    ['label' => 'Event', 'url' => '/event', 'aktif' => request()->is('event')],
+                    ['label' => __('app.tab_fyp'), 'url' => '/', 'aktif' => request()->is('/')],
+                    ['label' => __('app.tab_forum_kota'), 'url' => '/kota', 'aktif' => request()->is('kota')],
+                    ['label' => __('app.tab_forum_kampus'), 'url' => '/kampus', 'aktif' => request()->is('kampus')],
+                    ['label' => __('app.tab_event'), 'url' => '/event', 'aktif' => request()->is('event')],
                 ];
                 $sembunyikanTab = ! request()->is('/', 'kota', 'kampus', 'event');
             @endphp
@@ -50,9 +50,9 @@
                     <div class="flex shrink-0 items-center gap-2">
                         @guest
                             <a href="{{ route('login') }}"
-                                class="rounded-full px-3 py-1.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-100">Masuk</a>
+                                class="rounded-full px-3 py-1.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-100">{{ __('app.masuk') }}</a>
                             <a href="{{ route('register') }}"
-                                class="rounded-full bg-neutral-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-neutral-700">Daftar</a>
+                                class="rounded-full bg-neutral-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-neutral-700">{{ __('app.daftar') }}</a>
                         @endguest
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                             @hasSection('filter-panel')
                                 <button type="button" id="tombol-filter-navbar"
                                     class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900 active:bg-neutral-100"
-                                    aria-label="Buka filter">
+                                    aria-label="{{ __('app.buka_filter') }}">
                                     {{-- Ikon slider / filter --}}
                                     <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <line x1="4"  y1="6"  x2="20" y2="6"  stroke-linecap="round"/>
@@ -214,11 +214,11 @@
 
                     var judul = document.createElement('p');
                     judul.className = 'font-semibold text-neutral-900';
-                    judul.textContent = 'Perlu ditinjau';
+                    judul.textContent = @json(__('app.perlu_ditinjau'));
 
                     var isi = document.createElement('p');
                     isi.className = 'mt-0.5 line-clamp-2 text-neutral-600';
-                    isi.textContent = selisih + ' laporan atau banding baru menunggu tinjauan admin.';
+                    isi.textContent = @json(__('app.laporan_banding_menunggu')).replace(':jumlah', selisih);
 
                     toast.append(judul, isi);
                     document.body.appendChild(toast);
@@ -232,7 +232,7 @@
 
                     var judul = document.createElement('p');
                     judul.className = 'font-semibold text-neutral-900';
-                    judul.textContent = item.tipe === 'komentar' ? 'Balasan baru' : 'Notifikasi baru';
+                    judul.textContent = item.tipe === 'komentar' ? @json(__('app.balasan_baru')) : @json(__('app.notifikasi_baru'));
 
                     var isi = document.createElement('p');
                     isi.className = 'mt-0.5 line-clamp-2 text-neutral-600';

@@ -15,25 +15,25 @@
     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div class="flex flex-wrap items-center gap-2">
             <span class="font-bold text-neutral-900">{{ $komentar['penulis'] }}</span>
-            <span class="text-neutral-500">· {{ $komentar['waktu'] }}{{ !empty($komentar['diedit']) ? ' · diedit' : '' }}</span>
+            <span class="text-neutral-500">· {{ $komentar['waktu'] }}{{ !empty($komentar['diedit']) ? ' · '.__('app.diedit') : '' }}</span>
         </div>
 
         <div class="flex items-center gap-3 text-xs font-semibold">
             @if (!empty($komentar['milik_saya']))
                 <button type="button" data-toggle="form-edit-{{ $idKomentar }}"
-                    class="text-neutral-500 hover:text-neutral-900">Edit</button>
+                    class="text-neutral-500 hover:text-neutral-900">{{ __('app.edit') }}</button>
 
                 <form method="POST" action="{{ route('post.komentar.destroy', [$postId, $idKomentar]) }}"
-                    onsubmit="return confirm('Hapus balasan ini secara permanen?')">
+                    onsubmit="return confirm('{{ __('app.hapus_komentar_konfirmasi') }}')">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="text-rose-600 hover:text-rose-800">Hapus</button>
+                    <button type="submit" class="text-rose-600 hover:text-rose-800">{{ __('app.hapus') }}</button>
                 </form>
             @endif
 
             @if ($adminLogin)
                 <button type="button" data-toggle="form-admin-{{ $idKomentar }}"
-                    class="text-rose-600 hover:text-rose-800">Hapus (admin)</button>
+                    class="text-rose-600 hover:text-rose-800">{{ __('app.hapus_admin') }}</button>
             @endif
         </div>
     </div>
@@ -55,11 +55,11 @@
             <div class="flex gap-2">
                 <button type="submit"
                     class="rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-700">
-                    Simpan
+                    {{ __('app.simpan') }}
                 </button>
                 <button type="button" data-toggle="form-edit-{{ $idKomentar }}"
                     class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-900">
-                    Batal
+                    {{ __('app.batal') }}
                 </button>
             </div>
         </form>
@@ -68,15 +68,15 @@
     @if ($adminLogin)
         <form id="form-admin-{{ $idKomentar }}" method="POST"
             action="{{ route('admin.komentar.destroy', $idKomentar) }}"
-            onsubmit="return confirm('Hapus balasan ini? Pengguna akan diberi tahu dan bisa mengajukan banding.')"
+            onsubmit="return confirm('{{ __('app.hapus_balasan_admin_konfirmasi') }}')"
             class="mt-2 hidden space-y-2 rounded-xl bg-rose-50 p-3">
             @csrf
             @method('DELETE')
-            <input type="text" name="alasan" required maxlength="500" placeholder="Alasan penghapusan (dilihat pengguna)"
+            <input type="text" name="alasan" required maxlength="500" placeholder="{{ __('app.alasan_penghapusan') }}"
                 class="w-full rounded-xl border-rose-200 text-xs placeholder:text-neutral-400 focus:border-rose-500 focus:ring-0">
             <button type="submit"
                 class="rounded-full bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">
-                Hapus balasan
+                {{ __('app.hapus_balasan') }}
             </button>
         </form>
     @endif
@@ -88,7 +88,7 @@
     {{-- Lampiran Foto --}}
     @if (!empty($komentar['foto']))
         <div class="mt-2.5 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
-            <img src="{{ asset($komentar['foto']) }}" alt="Foto komentar" class="max-h-72 w-full object-cover">
+            <img src="{{ asset($komentar['foto']) }}" alt="{{ __('app.foto_komentar') }}" class="max-h-72 w-full object-cover">
         </div>
     @endif
 
@@ -108,7 +108,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z" />
                     <circle cx="12" cy="10" r="2.5" />
                 </svg>
-                <span class="truncate max-w-[220px]">{{ $komentar['lokasi_nama'] ?? 'Lihat Lokasi di Google Maps' }}</span>
+                <span class="truncate max-w-[220px]">{{ $komentar['lokasi_nama'] ?? __('app.lihat_lokasi_maps') }}</span>
                 <svg class="h-3 w-3 opacity-60 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
@@ -119,23 +119,23 @@
     @if ($aksiBalas && auth()->check())
         <div class="mt-3">
             <button type="button" data-toggle="form-balas-{{ $idBalas }}"
-                class="text-xs font-semibold text-neutral-500 hover:text-neutral-900">Balas</button>
+                class="text-xs font-semibold text-neutral-500 hover:text-neutral-900">{{ __('app.balas') }}</button>
         </div>
 
         <form id="form-balas-{{ $idBalas }}" method="POST" action="{{ $aksiBalas }}" class="mt-2 hidden space-y-2">
             @csrf
             <input type="hidden" name="balas_ke" value="{{ $idBalas }}">
             <textarea name="isi" rows="2" maxlength="{{ $batasIsi }}" required
-                placeholder="Balas {{ $komentar['penulis'] }}..."
+                placeholder="{{ __('app.balas_ke', ['nama' => $komentar['penulis']]) }}"
                 class="w-full rounded-xl border-neutral-300 text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0"></textarea>
             <div class="flex gap-2">
                 <button type="submit"
                     class="rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-700">
-                    Kirim
+                    {{ __('app.kirim') }}
                 </button>
                 <button type="button" data-toggle="form-balas-{{ $idBalas }}"
                     class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-900">
-                    Batal
+                    {{ __('app.batal') }}
                 </button>
             </div>
         </form>
@@ -147,8 +147,8 @@
     $disembunyikan = $kedalaman === 0 ? array_slice($balasan, 1) : $balasan;
     $jumlahDisembunyikan = count($disembunyikan);
     $teksBuka = $kedalaman === 0
-        ? 'Lihat '.$jumlahDisembunyikan.' balasan lainnya'
-        : 'Lihat '.$jumlahDisembunyikan.' balasan';
+        ? __('app.lihat_balasan_lainnya', ['jumlah' => $jumlahDisembunyikan])
+        : __('app.lihat_balasan', ['jumlah' => $jumlahDisembunyikan]);
 @endphp
 
 @foreach ($tampakLangsung as $anak)
@@ -159,7 +159,7 @@
 
 @if ($jumlahDisembunyikan > 0)
     <div class="ml-3 mt-3 sm:ml-6">
-        <button type="button" data-toggle="balasan-{{ $idBalas }}" data-teks-buka="{{ $teksBuka }}" data-teks-tutup="Sembunyikan balasan"
+        <button type="button" data-toggle="balasan-{{ $idBalas }}" data-teks-buka="{{ $teksBuka }}" data-teks-tutup="{{ __('app.sembunyikan_balasan') }}"
             class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">{{ $teksBuka }}</button>
 
         <div id="balasan-{{ $idBalas }}" class="hidden mt-3 space-y-3 border-l-2 border-neutral-200 pl-3 sm:pl-4">

@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\CekStatusAkun::class,
+            \App\Http\Middleware\AturBahasa::class,
         ]);
     })    
     ->withExceptions(function (Exceptions $exceptions): void {

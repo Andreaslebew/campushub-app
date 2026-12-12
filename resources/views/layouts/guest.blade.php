@@ -16,7 +16,7 @@
 
         <a href="{{ url('/') }}" class="flex items-center gap-2">
             <span class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-neutral-900 text-sm font-bold">C</span>
-            <span class="text-lg font-bold tracking-tight">Campushub</span>
+            <span class="text-lg font-bold tracking-tight">{{ __('app.campushub') }}</span>
         </a>
 
         <div class="mt-6 w-full sm:max-w-md rounded-2xl border border-neutral-200 bg-white p-6 sm:p-7">

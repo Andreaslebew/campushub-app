@@ -29,6 +29,7 @@ class User extends Authenticatable
         'notif_balasan' => true,
         'tema' => 'sistem',
         'tampilkan_detail_profil' => true,
+        'bahasa' => 'id',
     ];
 
     protected function casts(): array

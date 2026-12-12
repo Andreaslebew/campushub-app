@@ -1,10 +1,10 @@
 @php
     $inisial = mb_strtoupper(mb_substr($event['penulis'] ?? $event['penyelenggara'] ?? 'E', 0, 1));
     $isKampus = ($event['scope'] ?? '') === 'Kampus';
-    $tanggalAwal = \Carbon\Carbon::parse($event['tanggal'])->locale('id');
+    $tanggalAwal = \Carbon\Carbon::parse($event['tanggal'])->locale(app()->getLocale());
     $adaRentang = ! empty($event['tanggal_selesai']) && $event['tanggal_selesai'] !== $event['tanggal'];
     $tanggal = $adaRentang
-        ? $tanggalAwal->translatedFormat('d F Y').' – '.\Carbon\Carbon::parse($event['tanggal_selesai'])->locale('id')->translatedFormat('d F Y')
+        ? $tanggalAwal->translatedFormat('d F Y').' – '.\Carbon\Carbon::parse($event['tanggal_selesai'])->locale(app()->getLocale())->translatedFormat('d F Y')
         : $tanggalAwal->translatedFormat('l, d F Y');
     $statusDibuka = ($event['status'] ?? 'Dibuka') !== 'Ditutup';
     $sudahSuka = (bool) ($event['disukai'] ?? false);
@@ -33,7 +33,7 @@
                         {{ $event['penulis'] }}
                     @endif
                 </h6>
-                <p class="truncate text-sm text-neutral-500">Event · {{ $tanggal }}</p>
+                <p class="truncate text-sm text-neutral-500">{{ __('app.event_label') }} · {{ $tanggal }}</p>
             </div>
         </div>
 
@@ -44,17 +44,17 @@
                     <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                     </svg>
-                    <span>Edit</span>
+                    <span>{{ __('app.edit') }}</span>
                 </a>
             @endif
 
             <span class="rounded-full border px-3 py-0.5 text-xs font-semibold
                 {{ $isKampus ? 'border-neutral-900 text-neutral-900' : 'border-neutral-300 text-neutral-600' }}">
-                {{ $isKampus ? 'Kampus' : 'Umum' }}
+                {{ $isKampus ? __('app.kampus') : __('app.umum') }}
             </span>
 
             <span class="rounded-full px-3 py-0.5 text-xs font-semibold {{ $statusDibuka ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700' }}">
-                {{ $statusDibuka ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup' }}
+                {{ $statusDibuka ? __('app.pendaftaran_dibuka') : __('app.pendaftaran_ditutup') }}
             </span>
         </div>
     </div>
@@ -72,16 +72,16 @@
             </a>
         </p>
         <p>🎟️ {{ $event['biaya'] }}</p>
-        <p>🏷️ Penyelenggara: {{ $event['penyelenggara'] }}</p>
+        <p>🏷️ {{ __('app.penyelenggara') }}: {{ $event['penyelenggara'] }}</p>
     </div>
 
     <p class="mt-3 text-[15px] leading-relaxed text-neutral-900">{{ $event['deskripsi'] }}</p>
 
     {{-- Lampiran Foto Event --}}
     @if (!empty($event['foto']))
-        <button type="button" data-lightbox="image" data-src="{{ asset($event['foto']) }}" aria-label="Perbesar foto event"
+        <button type="button" data-lightbox="image" data-src="{{ asset($event['foto']) }}" aria-label="{{ __('app.perbesar_foto_event') }}"
             class="mt-3 block w-full cursor-zoom-in overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
-            <img src="{{ asset($event['foto']) }}" alt="Foto event" class="max-h-96 w-full object-contain">
+            <img src="{{ asset($event['foto']) }}" alt="{{ __('app.foto_event') }}" class="max-h-96 w-full object-contain">
         </button>
     @endif
 
@@ -89,7 +89,7 @@
     @if (!empty($event['video']))
         <div class="relative mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-black">
             <video src="{{ asset($event['video']) }}" controls class="max-h-96 w-full object-contain"></video>
-            <button type="button" data-lightbox="video" data-src="{{ asset($event['video']) }}" aria-label="Perbesar video event" title="Perbesar video"
+            <button type="button" data-lightbox="video" data-src="{{ asset($event['video']) }}" aria-label="{{ __('app.perbesar_video_event') }}" title="{{ __('app.perbesar_video') }}"
                 class="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
@@ -123,7 +123,7 @@
             @endauth
 
             @if ($tanpaLinkDetail ?? false)
-                <span class="flex items-center gap-1.5 text-sm text-neutral-500" aria-label="{{ $event['komentar'] }} balasan">
+                <span class="flex items-center gap-1.5 text-sm text-neutral-500" aria-label="{{ __('app.jumlah_balasan', ['jumlah' => $event['komentar']]) }}">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m-6.75 7.5l-3.75 3V6.75A2.25 2.25 0 016 4.5h12a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25H7.5z" />
                 </svg>
@@ -131,7 +131,7 @@
                 </span>
             @else
                 <a href="{{ route('event.show', ['id' => $event['id'], 'from' => request()->getRequestUri()]) }}"
-                    aria-label="Komentar, {{ $event['komentar'] }} balasan"
+                    aria-label="{{ __('app.komentar_balasan', ['jumlah' => $event['komentar']]) }}"
                     class="flex items-center gap-1.5 text-sm text-neutral-500 transition hover:text-neutral-900">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m-6.75 7.5l-3.75 3V6.75A2.25 2.25 0 016 4.5h12a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25H7.5z" />

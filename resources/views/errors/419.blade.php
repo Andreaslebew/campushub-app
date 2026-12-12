@@ -1,1 +1,1 @@
-@include('errors.halaman', ['kode' => 419, 'judul' => 'Sesi sudah berakhir', 'pesan' => 'Sesi kamu sudah berakhir. Silakan muat ulang halaman lalu coba lagi.'])
+@include('errors.halaman', ['kode' => 419, 'judul' => __('app.err_419_judul'), 'pesan' => __('app.err_419_pesan')])

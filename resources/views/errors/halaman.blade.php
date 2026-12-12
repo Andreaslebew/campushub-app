@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -54,7 +54,7 @@
         <p class="kode">{{ $kode }}</p>
         <h1>{{ $judul }}</h1>
         <p>{{ $pesan }}</p>
-        <a href="{{ url('/') }}">Kembali ke beranda</a>
+        <a href="{{ url('/') }}">{{ __('app.kembali_beranda') }}</a>
     </div>
 </body>
 </html>

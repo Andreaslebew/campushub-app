@@ -2,15 +2,16 @@
 
 @section('content')
 <div class="space-y-5">
-    @include('pengaturan._judul', ['judul' => 'Pengaturan', 'kembali' => route('akun.index')])
+    @include('pengaturan._judul', ['judul' => __('app.pengaturan'), 'kembali' => route('akun.index')])
 
     <div class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
         @php
             $daftarPengaturan = [
-                ['label' => 'Edit akun', 'deskripsi' => 'Ubah nama, email, NIM, prodi, kota, dan kampus', 'url' => route('profile.edit'), 'ikon' => 'M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z'],
-                ['label' => 'Notifikasi', 'deskripsi' => 'Pilih jenis notifikasi yang ingin kamu terima', 'url' => route('pengaturan.notifikasi'), 'ikon' => 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9'],
-                ['label' => 'Tema tampilan', 'deskripsi' => 'Terang, gelap, atau mengikuti sistem', 'url' => route('pengaturan.tema'), 'ikon' => 'M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42'],
-                ['label' => 'Privasi akun', 'deskripsi' => 'Atur detail profil yang terlihat oleh pengguna lain', 'url' => route('pengaturan.privasi'), 'ikon' => 'M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z'],
+                ['label' => __('app.edit_akun'), 'deskripsi' => __('app.edit_akun_deskripsi'), 'url' => route('profile.edit'), 'ikon' => 'M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z'],
+                ['label' => __('app.notifikasi'), 'deskripsi' => __('app.notifikasi_deskripsi'), 'url' => route('pengaturan.notifikasi'), 'ikon' => 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9'],
+                ['label' => __('app.tema_tampilan'), 'deskripsi' => __('app.tema_tampilan_deskripsi'), 'url' => route('pengaturan.tema'), 'ikon' => 'M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42'],
+                ['label' => __('app.bahasa'), 'deskripsi' => __('app.bahasa_deskripsi'), 'url' => route('pengaturan.bahasa'), 'ikon' => 'M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.5-2.5 3.75-5.5 3.75-9S14.5 5.5 12 3m0 18c-2.5-2.5-3.75-5.5-3.75-9S9.5 5.5 12 3m-8.25 9h16.5'],
+                ['label' => __('app.privasi_akun'), 'deskripsi' => __('app.privasi_akun_deskripsi'), 'url' => route('pengaturan.privasi'), 'ikon' => 'M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z'],
             ];
         @endphp
 
@@ -42,8 +43,8 @@
                     </svg>
                 </span>
                 <span class="min-w-0 flex-1">
-                    <span class="block text-sm font-semibold text-rose-600">Keluar</span>
-                    <span class="block truncate text-xs text-neutral-500">Keluar dari akun Campushub</span>
+                    <span class="block text-sm font-semibold text-rose-600">{{ __('app.keluar') }}</span>
+                    <span class="block truncate text-xs text-neutral-500">{{ __('app.keluar_deskripsi') }}</span>
                 </span>
             </button>
         </form>
