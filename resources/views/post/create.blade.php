@@ -58,9 +58,7 @@
                 <label for="konten" class="block text-xs sm:text-sm font-semibold text-neutral-900">Isi postingan</label>
                 <textarea id="konten" name="konten" rows="4" maxlength="500"
                     placeholder="Apa yang ingin kamu diskusikan atau tanyakan?"
-                    class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm placeholder:text-neutral-400 
-                    focus:border-neutral-900 focus:ring-0 @error('konten') is-invalid @enderror">{{ old('konten') }}
-                </textarea>                
+                    class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0 @error('konten') is-invalid @enderror">{{ old('konten') }}</textarea>
                 @error('konten')
                     <p class="text-xs text-rose-600">{{ $message }}</p>
                 @enderror
