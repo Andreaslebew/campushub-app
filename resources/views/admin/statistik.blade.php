@@ -2,20 +2,20 @@
 
 @section('content')
 <div class="space-y-5">
-    <h1 class="text-xl font-bold text-neutral-900">Panel Admin</h1>
+    <h1 class="text-xl font-bold text-neutral-900">{{ __('app.panel_admin') }}</h1>
     @include('admin._menu')
 
     <div class="grid grid-cols-3 gap-3">
         <div class="rounded-2xl border border-neutral-200 bg-white p-4">
-            <p class="text-xs text-neutral-500">Total pengguna</p>
+            <p class="text-xs text-neutral-500">{{ __('app.total_pengguna') }}</p>
             <p class="mt-1 text-2xl font-bold">{{ $total }}</p>
         </div>
         <div class="rounded-2xl border border-neutral-200 bg-white p-4">
-            <p class="text-xs text-neutral-500">Kota terbanyak</p>
+            <p class="text-xs text-neutral-500">{{ __('app.kota_terbanyak') }}</p>
             <p class="mt-1 truncate text-sm font-bold">{{ ($statKota->first()['total'] ?? 0) > 0 ? $statKota->first()['nama'] : '-' }}</p>
         </div>
         <div class="rounded-2xl border border-neutral-200 bg-white p-4">
-            <p class="text-xs text-neutral-500">Kampus terbanyak</p>
+            <p class="text-xs text-neutral-500">{{ __('app.kampus_terbanyak') }}</p>
             <p class="mt-1 truncate text-sm font-bold">{{ ($statKampus->first()['total'] ?? 0) > 0 ? $statKampus->first()['nama'] : '-' }}</p>
         </div>
     </div>
@@ -23,7 +23,7 @@
     {{-- Carousel: pengguna per kota & per kampus (geser atau pakai panah/titik) --}}
     <section class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5" data-carousel-statistik data-abaikan-geser>
         <div class="flex items-center justify-between gap-3">
-            <button type="button" data-carousel-sebelumnya aria-label="Sebelumnya"
+            <button type="button" data-carousel-sebelumnya aria-label="{{ __('app.sebelumnya') }}"
                 class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900">
                 <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -31,11 +31,11 @@
             </button>
 
             <div class="min-w-0 flex-1 text-center">
-                <h2 data-carousel-judul class="text-sm font-bold text-neutral-900">Pengguna per kota</h2>
-                <h2 data-carousel-judul class="hidden text-sm font-bold text-neutral-900">Pengguna per kampus</h2>
+                <h2 data-carousel-judul class="text-sm font-bold text-neutral-900">{{ __('app.pengguna_per_kota') }}</h2>
+                <h2 data-carousel-judul class="hidden text-sm font-bold text-neutral-900">{{ __('app.pengguna_per_kampus') }}</h2>
             </div>
 
-            <button type="button" data-carousel-berikutnya aria-label="Berikutnya"
+            <button type="button" data-carousel-berikutnya aria-label="{{ __('app.berikutnya') }}"
                 class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900">
                 <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -44,9 +44,9 @@
         </div>
 
         <div class="flex justify-center gap-2">
-            <button type="button" data-carousel-titik="0" aria-label="Pengguna per kota"
+            <button type="button" data-carousel-titik="0" aria-label="{{ __('app.pengguna_per_kota') }}"
                 class="h-2 w-2 rounded-full bg-neutral-900"></button>
-            <button type="button" data-carousel-titik="1" aria-label="Pengguna per kampus"
+            <button type="button" data-carousel-titik="1" aria-label="{{ __('app.pengguna_per_kampus') }}"
                 class="h-2 w-2 rounded-full bg-neutral-300"></button>
         </div>
 
@@ -71,7 +71,7 @@
                             </div>
                         </div>
                     @empty
-                        <p class="text-sm text-neutral-500">Belum ada data.</p>
+                        <p class="text-sm text-neutral-500">{{ __('app.belum_ada_data') }}</p>
                     @endforelse
                 </div>
 
@@ -95,7 +95,7 @@
                             </div>
                         </div>
                     @empty
-                        <p class="text-sm text-neutral-500">Belum ada data.</p>
+                        <p class="text-sm text-neutral-500">{{ __('app.belum_ada_data') }}</p>
                     @endforelse
                 </div>
 
