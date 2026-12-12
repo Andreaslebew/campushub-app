@@ -35,7 +35,7 @@ class PengaturanController extends Controller
             'notif_balasan' => $request->boolean('notif_balasan'),
         ]);
 
-        return redirect()->route('pengaturan.notifikasi')->with('sukses', 'Pengaturan notifikasi disimpan.');
+        return redirect()->route('pengaturan.notifikasi')->with('sukses', __('app.notifikasi_disimpan'));
     }
 
     /**
@@ -57,7 +57,7 @@ class PengaturanController extends Controller
 
         $this->simpanPengaturan($request->user(), ['tema' => $data['tema']]);
 
-        return redirect()->route('pengaturan.tema')->with('sukses', 'Tema tampilan disimpan.');
+        return redirect()->route('pengaturan.tema')->with('sukses', __('app.tema_disimpan'));
     }
 
     /**
@@ -77,7 +77,30 @@ class PengaturanController extends Controller
             'tampilkan_detail_profil' => $request->boolean('tampilkan_detail_profil'),
         ]);
 
-        return redirect()->route('pengaturan.privasi')->with('sukses', 'Pengaturan privasi disimpan.');
+        return redirect()->route('pengaturan.privasi')->with('sukses', __('app.privasi_disimpan'));
+    }
+
+    /**
+     * Menampilkan pilihan bahasa aplikasi.
+     */
+    public function bahasa(): View
+    {
+        return view('pengaturan.bahasa');
+    }
+
+    /**
+     * Menyimpan pilihan bahasa aplikasi.
+     */
+    public function perbaruiBahasa(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'bahasa' => ['required', 'in:id,en'],
+        ]);
+
+        $this->simpanPengaturan($request->user(), ['bahasa' => $data['bahasa']]);
+        app()->setLocale($data['bahasa']);
+
+        return redirect()->route('pengaturan.bahasa')->with('sukses', __('app.bahasa_disimpan'));
     }
 
     /**

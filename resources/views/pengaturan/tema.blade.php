@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="space-y-5">
-    @include('pengaturan._judul', ['judul' => 'Tema tampilan', 'kembali' => route('pengaturan.index')])
+    @include('pengaturan._judul', ['judul' => __('app.tema_tampilan'), 'kembali' => route('pengaturan.index')])
 
     <form method="POST" action="{{ route('pengaturan.tema.update') }}"
         class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
@@ -11,9 +11,9 @@
 
         @php
             $opsiTema = [
-                ['nilai' => 'terang', 'label' => 'Terang', 'deskripsi' => 'Latar putih dengan teks gelap'],
-                ['nilai' => 'gelap', 'label' => 'Gelap', 'deskripsi' => 'Latar gelap dengan teks terang'],
-                ['nilai' => 'sistem', 'label' => 'Ikuti sistem', 'deskripsi' => 'Menyesuaikan pengaturan perangkatmu'],
+                ['nilai' => 'terang', 'label' => __('app.tema_terang'), 'deskripsi' => __('app.tema_terang_deskripsi')],
+                ['nilai' => 'gelap', 'label' => __('app.tema_gelap'), 'deskripsi' => __('app.tema_gelap_deskripsi')],
+                ['nilai' => 'sistem', 'label' => __('app.tema_sistem'), 'deskripsi' => __('app.tema_sistem_deskripsi')],
             ];
         @endphp
 
@@ -32,7 +32,7 @@
         <div class="px-5 py-4">
             <button type="submit"
                 class="rounded-full bg-neutral-900 px-5 py-2 text-sm font-semibold text-white hover:bg-neutral-700">
-                Simpan
+                {{ __('app.simpan') }}
             </button>
         </div>
     </form>

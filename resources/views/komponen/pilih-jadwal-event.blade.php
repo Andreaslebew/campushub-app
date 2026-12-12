@@ -20,14 +20,14 @@
 <div id="jadwal-event" class="space-y-4">
     {{-- Jangkauan event --}}
     <div class="space-y-1.5">
-        <label for="scope-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">Jangkauan event</label>
+        <label for="scope-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.jangkauan_event') }}</label>
         <select id="scope-event" name="scope"
             class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0 @error('scope') is-invalid @enderror">
-            <option value="Umum" @selected($scopeTerpilih === 'Umum')>Umum (boleh diikuti semua orang)</option>
-            <option value="Kampus" @selected($scopeTerpilih === 'Kampus')>Kampus (hanya mahasiswa {{ auth()->user()->kampus ?? 'kampus ini' }})</option>
+            <option value="Umum" @selected($scopeTerpilih === 'Umum')>{{ __('app.umum_opsi') }}</option>
+            <option value="Kampus" @selected($scopeTerpilih === 'Kampus')>{{ __('app.kampus_opsi', ['kampus' => auth()->user()->kampus ?? __('app.kampus_ini')]) }}</option>
         </select>
         <p class="text-[11px] text-neutral-500">
-            Umum tampil di Forum Kota, Forum Kampus, dan beranda. Kampus hanya tampil di Forum Kampus.
+            {{ __('app.jangkauan_keterangan') }}
         </p>
         @error('scope')
             <p class="text-xs text-rose-600">{{ $message }}</p>
@@ -37,15 +37,15 @@
     {{-- Tanggal: satu hari atau beberapa hari --}}
     <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
-            <span class="text-xs sm:text-sm font-semibold text-neutral-900">Tanggal pelaksanaan</span>
+            <span class="text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.tanggal_pelaksanaan') }}</span>
             <div class="inline-flex rounded-full border border-neutral-300 bg-white p-0.5">
                 <button type="button" data-mode="satu"
                     class="rounded-full px-3 py-1 text-xs font-semibold transition {{ $modeRentang ? 'text-neutral-600' : 'bg-neutral-900 text-white' }}">
-                    1 hari
+                    {{ __('app.satu_hari') }}
                 </button>
                 <button type="button" data-mode="rentang"
                     class="rounded-full px-3 py-1 text-xs font-semibold transition {{ $modeRentang ? 'bg-neutral-900 text-white' : 'text-neutral-600' }}">
-                    Beberapa hari
+                    {{ __('app.beberapa_hari') }}
                 </button>
             </div>
         </div>
@@ -53,7 +53,7 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="space-y-1">
                 <label for="tanggal" data-label-tanggal class="text-[11px] font-semibold text-neutral-600">
-                    {{ $modeRentang ? 'Dari tanggal' : 'Tanggal' }}
+                    {{ $modeRentang ? __('app.dari_tanggal') : __('app.tanggal') }}
                 </label>
                 <input id="tanggal" name="tanggal" type="date" value="{{ $tanggalMulai }}"
                     class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
@@ -63,7 +63,7 @@
             </div>
 
             <div data-wrap-selesai class="space-y-1 {{ $modeRentang ? '' : 'is-hidden' }}">
-                <label for="tanggal-selesai" class="text-[11px] font-semibold text-neutral-600">Sampai tanggal</label>
+                <label for="tanggal-selesai" class="text-[11px] font-semibold text-neutral-600">{{ __('app.sampai_tanggal') }}</label>
                 <input id="tanggal-selesai" name="tanggal_selesai" type="date" value="{{ $tanggalSelesai }}" @disabled(! $modeRentang)
                     class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
                 @error('tanggal_selesai')
@@ -76,12 +76,12 @@
     {{-- Jam: pilih dari daftar, format 24 jam --}}
     <div class="space-y-2">
         <span class="text-xs sm:text-sm font-semibold text-neutral-900">
-            Jam pelaksanaan <span class="font-normal text-neutral-500">(format 24 jam)</span>
+            {{ __('app.jam_pelaksanaan') }} <span class="font-normal text-neutral-500">{{ __('app.format_24_jam') }}</span>
         </span>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="space-y-1">
-                <span class="text-[11px] font-semibold text-neutral-600">Jam mulai</span>
+                <span class="text-[11px] font-semibold text-neutral-600">{{ __('app.jam_mulai') }}</span>
                 <div class="flex items-center gap-1.5">
                     <select data-jam="mulai-jam"
                         class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
@@ -100,7 +100,7 @@
             </div>
 
             <div class="space-y-1">
-                <span class="text-[11px] font-semibold text-neutral-600">Jam selesai</span>
+                <span class="text-[11px] font-semibold text-neutral-600">{{ __('app.jam_selesai') }}</span>
                 <div class="flex items-center gap-1.5">
                     <select data-jam="selesai-jam"
                         class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
@@ -127,11 +127,11 @@
 
     {{-- Status pendaftaran --}}
     <div class="space-y-1.5">
-        <label for="status-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">Status pendaftaran</label>
+        <label for="status-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.status_pendaftaran') }}</label>
         <select id="status-event" name="status"
             class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-            <option value="Dibuka" @selected($statusTerpilih === 'Dibuka')>Dibuka (masih bisa diikuti)</option>
-            <option value="Ditutup" @selected($statusTerpilih === 'Ditutup')>Ditutup (sudah tidak bisa diikuti)</option>
+            <option value="Dibuka" @selected($statusTerpilih === 'Dibuka')>{{ __('app.dibuka_opsi') }}</option>
+            <option value="Ditutup" @selected($statusTerpilih === 'Ditutup')>{{ __('app.ditutup_opsi') }}</option>
         </select>
         @error('status')
             <p class="text-xs text-rose-600">{{ $message }}</p>
@@ -218,7 +218,7 @@
             if (!rentang) {
                 tanggalSelesai.value = '';
             }
-            labelTanggal.textContent = rentang ? 'Dari tanggal' : 'Tanggal';
+            labelTanggal.textContent = rentang ? @json(__('app.dari_tanggal')) : @json(__('app.tanggal'));
 
             tombolRentang.classList.toggle('bg-neutral-900', rentang);
             tombolRentang.classList.toggle('text-white', rentang);

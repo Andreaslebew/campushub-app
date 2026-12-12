@@ -13,7 +13,7 @@
     <button
         type="button"
         @click="tampil = !tampil"
-        :aria-label="tampil ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+        :aria-label="tampil ? __('app.sembunyikan_kata_sandi') : __('app.lihat_kata_sandi')"
         class="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-500 hover:text-neutral-900"
     >
         {{-- Ikon mata terbuka (saat password disembunyikan) --}}

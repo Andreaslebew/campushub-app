@@ -6,13 +6,14 @@
     'peta' => null,
     'induk' => null,
     'nilaiInduk' => '',
-    'placeholder' => 'Ketik untuk mencari...',
+    'placeholder' => null,
+    'labels' => [],
     'hanyaPilih' => false,
     'kosongkan' => null,
 ])
 
 <div class="relative" data-wadah-input
-    x-data="comboBox(@js(['nama' => $name, 'opsi' => $opsi, 'nilai' => $nilai, 'peta' => $peta, 'induk' => $induk, 'nilaiInduk' => $nilaiInduk, 'hanyaPilih' => $hanyaPilih, 'kosongkan' => $kosongkan]))"
+    x-data="comboBox(@js(['nama' => $name, 'opsi' => $opsi, 'nilai' => $nilai, 'peta' => $peta, 'induk' => $induk, 'nilaiInduk' => $nilaiInduk, 'hanyaPilih' => $hanyaPilih, 'kosongkan' => $kosongkan, 'labels' => $labels]))"
     @combo-berubah.window="dengarInduk($event.detail)"
     @click.outside="tutup()">
 
@@ -27,7 +28,7 @@
         @endif
         :aria-expanded="terbuka.toString()"
         :disabled="peta && opsi.length === 0"
-        placeholder="{{ $placeholder }}"
+        placeholder="{{ $placeholder ?? __('app.ketik_untuk_mencari') }}"
         @focus="bukaSemua()"
         @click="hanyaPilih && (terbuka ? tutup() : bukaSemua())"
         @input="terbuka = true; sorot = 0"
@@ -43,11 +44,11 @@
     <ul x-show="terbuka" x-cloak
         class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-lg">
         <template x-for="(item, i) in hasil" :key="item">
-            <li x-text="item"
+            <li x-text="labelDari(item)"
                 @mousedown.prevent="pilih(item)"
                 :class="i === sorot ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-700'"
                 class="cursor-pointer px-4 py-2 text-xs sm:text-sm"></li>
         </template>
-        <li x-show="hasil.length === 0" class="px-4 py-2 text-xs text-neutral-500">Tidak ada hasil</li>
+        <li x-show="hasil.length === 0" class="px-4 py-2 text-xs text-neutral-500">{{ __('app.tidak_ada_hasil') }}</li>
     </ul>
 </div>

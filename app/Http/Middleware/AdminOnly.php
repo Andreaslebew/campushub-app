@@ -11,7 +11,7 @@ class AdminOnly
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user() || ! $request->user()->isAdmin()) {
-            abort(403, 'Halaman ini hanya untuk admin.');
+            abort(403, __('app.c_halaman_admin'));
         }
 
         return $next($request);

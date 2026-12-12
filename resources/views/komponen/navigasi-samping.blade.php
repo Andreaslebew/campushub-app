@@ -8,14 +8,14 @@
         : 0;
 
     $menuSamping = [
-        ['url' => url('/'),                                                   'aktif' => request()->is('/', 'kota*', 'kampus*'), 'ikon' => 'home',    'label' => 'Beranda'],
-        ['url' => route('cari'),                                              'aktif' => request()->is('cari*'),                 'ikon' => 'search',  'label' => 'Pencarian'],
-        ['url' => route('post.create'),                                       'aktif' => request()->is('buat*'),                 'ikon' => 'plus',    'label' => 'Buat Post'],
-        ['url' => auth()->check() ? route('notifikasi') : route('login'),    'aktif' => request()->is('notifikasi*'),            'ikon' => 'bell',    'label' => 'Notifikasi'],
-        ['url' => route('akun.index'),                                        'aktif' => request()->is('akun*'),                 'ikon' => 'profil',  'label' => 'Profil'],
+        ['url' => url('/'),                                                   'aktif' => request()->is('/', 'kota*', 'kampus*'), 'ikon' => 'home',    'label' => __('app.beranda')],
+        ['url' => route('cari'),                                              'aktif' => request()->is('cari*'),                 'ikon' => 'search',  'label' => __('app.pencarian')],
+        ['url' => route('post.create'),                                       'aktif' => request()->is('buat*'),                 'ikon' => 'plus',    'label' => __('app.buat_post')],
+        ['url' => auth()->check() ? route('notifikasi') : route('login'),    'aktif' => request()->is('notifikasi*'),            'ikon' => 'bell',    'label' => __('app.notifikasi')],
+        ['url' => route('akun.index'),                                        'aktif' => request()->is('akun*'),                 'ikon' => 'profil',  'label' => __('app.profil')],
     ];
     if (auth()->check() && auth()->user()->isAdmin()) {
-        $menuSamping[] = ['url' => route('admin.dashboard'), 'aktif' => request()->is('admin*'), 'ikon' => 'admin', 'label' => 'Admin'];
+        $menuSamping[] = ['url' => route('admin.dashboard'), 'aktif' => request()->is('admin*'), 'ikon' => 'admin', 'label' => __('app.admin')];
     }
 @endphp
 

@@ -15,9 +15,9 @@ use Illuminate\View\View;
 class AdminWilayahController extends Controller
 {
     private const PESAN = [
-        'nama.required' => 'Nama tidak boleh kosong.',
-        'nama.unique' => 'Nama itu sudah ada.',
-        'nama.max' => 'Nama terlalu panjang.',
+        'nama.required' => __('app.c_nama_wajib'),
+        'nama.unique' => __('app.c_nama_sudah_ada'),
+        'nama.max' => __('app.c_nama_terlalu_panjang'),
     ];
 
     public function index(): View
@@ -59,7 +59,7 @@ class AdminWilayahController extends Controller
 
         Kota::create(['nama' => $data['nama']]);
 
-        return back()->with('sukses', 'Kota ditambahkan.');
+        return back()->with('sukses', __('app.c_kota_ditambahkan'));
     }
 
     public function ubahKota(Request $request, int $id): RedirectResponse
@@ -78,7 +78,7 @@ class AdminWilayahController extends Controller
             Post::where('kota', $lama)->update(['kota' => $data['nama']]);
         });
 
-        return back()->with('sukses', 'Nama kota diperbarui.');
+        return back()->with('sukses', __('app.c_nama_kota_diperbarui'));
     }
 
     public function hapusKota(int $id): RedirectResponse
@@ -95,7 +95,7 @@ class AdminWilayahController extends Controller
 
         $kota->delete();
 
-        return back()->with('sukses', 'Kota dihapus.');
+        return back()->with('sukses', __('app.c_kota_dihapus'));
     }
 
     public function simpanKampus(Request $request, int $id): RedirectResponse
@@ -108,7 +108,7 @@ class AdminWilayahController extends Controller
 
         $kota->kampus()->create(['nama' => $data['nama']]);
 
-        return back()->with('sukses', 'Kampus ditambahkan.');
+        return back()->with('sukses', __('app.c_kampus_ditambahkan'));
     }
 
     public function ubahKampus(Request $request, int $id): RedirectResponse
@@ -128,7 +128,7 @@ class AdminWilayahController extends Controller
             Post::where('kota', $namaKota)->where('kampus', $lama)->update(['kampus' => $data['nama']]);
         });
 
-        return back()->with('sukses', 'Nama kampus diperbarui.');
+        return back()->with('sukses', __('app.c_nama_kampus_diperbarui'));
     }
 
     public function hapusKampus(int $id): RedirectResponse
@@ -141,7 +141,7 @@ class AdminWilayahController extends Controller
 
         $kampus->delete();
 
-        return back()->with('sukses', 'Kampus dihapus.');
+        return back()->with('sukses', __('app.c_kampus_dihapus'));
     }
 
     /**

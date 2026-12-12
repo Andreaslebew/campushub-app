@@ -13,7 +13,7 @@
                 type="search"
                 name="q"
                 value="{{ $q }}"
-                placeholder="Cari postingan, topik, atau mahasiswa..."
+                placeholder="{{ __('app.cari_placeholder') }}"
                 autofocus
                 class="w-full border-0 bg-transparent p-0 text-sm placeholder:text-neutral-400 focus:ring-0">
         </label>
@@ -22,14 +22,14 @@
     {{-- Hasil pencarian --}}
     @if ($q === '')
         <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-400">
-            Ketik sesuatu untuk mulai mencari.
+            {{ __('app.ketik_untuk_mulai_cari') }}
         </div>
     @elseif (count($hasil) === 0)
         <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-400">
-            Tidak ada hasil untuk <span class="font-semibold text-neutral-700">"{{ $q }}"</span>.
+            "{{ __('app.tidak_ada_hasil_untuk') }} <span class="font-semibold text-neutral-700">"{{ $q }}"</span>.
         </div>
     @else
-        <p class="text-xs text-neutral-500">{{ count($hasil) }} hasil untuk <span class="font-semibold">"{{ $q }}"</span></p>
+        <p class="text-xs text-neutral-500">{{ __('app.jumlah_hasil_untuk', ['jumlah' => count($hasil)]) }} <span class="font-semibold">"{{ $q }}"</span></p>
 
         <div class="space-y-3">
             @foreach ($hasil as $item)

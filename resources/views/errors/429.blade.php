@@ -1,1 +1,1 @@
-@include('errors.halaman', ['kode' => 429, 'judul' => 'Terlalu banyak permintaan', 'pesan' => 'Kamu terlalu sering mengirim permintaan. Silakan tunggu sebentar lalu coba lagi.'])
+@include('errors.halaman', ['kode' => 429, 'judul' => __('app.err_429_judul'), 'pesan' => __('app.err_429_pesan')])

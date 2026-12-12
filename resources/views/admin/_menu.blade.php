@@ -1,12 +1,12 @@
 @php
     $menuAdmin = [
-        ['url' => route('admin.dashboard'), 'label' => 'Ringkasan', 'aktif' => request()->routeIs('admin.dashboard'), 'jumlah' => 0],
-        ['url' => route('admin.laporan'), 'label' => 'Laporan', 'aktif' => request()->routeIs('admin.laporan*'), 'jumlah' => $jumlahLaporanMenunggu ?? 0],
-        ['url' => route('admin.postingan'), 'label' => 'Postingan', 'aktif' => request()->routeIs('admin.postingan*'), 'jumlah' => 0],
-        ['url' => route('admin.pengguna'), 'label' => 'Pengguna', 'aktif' => request()->routeIs('admin.pengguna*'), 'jumlah' => 0],
-        ['url' => route('admin.wilayah'), 'label' => 'Kota & Kampus', 'aktif' => request()->routeIs('admin.wilayah*'), 'jumlah' => 0],
-        ['url' => route('admin.statistik'), 'label' => 'Statistik', 'aktif' => request()->routeIs('admin.statistik'), 'jumlah' => 0],
-        ['url' => route('admin.banding'), 'label' => 'Banding', 'aktif' => request()->routeIs('admin.banding*'), 'jumlah' => $jumlahBandingMenunggu ?? 0],
+        ['url' => route('admin.dashboard'), 'label' => __('app.ringkasan'), 'aktif' => request()->routeIs('admin.dashboard'), 'jumlah' => 0],
+        ['url' => route('admin.laporan'), 'label' => __('app.laporan'), 'aktif' => request()->routeIs('admin.laporan*'), 'jumlah' => $jumlahLaporanMenunggu ?? 0],
+        ['url' => route('admin.postingan'), 'label' => __('app.postingan'), 'aktif' => request()->routeIs('admin.postingan*'), 'jumlah' => 0],
+        ['url' => route('admin.pengguna'), 'label' => __('app.pengguna'), 'aktif' => request()->routeIs('admin.pengguna*'), 'jumlah' => 0],
+        ['url' => route('admin.wilayah'), 'label' => __('app.kota_kampus'), 'aktif' => request()->routeIs('admin.wilayah*'), 'jumlah' => 0],
+        ['url' => route('admin.statistik'), 'label' => __('app.statistik'), 'aktif' => request()->routeIs('admin.statistik'), 'jumlah' => 0],
+        ['url' => route('admin.banding'), 'label' => __('app.banding'), 'aktif' => request()->routeIs('admin.banding*'), 'jumlah' => $jumlahBandingMenunggu ?? 0],
     ];
 @endphp
 

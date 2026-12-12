@@ -21,16 +21,16 @@
 
         {{-- Urutan --}}
         <div class="flex items-center gap-2">
-            <span class="shrink-0 text-xs font-semibold text-neutral-500">Urutan</span>
+            <span class="shrink-0 text-xs font-semibold text-neutral-500">{{ __('app.urutan') }}</span>
             <a href="{{ request()->fullUrlWithQuery(['urut' => 'teramai']) }}"
                 class="rounded-full border px-4 py-1.5 text-sm font-medium transition
                 {{ $urut === 'teramai' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                Teramai
+                {{ __('app.teramai') }}
             </a>
             <a href="{{ request()->fullUrlWithQuery(['urut' => 'terbaru']) }}"
                 class="rounded-full border px-4 py-1.5 text-sm font-medium transition
                 {{ $urut === 'terbaru' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                Terbaru
+                {{ __('app.terbaru') }}
             </a>
         </div>
 
@@ -41,21 +41,21 @@
                 <a href="{{ request()->fullUrlWithQuery(['hanya_prodi' => $hanyaProdi ? null : 1]) }}"
                     class="rounded-full border px-4 py-1.5 text-sm font-medium transition
                     {{ $hanyaProdi ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                    {{ $hanyaProdi ? 'Hanya ' : '' }}{{ $prodiSaya }}
+                    {{ $hanyaProdi ? __('app.hanya_prefix') : '' }}{{ $prodiSaya }}
                 </a>
             </div>
         @endif
 
         {{-- Info lingkup forum pengguna --}}
         @if (request()->is('kota*') && $kotaSaya)
-            <p class="text-xs text-neutral-500">Menampilkan postingan dari kota <span class="font-semibold text-neutral-700">{{ $kotaSaya }}</span>.</p>
+            <p class="text-xs text-neutral-500">{{ __('app.menampilkan_kota') }} <span class="font-semibold text-neutral-700">{{ $kotaSaya }}</span>.</p>
         @elseif (request()->is('kampus*') && $kampusSaya)
-            <p class="text-xs text-neutral-500">Menampilkan postingan dari <span class="font-semibold text-neutral-700">{{ $kampusSaya }}</span>.</p>
+            <p class="text-xs text-neutral-500">{{ __('app.menampilkan_kampus') }} <span class="font-semibold text-neutral-700">{{ $kampusSaya }}</span>.</p>
         @endif
 
         @if ($hanyaProdi || $urut === 'terbaru')
             <a href="{{ url()->current() }}" class="inline-block text-xs text-neutral-400 underline hover:text-neutral-700">
-                Reset filter
+                {{ __('app.reset_filter') }}
             </a>
         @endif
     </div>
@@ -68,7 +68,7 @@
 
     {{-- Penanda: saat terlihat (mendekati bawah), batch berikutnya dimuat --}}
     <div id="penanda-feed" data-kursor="{{ $kursor ?? '' }}" class="h-px"></div>
-    <p id="indikator-feed" class="hidden py-4 text-center text-sm text-neutral-500">Memuat postingan...</p>
+    <p id="indikator-feed" class="hidden py-4 text-center text-sm text-neutral-500">{{ __('app.memuat_postingan') }}</p>
 
     <script>
         (function () {

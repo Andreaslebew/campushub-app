@@ -4,23 +4,23 @@
 <div class="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
     <div class="mb-5 flex items-center justify-between">
         <div>
-            <h1 class="text-lg font-bold text-neutral-900">Edit Postingan</h1>
-            <p class="mt-0.5 text-xs sm:text-sm text-neutral-500">Perbarui isi atau detail postinganmu.</p>
+            <h1 class="text-lg font-bold text-neutral-900">{{ __('app.edit_postingan') }}</h1>
+            <p class="mt-0.5 text-xs sm:text-sm text-neutral-500">{{ __('app.perbarui_postingan') }}</p>
         </div>
         <form method="POST" action="{{ route('post.destroy', $post['id']) }}"
-            onsubmit="return confirm('Hapus postingan ini secara permanen? Balasan di dalamnya juga ikut terhapus.')">
+            onsubmit="return confirm('{{ __('app.konfirmasi_hapus_postingan_balasan') }}')">
             @csrf
             @method('DELETE')
             <button type="submit"
                 class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-600 hover:text-white">
-                Hapus postingan
+                {{ __('app.hapus_postingan') }}
             </button>
         </form>
     </div>
 
     @if ($errors->any())
         <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-700">
-            <p class="font-semibold">Ada isian yang belum sesuai:</p>
+            <p class="font-semibold">{{ __('app.ada_isian_belum_sesuai') }}</p>
             <ul class="mt-1 list-disc pl-5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -35,16 +35,16 @@
 
         <div class="space-y-4">
             <div class="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs sm:text-sm text-neutral-600">
-                Diposting sebagai <span class="font-semibold text-neutral-900">{{ auth()->user()->prodi ?? '-' }}</span>
+                {{ __('app.diposting_sebagai') }} <span class="font-semibold text-neutral-900">{{ auth()->user()->prodi ?? '-' }}</span>
                 · {{ auth()->user()->kampus ?? '-' }} · {{ auth()->user()->kota ?? '-' }}
             </div>
 
             <div class="space-y-1.5">
-                <label for="scope-post" class="block text-xs sm:text-sm font-semibold text-neutral-900">Forum</label>
+                <label for="scope-post" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.forum') }}</label>
                 <select id="scope-post" name="scope"
                     class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0 @error('scope') is-invalid @enderror">
-                    <option value="Kota" @selected(old('scope', $post['scope'] ?? '') === 'Kota')>Forum Kota</option>
-                    <option value="Kampus" @selected(old('scope', $post['scope'] ?? '') === 'Kampus')>Forum Kampus</option>
+                    <option value="Kota" @selected(old('scope', $post['scope'] ?? '') === 'Kota')>{{ __('app.forum_kota') }}</option>
+                    <option value="Kampus" @selected(old('scope', $post['scope'] ?? '') === 'Kampus')>{{ __('app.forum_kampus') }}</option>
                 </select>
                 @error('scope')
                     <p class="text-xs text-rose-600">{{ $message }}</p>
@@ -52,7 +52,7 @@
             </div>
 
             <div class="space-y-1.5">
-                <label for="konten" class="block text-xs sm:text-sm font-semibold text-neutral-900">Isi postingan</label>
+                <label for="konten" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.isi_postingan') }}</label>
                 <textarea id="konten" name="konten" rows="4" maxlength="500"
                     class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0 @error('konten') is-invalid @enderror">{{ old('konten', $post['konten'] ?? '') }}</textarea>
                 @error('konten')
@@ -63,9 +63,9 @@
             {{-- Foto saat ini --}}
             @if (!empty($post['foto']))
                 <div class="space-y-1.5">
-                    <span class="block text-xs font-semibold text-neutral-700">Foto saat ini:</span>
+                    <span class="block text-xs font-semibold text-neutral-700">{{ __('app.foto_saat_ini') }}</span>
                     <div class="preview-media-box">
-                        <img src="{{ asset($post['foto']) }}" alt="Foto postingan" class="h-32 rounded-xl object-cover">
+                        <img src="{{ asset($post['foto']) }}" alt="{{ __('app.isi_postingan') }}" class="h-32 rounded-xl object-cover">
                     </div>
                 </div>
             @endif
@@ -73,7 +73,7 @@
             {{-- Video saat ini --}}
             @if (!empty($post['video']))
                 <div class="space-y-1.5">
-                    <span class="block text-xs font-semibold text-neutral-700">Video saat ini:</span>
+                    <span class="block text-xs font-semibold text-neutral-700">{{ __('app.video_saat_ini') }}</span>
                     <div class="preview-media-box bg-black">
                         <video src="{{ asset($post['video']) }}" controls class="h-32 max-w-xs"></video>
                     </div>
@@ -82,14 +82,14 @@
 
             {{-- Ganti foto --}}
             <div class="space-y-1.5">
-                <span class="block text-xs sm:text-sm font-semibold text-neutral-900">Ganti foto (opsional)</span>
+                <span class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.ganti_foto') }}</span>
                 <label for="input-foto"
                     class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-neutral-400 bg-white px-4 py-3 text-xs sm:text-sm text-neutral-700 hover:border-neutral-900 hover:bg-neutral-50">
-                    <span class="shrink-0 rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white">Pilih foto</span>
-                    <span id="nama-foto" class="truncate text-neutral-500">Belum ada foto dipilih</span>
+                    <span class="shrink-0 rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white">{{ __('app.pilih_foto') }}</span>
+                    <span id="nama-foto" class="truncate text-neutral-500">{{ __('app.belum_ada_foto') }}</span>
                 </label>
                 <input id="input-foto" type="file" name="foto" accept="image/*" class="sr-only"
-                    onchange="document.getElementById('nama-foto').textContent = this.files.length ? this.files[0].name : 'Belum ada foto dipilih'">
+                    onchange="document.getElementById('nama-foto').textContent = this.files.length ? this.files[0].name : '{{ __('app.belum_ada_foto') }}'">
                 @error('foto')
                     <p class="text-xs text-rose-600">{{ $message }}</p>
                 @enderror
@@ -97,14 +97,14 @@
 
             {{-- Ganti video --}}
             <div class="space-y-1.5">
-                <span class="block text-xs sm:text-sm font-semibold text-neutral-900">Ganti video (opsional)</span>
+                <span class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.ganti_video') }}</span>
                 <label for="input-video"
                     class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-neutral-400 bg-white px-4 py-3 text-xs sm:text-sm text-neutral-700 hover:border-neutral-900 hover:bg-neutral-50">
-                    <span class="shrink-0 rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white">Pilih video</span>
-                    <span id="nama-video" class="truncate text-neutral-500">Belum ada video dipilih</span>
+                    <span class="shrink-0 rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white">{{ __('app.pilih_video') }}</span>
+                    <span id="nama-video" class="truncate text-neutral-500">{{ __('app.belum_ada_video') }}</span>
                 </label>
                 <input id="input-video" type="file" name="video" accept="video/*" class="sr-only"
-                    onchange="document.getElementById('nama-video').textContent = this.files.length ? this.files[0].name : 'Belum ada video dipilih'">
+                    onchange="document.getElementById('nama-video').textContent = this.files.length ? this.files[0].name : '{{ __('app.belum_ada_video') }}'">
                 @error('video')
                     <p class="text-xs text-rose-600">{{ $message }}</p>
                 @enderror
@@ -112,10 +112,10 @@
             
             {{-- Lokasi --}}
             <div class="space-y-1.5">
-                <label for="lokasi_nama" class="block text-xs sm:text-sm font-semibold text-neutral-900">Lokasi (opsional)</label>
+                <label for="lokasi_nama" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.lokasi_opsional') }}</label>
                 <input id="lokasi_nama" type="text" name="lokasi_nama" maxlength="255"
                     value="{{ old('lokasi_nama', $post['lokasi_nama'] ?? '') }}"
-                    placeholder="Contoh: Gedung Teknik Informatika, Malang"
+                    placeholder="{{ __('app.lokasi_contoh') }}"
                     class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0">
                 @error('lokasi_nama')
                     <p class="text-xs text-rose-600">{{ $message }}</p>
@@ -125,10 +125,10 @@
 
         <div class="flex items-center justify-end gap-3 pt-3">
             <a href="{{ url('/') }}"
-                class="rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-neutral-600 hover:bg-neutral-100">Batal</a>
+                class="rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-neutral-600 hover:bg-neutral-100">{{ __('app.batal') }}</a>
             <button type="submit"
                 class="rounded-full bg-neutral-900 px-6 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-neutral-700">
-                Simpan perubahan
+                {{ __('app.simpan_perubahan') }}
             </button>
         </div>
     </form>

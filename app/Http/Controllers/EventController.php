@@ -50,14 +50,14 @@ class EventController extends Controller
         ]);
 
         if (empty($data['isi']) && ! $request->hasFile('foto') && ! $request->hasFile('video') && empty($data['lokasi']) && empty($data['lokasi_nama'])) {
-            return back()->withErrors(['isi' => 'Tulis komentar atau sertakan foto/video/lokasi.'])->withInput();
+            return back()->withErrors(['isi' => __('app.c_tulis_komentar_lampiran')])->withInput();
         }
 
         $induk = null;
         if (! empty($data['balas_ke'])) {
             $induk = KomentarEvent::where('event_id', $event->id)->find((int) substr($data['balas_ke'], 1));
             if (! $induk) {
-                return back()->withErrors(['isi' => 'Komentar yang dibalas tidak ditemukan.'])->withInput();
+                return back()->withErrors(['isi' => __('app.c_komentar_dibalas_tidak_ada')])->withInput();
             }
         }
 
@@ -112,7 +112,7 @@ class EventController extends Controller
             $respon = $respon->withFragment('komentar-e'.$induk->id);
         }
 
-        return $respon->with('sukses', 'Komentar berhasil dikirim.');
+        return $respon->with('sukses', __('app.c_komentar_terkirim'));
     }
 
     public function suka(int $id)
@@ -165,11 +165,11 @@ class EventController extends Controller
             'lokasi_nama' => 'required_without:lokasi|string|max:255',
             'status' => 'nullable|in:Dibuka,Ditutup',
         ], [
-            'lokasi_nama.required_without' => 'Lokasi acara wajib diisi.',
+            'lokasi_nama.required_without' => __('app.c_lokasi_wajib'),
         ]);
 
         if (! DummyData::waktuTidakMundur($data['tanggal'], $data['tanggal_selesai'] ?? null, $data['waktu'])) {
-            return back()->withErrors(['waktu' => 'Jam selesai harus setelah jam mulai.'])->withInput();
+            return back()->withErrors(['waktu' => __('app.c_jam_selesai_setelah_mulai')])->withInput();
         }
 
         $fotoPath = $event->foto;
@@ -218,7 +218,7 @@ class EventController extends Controller
         ]);
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
-            ->with('sukses', 'Event berhasil diperbarui.');
+            ->with('sukses', __('app.c_event_diperbarui'));
     }
 
     public function destroy(int $id)
@@ -230,6 +230,6 @@ class EventController extends Controller
         $event->delete();
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
-            ->with('sukses', 'Event berhasil dihapus.');
+            ->with('sukses', __('app.c_event_terhapus'));
     }
 }

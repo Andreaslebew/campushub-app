@@ -2,10 +2,10 @@
 
 @section('content')
 <div class="space-y-5">
-    @include('pengaturan._judul', ['judul' => 'Notifikasi', 'kembali' => route('pengaturan.index')])
+    @include('pengaturan._judul', ['judul' => __('app.notifikasi'), 'kembali' => route('pengaturan.index')])
 
     <p class="text-sm text-neutral-500">
-        Pilih jenis notifikasi yang ingin kamu terima. Notifikasi yang dimatikan tidak akan muncul di halaman Notifikasi.
+        {{ __('app.pilih_jenis_notifikasi') }}
     </p>
 
     <form method="POST" action="{{ route('pengaturan.notifikasi.update') }}"
@@ -15,8 +15,8 @@
 
         @php
             $opsi = [
-                ['nama' => 'notif_suka', 'label' => 'Suka pada postingan', 'deskripsi' => 'Saat ada yang menyukai postingan kamu'],
-                ['nama' => 'notif_balasan', 'label' => 'Balasan komentar', 'deskripsi' => 'Saat ada yang membalas komentar kamu'],
+                ['nama' => 'notif_suka', 'label' => __('app.notif_suka'), 'deskripsi' => __('app.notif_suka_deskripsi')],
+                ['nama' => 'notif_balasan', 'label' => __('app.notif_balasan'), 'deskripsi' => __('app.notif_balasan_deskripsi')],
             ];
         @endphp
 
@@ -35,7 +35,7 @@
         <div class="px-5 py-4">
             <button type="submit"
                 class="rounded-full bg-neutral-900 px-5 py-2 text-sm font-semibold text-white hover:bg-neutral-700">
-                Simpan
+                {{ __('app.simpan') }}
             </button>
         </div>
     </form>

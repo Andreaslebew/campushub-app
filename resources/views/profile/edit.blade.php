@@ -6,7 +6,7 @@
 
     @if (session('status') === 'profile-updated')
         <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-            Perubahan akun berhasil disimpan.
+            {{ __('app.perubahan_akun_disimpan') }}
         </div>
     @endif
 
@@ -17,9 +17,9 @@
 
         @php
             $kolom = [
-                ['nama' => 'name', 'label' => 'Nama', 'tipe' => 'text', 'atribut' => 'required maxlength="255"'],
-                ['nama' => 'email', 'label' => 'Email', 'tipe' => 'email', 'atribut' => 'required maxlength="255"'],
-                ['nama' => 'nim', 'label' => 'NIM', 'tipe' => 'text', 'atribut' => 'inputmode="numeric" pattern="[0-9]+" maxlength="20" data-pesan-pola="NIM hanya boleh berisi angka."'],
+                ['nama' => 'name', 'label' => __('app.nama'), 'tipe' => 'text', 'atribut' => 'required maxlength="255"'],
+                ['nama' => 'email', 'label' => __('app.email'), 'tipe' => 'email', 'atribut' => 'required maxlength="255"'],
+                ['nama' => 'nim', 'label' => __('app.nim'), 'tipe' => 'text', 'atribut' => 'inputmode="numeric" pattern="[0-9]+" maxlength="20" data-pesan-pola="' . __('app.nim_hanya_angka') . '"'],
             ];
         @endphp
 
@@ -39,9 +39,9 @@
         @endforeach
 
         <div>
-            <label for="prodi" class="block text-sm font-medium text-neutral-700">Prodi</label>
+            <label for="prodi" class="block text-sm font-medium text-neutral-700">{{ __('app.prodi') }}</label>
             <div class="mt-1">
-                <x-combo-box name="prodi" :opsi="$daftarProdi" :nilai="old('prodi', $user->prodi ?? '')" placeholder="Ketik untuk mencari prodi" />
+                <x-combo-box name="prodi" :opsi="$daftarProdi" :nilai="old('prodi', $user->prodi ?? '')" placeholder="{{ __('app.ketik_cari_prodi') }}" />
             </div>
             @error('prodi')
                 <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
@@ -50,9 +50,9 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-                <label for="kota" class="block text-sm font-medium text-neutral-700">Kota</label>
+                <label for="kota" class="block text-sm font-medium text-neutral-700">{{ __('app.kota') }}</label>
                 <div class="mt-1">
-                    <x-combo-box name="kota" :opsi="$daftarKota" :nilai="old('kota', $user->kota ?? '')" placeholder="Ketik untuk mencari kota" />
+                    <x-combo-box name="kota" :opsi="$daftarKota" :nilai="old('kota', $user->kota ?? '')" placeholder="{{ __('app.ketik_cari_kota') }}" />
                 </div>
                 @error('kota')
                     <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
@@ -60,9 +60,9 @@
             </div>
 
             <div>
-                <label for="kampus" class="block text-sm font-medium text-neutral-700">Kampus</label>
+                <label for="kampus" class="block text-sm font-medium text-neutral-700">{{ __('app.kampus') }}</label>
                 <div class="mt-1">
-                    <x-combo-box name="kampus" :peta="$kampusPerKota" induk="kota" :nilai-induk="old('kota', $user->kota ?? '')" :nilai="old('kampus', $user->kampus ?? '')" placeholder="Pilih kota dulu" />
+                    <x-combo-box name="kampus" :peta="$kampusPerKota" induk="kota" :nilai-induk="old('kota', $user->kota ?? '')" :nilai="old('kampus', $user->kampus ?? '')" placeholder="{{ __('app.pilih_kota_dulu') }}" />
                 </div>
                 @error('kampus')
                     <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
@@ -73,7 +73,7 @@
         <div class="pt-2">
             <button type="submit"
                 class="rounded-full bg-neutral-900 px-5 py-2 text-sm font-semibold text-white hover:bg-neutral-700">
-                Simpan
+                {{ __('app.simpan') }}
             </button>
         </div>
     </form>

@@ -64,7 +64,7 @@ class AdminPenggunaController extends Controller
         $pengguna = User::where('role', '!=', 'admin')->findOrFail($id);
 
         if ($pengguna->tidakAktif()) {
-            return back()->withErrors(['tindakan' => 'Akun ini sudah disuspend atau dihapus.']);
+            return back()->withErrors(['tindakan' => __('app.c_akun_sudah_suspend')]);
         }
 
         $data = $request->validate([
@@ -72,9 +72,9 @@ class AdminPenggunaController extends Controller
             'alasan' => ['required', 'string', 'max:500'],
             'tenggang_hari' => ['required_if:tindakan,suspend_hapus', 'nullable', 'integer', 'between:1,30'],
         ], [
-            'alasan.required' => 'Alasan wajib diisi.',
-            'tenggang_hari.required_if' => 'Tentukan jangka waktu sebelum akun dihapus.',
-            'tenggang_hari.between' => 'Jangka waktu harus antara 1 sampai 30 hari.',
+            'alasan.required' => __('app.c_alasan_wajib'),
+            'tenggang_hari.required_if' => __('app.c_tenggang_wajib'),
+            'tenggang_hari.between' => __('app.c_tenggang_rentang'),
         ]);
 
         $hapusPada = $data['tindakan'] === 'suspend_hapus'
@@ -108,7 +108,7 @@ class AdminPenggunaController extends Controller
             );
         });
 
-        return back()->with('sukses', "Akun {$pengguna->name} disuspend. Pengguna sudah diberi tahu.");
+        return back()->with('sukses', __('app.c_akun_disuspend_pesan', ['nama' => $pengguna->name]));
     }
 
     public function aktifkan(int $id): RedirectResponse
@@ -137,6 +137,6 @@ class AdminPenggunaController extends Controller
             );
         });
 
-        return back()->with('sukses', 'Akun diaktifkan kembali.');
+        return back()->with('sukses', __('app.c_akun_diaktifkan'));
     }
 }

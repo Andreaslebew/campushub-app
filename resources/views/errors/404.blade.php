@@ -1,1 +1,1 @@
-@include('errors.halaman', ['kode' => 404, 'judul' => 'Halaman tidak ditemukan', 'pesan' => 'Halaman yang kamu cari tidak ada atau sudah dipindahkan.'])
+@include('errors.halaman', ['kode' => 404, 'judul' => __('app.err_404_judul'), 'pesan' => __('app.err_404_pesan')])

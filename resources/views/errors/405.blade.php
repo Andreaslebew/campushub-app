@@ -1,1 +1,1 @@
-@include('errors.halaman', ['kode' => 405, 'judul' => 'Metode tidak diizinkan', 'pesan' => 'Cara pengiriman data ke halaman ini tidak diizinkan.'])
+@include('errors.halaman', ['kode' => 405, 'judul' => __('app.err_405_judul'), 'pesan' => __('app.err_405_pesan')])

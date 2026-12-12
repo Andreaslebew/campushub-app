@@ -40,19 +40,19 @@
             @if ($bisaEdit ?? false)
                 <a href="{{ route('post.edit', $post['id']) }}"
                     class="inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-xs font-semibold text-neutral-700 transition hover:border-neutral-900 hover:bg-neutral-900 hover:text-white">
-                    <span>Edit</span>
+                    <span>{{ __('app.edit') }}</span>
                 </a>
             @endif
 
             {{-- Hapus: hanya untuk admin --}}
             @can('admin')
                 <form method="POST" action="{{ route('admin.postingan.destroy', $post['id']) }}"
-                    onsubmit="return confirm('Hapus postingan ini secara permanen?')">
+                    onsubmit="return confirm('{{ __('app.konfirmasi_hapus_post') }}')">
                     @csrf
                     @method('DELETE')
                     <button type="submit"
                         class="rounded-full border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white">
-                        Hapus
+                        {{ __('app.hapus') }}
                     </button>
                 </form>
             @endcan
@@ -62,7 +62,7 @@
                 @if (! $punyaSaya)
                     <details class="relative">
                         <summary class="list-none cursor-pointer rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-semibold text-neutral-600 transition hover:border-rose-500 hover:text-rose-600">
-                            Lapor
+                            {{ __('app.lapor') }}
                         </summary>
 
                         <form method="POST" action="{{ route('post.lapor', $post['id']) }}"
@@ -70,16 +70,16 @@
                             @csrf
                             <select name="alasan" required
                                 class="w-full rounded-lg border-neutral-300 text-xs focus:border-neutral-900 focus:ring-0">
-                                <option value="">Pilih alasan</option>
+                                <option value="">{{ __('app.pilih_alasan') }}</option>
                                 @foreach (\App\Models\LaporanPost::ALASAN as $alasan)
-                                    <option value="{{ $alasan }}">{{ $alasan }}</option>
+                                    <option value="{{ $alasan }}">{{ \App\Support\Terjemahan::alasanLaporan($alasan) }}</option>
                                 @endforeach
                             </select>
-                            <textarea name="keterangan" rows="2" maxlength="500" placeholder="Keterangan (opsional)"
+                            <textarea name="keterangan" rows="2" maxlength="500" placeholder="{{ __('app.keterangan_opsional') }}"
                                 class="w-full rounded-lg border-neutral-300 text-xs placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0"></textarea>
                             <button type="submit"
                                 class="w-full rounded-lg bg-rose-600 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">
-                                Kirim laporan
+                                {{ __('app.kirim_laporan') }}
                             </button>
                         </form>
                     </details>
@@ -88,7 +88,7 @@
 
             <span class="rounded-full border px-3 py-0.5 text-xs font-semibold
                 {{ $isKampus ? 'border-neutral-900 text-neutral-900' : 'border-neutral-300 text-neutral-600' }}">
-                {{ $isKampus ? 'Kampus' : 'Kota' }}
+                {{ $isKampus ? __('app.kampus') : __('app.kota') }}
             </span>
         </div>
     </div>
@@ -97,9 +97,9 @@
 
     {{-- Lampiran Foto --}}
     @if (!empty($post['foto']))
-        <button type="button" data-lightbox="image" data-src="{{ asset($post['foto']) }}" aria-label="Perbesar foto postingan"
+        <button type="button" data-lightbox="image" data-src="{{ asset($post['foto']) }}" aria-label="{{ __('app.perbesar_foto_postingan') }}"
             class="mt-3 block w-full cursor-zoom-in overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100">
-            <img src="{{ asset($post['foto']) }}" alt="Foto postingan" class="max-h-96 w-full object-contain">
+            <img src="{{ asset($post['foto']) }}" alt="{{ __('app.foto_postingan') }}" class="max-h-96 w-full object-contain">
         </button>
     @endif
 
@@ -107,7 +107,7 @@
     @if (!empty($post['video']))
         <div class="relative mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-black">
             <video src="{{ asset($post['video']) }}" controls class="max-h-96 w-full object-contain"></video>
-            <button type="button" data-lightbox="video" data-src="{{ asset($post['video']) }}" aria-label="Perbesar video postingan" title="Perbesar video"
+            <button type="button" data-lightbox="video" data-src="{{ asset($post['video']) }}" aria-label="{{ __('app.perbesar_video_postingan') }}" title="{{ __('app.perbesar_video') }}"
                 class="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
@@ -125,7 +125,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z" />
                     <circle cx="12" cy="10" r="2.5" />
                 </svg>
-                <span class="truncate max-w-[260px]">{{ $post['lokasi_nama'] ?? 'Lihat Lokasi di Google Maps' }}</span>
+                <span class="truncate max-w-[260px]">{{ $post['lokasi_nama'] ?? __('app.lihat_lokasi_maps') }}</span>
                 <svg class="h-3 w-3 opacity-60 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
@@ -136,7 +136,7 @@
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-4">
             <span class="rounded-md bg-neutral-100 px-2 py-1 text-xs text-neutral-600">
-                Prodi: {{ $post['prodi'] }}
+                {{ __('app.prodi') }}: {{ $post['prodi'] }}
             </span>
 
             @auth
@@ -160,7 +160,7 @@
             @endauth
 
             @if ($tanpaLinkDetail ?? false)
-                <span class="flex items-center gap-1.5 text-sm text-neutral-500" aria-label="{{ $post['komentar'] ?? 0 }} balasan">
+                <span class="flex items-center gap-1.5 text-sm text-neutral-500" aria-label="{{ __('app.jumlah_balasan', ['jumlah' => $post['komentar'] ?? 0]) }}">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m-6.75 7.5l-3.75 3V6.75A2.25 2.25 0 016 4.5h12a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25H7.5z" />
                 </svg>
@@ -168,7 +168,7 @@
                 </span>
             @else
                 <a href="{{ route('post.show', ['id' => $post['id'], 'from' => request()->getRequestUri()]) }}"
-                    aria-label="Komentar, {{ $post['komentar'] ?? 0 }} balasan"
+                    aria-label="{{ __('app.komentar_balasan', ['jumlah' => $post['komentar'] ?? 0]) }}"
                     class="flex items-center gap-1.5 text-sm text-neutral-500 transition hover:text-neutral-900">
                     <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3h6m-6.75 7.5l-3.75 3V6.75A2.25 2.25 0 016 4.5h12a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25H7.5z" />

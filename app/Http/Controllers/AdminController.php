@@ -56,7 +56,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'alasan' => ['required', 'string', 'max:500'],
         ], [
-            'alasan.required' => 'Alasan penghapusan wajib diisi.',
+            'alasan.required' => __('app.c_alasan_hapus_wajib'),
         ]);
 
         $post = Post::findOrFail($id);
@@ -84,7 +84,7 @@ class AdminController extends Controller
         });
 
         return redirect()->route('admin.postingan')
-            ->with('sukses', 'Postingan dihapus. Pengguna sudah diberi tahu dan bisa mengajukan banding.');
+            ->with('sukses', __('app.c_postingan_dihapus_banding'));
     }
 
     /**
@@ -95,7 +95,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'alasan' => ['required', 'string', 'max:500'],
         ], [
-            'alasan.required' => 'Alasan penghapusan wajib diisi.',
+            'alasan.required' => __('app.c_alasan_hapus_wajib'),
         ]);
 
         $komentar = KomentarPost::with('post')->findOrFail($id);
@@ -126,7 +126,7 @@ class AdminController extends Controller
             );
         });
 
-        return back()->with('sukses', 'Balasan dihapus. Pengguna sudah diberi tahu dan bisa mengajukan banding.');
+        return back()->with('sukses', __('app.c_balasan_dihapus_banding'));
     }
 
     public function laporan(Request $request): View
@@ -156,6 +156,6 @@ class AdminController extends Controller
 
         LaporanPost::findOrFail($id)->update(['status' => $data['status']]);
 
-        return back()->with('sukses', 'Status laporan diperbarui.');
+        return back()->with('sukses', __('app.c_status_laporan_diperbarui'));
     }
 }

@@ -29,10 +29,10 @@
                 var nilaiCombo = el.dataset.comboNilai || '';
 
                 if (!cocok && el.value.trim() !== '') {
-                    return 'Pilihan tidak ditemukan dalam daftar.';
+                    return @json(__('app.v_pilihan_tidak_ada'));
                 }
                 if ((sertakanWajib || sertakanFormatPenuh || sedangSalah) && el.required && nilaiCombo === '') {
-                    return 'Silakan pilih salah satu pilihan dari daftar.';
+                    return @json(__('app.v_pilih_daftar'));
                 }
                 return '';
             }
@@ -44,60 +44,60 @@
                     return '';
                 }
                 if (el.tagName === 'SELECT') {
-                    return 'Silakan pilih salah satu pilihan.';
+                    return @json(__('app.v_pilih_satu'));
                 }
                 if (tipe === 'file') {
-                    return 'Silakan pilih berkas terlebih dahulu.';
+                    return @json(__('app.v_pilih_berkas'));
                 }
                 if (tipe === 'checkbox') {
-                    return 'Centang kotak ini untuk melanjutkan.';
+                    return @json(__('app.v_centang'));
                 }
-                return 'Kolom ini wajib diisi.';
+                return @json(__('app.v_wajib'));
             }
 
             if (v.patternMismatch) {
-                return el.getAttribute('data-pesan-pola') || el.getAttribute('title') || 'Format isian tidak sesuai.';
+                return el.getAttribute('data-pesan-pola') || el.getAttribute('title') || @json(__('app.format_tidak_sesuai'));
             }
 
             if (v.tooLong) {
-                return 'Isian maksimal ' + el.maxLength + ' karakter.';
+                return @json(__('app.v_maks_karakter')).replace(':jumlah', el.maxLength);
             }
 
             if (v.rangeUnderflow) {
-                return 'Nilai minimal adalah ' + el.min + '.';
+                return @json(__('app.v_min_nilai')).replace(':jumlah', el.min);
             }
 
             if (v.rangeOverflow) {
-                return 'Nilai maksimal adalah ' + el.max + '.';
+                return @json(__('app.v_maks_nilai')).replace(':jumlah', el.max);
             }
 
             if (v.stepMismatch) {
-                return 'Nilai yang dimasukkan tidak sesuai aturan.';
+                return @json(__('app.v_nilai_tidak_sesuai'));
             }
 
             if (v.badInput) {
-                return 'Isian yang dimasukkan tidak valid.';
+                return @json(__('app.v_tidak_valid'));
             }
 
             if (v.typeMismatch) {
                 if (sertakanFormatPenuh || sedangSalah || (tipe === 'email' && /\s/.test(el.value))) {
                     if (tipe === 'email') {
-                        return 'Masukkan alamat email yang valid, contoh: nama@email.com.';
+                        return @json(__('app.v_email'));
                     }
                     if (tipe === 'url') {
-                        return 'Masukkan tautan (URL) yang valid, contoh: https://contoh.com.';
+                        return @json(__('app.v_url'));
                     }
                     if (tipe === 'file') {
-                        return 'Jenis berkas yang dipilih tidak diizinkan.';
+                        return @json(__('app.v_jenis_berkas'));
                     }
-                    return 'Format isian tidak sesuai.';
+                    return @json(__('app.format_tidak_sesuai'));
                 }
                 return '';
             }
 
             if (v.tooShort) {
                 if (sertakanFormatPenuh || sedangSalah) {
-                    return 'Isian minimal ' + el.minLength + ' karakter.';
+                    return @json(__('app.v_min_karakter')).replace(':jumlah', el.minLength);
                 }
                 return '';
             }
@@ -107,7 +107,7 @@
                 var target = document.getElementById(targetId);
                 if (target && el.value !== target.value) {
                     if (sertakanFormatPenuh || sedangSalah || !target.value.startsWith(el.value)) {
-                        return 'Konfirmasi kata sandi tidak sama dengan kata sandi.';
+                        return @json(__('app.v_konfirmasi_sandi'));
                     }
                 }
             }
