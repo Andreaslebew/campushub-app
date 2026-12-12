@@ -49,7 +49,7 @@
                     <select id="kategori" name="kategori" required
                         class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
                         @foreach ($daftarKategori as $kat)
-                            <option value="{{ $kat }}" @selected(old('kategori', $event['kategori'] ?? '') === $kat)>{{ $kat }}</option>
+                            <option value="{{ $kat }}" @selected(old('kategori', $event['kategori'] ?? '') === $kat)>{{ \App\Support\Terjemahan::kategori($kat) }}</option>
                         @endforeach
                     </select>
                     @error('kategori')

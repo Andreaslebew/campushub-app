@@ -72,7 +72,7 @@
                                 class="w-full rounded-lg border-neutral-300 text-xs focus:border-neutral-900 focus:ring-0">
                                 <option value="">{{ __('app.pilih_alasan') }}</option>
                                 @foreach (\App\Models\LaporanPost::ALASAN as $alasan)
-                                    <option value="{{ $alasan }}">{{ $alasan }}</option>
+                                    <option value="{{ $alasan }}">{{ \App\Support\Terjemahan::alasanLaporan($alasan) }}</option>
                                 @endforeach
                             </select>
                             <textarea name="keterangan" rows="2" maxlength="500" placeholder="{{ __('app.keterangan_opsional') }}"

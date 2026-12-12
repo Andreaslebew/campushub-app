@@ -8,13 +8,13 @@
         @csrf
 
         <div class="space-y-1.5">
-            <x-input-label for="email" value="{{ __('app.email') }}" />
-            <x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="{{ __('app.contoh_email') }}" />
+            <x-input-label for="email" :value="__('app.email')" />
+            <x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" :placeholder="__('app.contoh_email')" />
             <x-input-error :messages="$errors->get('email')" />
         </div>
 
         <div class="space-y-1.5">
-            <x-input-label for="password" value="{{ __('app.kata_sandi') }}" />
+            <x-input-label for="password" :value="__('app.kata_sandi')" />
             <x-password-input id="password" name="password" autocomplete="current-password" required />
             <x-input-error :messages="$errors->get('password')" />
         </div>

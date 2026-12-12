@@ -25,13 +25,14 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="space-y-1.5">
                 <label for="kategori" class="text-xs font-semibold text-neutral-700">{{ __('app.kategori') }}</label>
-                <x-combo-box name="kategori" :opsi="$daftarKategori" :nilai="request('kategori', '')" :hanya-pilih="true" kosongkan="{{ __('app.semua_kategori') }}" />
+                @php $labelKategori = collect($daftarKategori)->mapWithKeys(fn ($kat) => [$kat => \App\Support\Terjemahan::kategori($kat)])->all(); @endphp
+                <x-combo-box name="kategori" :opsi="$daftarKategori" :labels="$labelKategori" :nilai="request('kategori', '')" :hanya-pilih="true" :kosongkan="__('app.semua_kategori')" />
             </div>
 
             @auth
                 <div class="space-y-1.5">
                     <label for="scope" class="text-xs font-semibold text-neutral-700">{{ __('app.cakupan') }}</label>
-                    <x-combo-box name="scope" :opsi="['Umum', 'Kampus']" :nilai="request('scope', '')" :hanya-pilih="true" kosongkan="{{ __('app.umum_dan_kampus') }}" />
+                    <x-combo-box name="scope" :opsi="['Umum', 'Kampus']" :labels="['Umum' => __('app.umum'), 'Kampus' => __('app.kampus')]" :nilai="request('scope', '')" :hanya-pilih="true" :kosongkan="__('app.umum_dan_kampus')" />
                 </div>
             @endauth
         </div>
@@ -53,7 +54,7 @@
 @section('content')
 <div class="space-y-4">
 
-    <p class="text-sm text-neutral-500">{{ count($events) }} event ditemukan</p>
+    <p class="text-sm text-neutral-500">{{ __('app.event_ditemukan', ['jumlah' => count($events)]) }}</p>
 
     <div class="space-y-3">
         @forelse ($events as $e)

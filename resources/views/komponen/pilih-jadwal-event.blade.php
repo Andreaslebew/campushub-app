@@ -41,7 +41,7 @@
             <div class="inline-flex rounded-full border border-neutral-300 bg-white p-0.5">
                 <button type="button" data-mode="satu"
                     class="rounded-full px-3 py-1 text-xs font-semibold transition {{ $modeRentang ? 'text-neutral-600' : 'bg-neutral-900 text-white' }}">
-                    1 hari
+                    {{ __('app.satu_hari') }}
                 </button>
                 <button type="button" data-mode="rentang"
                     class="rounded-full px-3 py-1 text-xs font-semibold transition {{ $modeRentang ? 'bg-neutral-900 text-white' : 'text-neutral-600' }}">

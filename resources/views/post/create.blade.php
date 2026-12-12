@@ -95,7 +95,7 @@
                     <select id="kategori" name="kategori"
                         class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
                         @foreach ($daftarKategori as $kat)
-                            <option value="{{ $kat }}" @selected(old('kategori') === $kat)>{{ $kat }}</option>
+                            <option value="{{ $kat }}" @selected(old('kategori') === $kat)>{{ \App\Support\Terjemahan::kategori($kat) }}</option>
                         @endforeach
                         <option value="Lainnya">{{ __('app.lainnya') }}</option>
                     </select>
@@ -112,7 +112,7 @@
 
             <div class="space-y-1.5">
                 <label for="biaya" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.biaya_pendaftaran') }}</label>
-                <input id="biaya" name="biaya" type="text" value="{{ old('biaya', 'Gratis') }}" maxlength="50"
+                <input id="biaya" name="biaya" type="text" value="{{ old('biaya', __('app.gratis')) }}" maxlength="50"
                     placeholder="{{ __('app.biaya_contoh') }}"
                     class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
                 @error('biaya')
