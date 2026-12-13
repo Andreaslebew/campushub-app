@@ -14,11 +14,20 @@ use Illuminate\View\View;
 
 class AdminWilayahController extends Controller
 {
-    private const PESAN = [
-        'nama.required' => __('app.c_nama_wajib'),
-        'nama.unique' => __('app.c_nama_sudah_ada'),
-        'nama.max' => __('app.c_nama_terlalu_panjang'),
-    ];
+    /**
+     * Pesan validasi nama wilayah. Dibuat sebagai method (bukan konstanta)
+     * karena __() hanya bisa dipanggil saat runtime.
+     *
+     * @return array<string, string>
+     */
+    private function pesanValidasi(): array
+    {
+        return [
+            'nama.required' => __('app.c_nama_wajib'),
+            'nama.unique' => __('app.c_nama_sudah_ada'),
+            'nama.max' => __('app.c_nama_terlalu_panjang'),
+        ];
+    }
 
     public function index(): View
     {
@@ -55,7 +64,7 @@ class AdminWilayahController extends Controller
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100', 'unique:kota,nama'],
-        ], self::PESAN);
+        ], $this->pesanValidasi());
 
         Kota::create(['nama' => $data['nama']]);
 
@@ -68,7 +77,7 @@ class AdminWilayahController extends Controller
 
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100', Rule::unique('kota', 'nama')->ignore($kota->id)],
-        ], self::PESAN);
+        ], $this->pesanValidasi());
 
         $lama = $kota->nama;
 
@@ -104,7 +113,7 @@ class AdminWilayahController extends Controller
 
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255', Rule::unique('kampus', 'nama')->where('kota_id', $kota->id)],
-        ], self::PESAN);
+        ], $this->pesanValidasi());
 
         $kota->kampus()->create(['nama' => $data['nama']]);
 
@@ -117,7 +126,7 @@ class AdminWilayahController extends Controller
 
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255', Rule::unique('kampus', 'nama')->where('kota_id', $kampus->kota_id)->ignore($kampus->id)],
-        ], self::PESAN);
+        ], $this->pesanValidasi());
 
         $lama = $kampus->nama;
         $namaKota = $kampus->kota->nama;
