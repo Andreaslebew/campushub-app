@@ -20,6 +20,11 @@ test('endpoint notifikasi terbaru hanya mengirim notifikasi yang lebih baru dari
 
 test('notifikasi balasan tidak ikut dikirim jika pengaturan balasan dimatikan', function () {
     $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('pengaturan.notifikasi.update'), ['notif_suka' => '1'])
+        ->assertRedirect(route('pengaturan.notifikasi'));
+
     Notifikasi::kirim($user, Notifikasi::TIPE_KOMENTAR, 'Budi membalas postinganmu: halo');
     Notifikasi::kirim($user, Notifikasi::TIPE_SISTEM, 'Pesan sistem');
 
