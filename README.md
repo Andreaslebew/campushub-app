@@ -131,7 +131,7 @@ Variabel berikut dapat diatur di file `.env`.
 |---|---|---|
 | `ADMIN_EMAIL` | Email akun admin yang dibuat oleh migrasi | `admin@campushub.test` |
 | `ADMIN_PASSWORD` | Kata sandi akun admin | `ganti-kata-sandi-ini` |
-| `DB_CONNECTION` | Jenis database | `sqlite` |
+| `DB_CONNECTION` | Jenis database | `mysql` |
 
 Isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD` sebelum menjalankan `php artisan migrate`. Akun admin hanya dibuat saat migrasi dijalankan, sehingga perubahan setelahnya tidak otomatis memperbarui akun yang sudah ada.
 
