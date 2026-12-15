@@ -427,6 +427,8 @@ return [
     'belum_dibaca_n' => ":jumlah unread",
     'belum_ada_notifikasi' => "No notifications yet.",
     'cari_placeholder' => "Search posts, topics, or students...",
+    'riwayat_pencarian' => "Recent searches",
+    'hapus_semua' => "Clear all",
     'ketik_untuk_mulai_cari' => "Type something to start searching.",
     'tidak_ada_hasil_untuk' => "No results for",
     'jumlah_hasil_untuk' => ":jumlah results for",
