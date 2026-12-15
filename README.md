@@ -27,7 +27,7 @@ Campushub adalah platform forum dan informasi kampus untuk mahasiswa. Pengguna d
 - Menyukai dan berkomentar pada postingan
 - Forum berdasarkan kampus dan kota, dengan filter
 - Melihat dan mengikuti event, termasuk menyukai dan berkomentar
-- Pencarian konten
+- Pencarian konten, dengan riwayat pencarian terakhir yang tampil saat kolom pencarian kosong
 - Melaporkan postingan yang melanggar aturan
 - Mengajukan banding jika postingan dihapus atau akun dibekukan
 - Notifikasi dalam aplikasi (balasan komentar dan peringatan admin), tanpa refresh halaman
@@ -56,6 +56,7 @@ Campushub adalah platform forum dan informasi kampus untuk mahasiswa. Pengguna d
 | Forum kampus dan kota | Data contoh | Menggunakan `app/Support/DummyData.php` |
 | Event | Data contoh | Menggunakan `app/Support/DummyData.php` |
 | Pencarian | Data contoh | Menggunakan `app/Support/DummyData.php` |
+| Riwayat pencarian | Berjalan | Disimpan di `localStorage` browser, terpisah per akun dan tidak tersinkron antar perangkat |
 | Halaman akun dan profil pengguna lain | Data contoh | Menggunakan `app/Support/DummyData.php` |
 
 ## Teknologi
