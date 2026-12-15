@@ -293,6 +293,16 @@ public static function postById(int $id): ?array
             $query->where('prodi', $pengguna->prodi);
         }
 
+        // Filter media: tampilkan hanya postingan yang memiliki foto dan/atau video
+        $jenisMedia = self::filterMedia($request);
+        if ($jenisMedia !== []) {
+            $query->where(function (Builder $w) use ($jenisMedia): void {
+                foreach ($jenisMedia as $kolom) {
+                    $w->orWhere(fn (Builder $s) => $s->whereNotNull($kolom)->where($kolom, '!=', ''));
+                }
+            });
+        }
+
         $q = strtolower(trim((string) $request->query('q', '')));
         if ($q !== '') {
             $query->where(function (Builder $w) use ($q): void {
@@ -355,10 +365,48 @@ public static function postById(int $id): ?array
             return [];
         }
 
+        $jenisMedia = self::filterMedia($request);
+
         return array_values(array_filter(
             self::filterEvents(self::events(), $request),
-            fn ($e) => self::sesuaiLingkupEvent($e, $scope) && self::sesuaiForum($e, $scope)
+            fn ($e) => self::sesuaiLingkupEvent($e, $scope)
+                && self::sesuaiForum($e, $scope)
+                && self::punyaMedia($e, $jenisMedia)
         ));
+    }
+
+    /**
+     * Jenis media yang dipilih pada filter feed (parameter ?media=foto, video, atau foto,video).
+     * Nilai di luar daftar diabaikan; hasil kosong berarti filter media tidak aktif.
+     *
+     * @return array<int, string>
+     */
+    public static function filterMedia(Request $request): array
+    {
+        $dipilih = array_map('trim', explode(',', strtolower((string) $request->query('media', ''))));
+
+        return array_values(array_intersect(['foto', 'video'], $dipilih));
+    }
+
+    /**
+     * Apakah item memiliki salah satu jenis media yang dipilih. Tanpa pilihan, semua item lolos.
+     *
+     * @param  array<string, mixed>  $item
+     * @param  array<int, string>  $jenisMedia
+     */
+    private static function punyaMedia(array $item, array $jenisMedia): bool
+    {
+        if ($jenisMedia === []) {
+            return true;
+        }
+
+        foreach ($jenisMedia as $kolom) {
+            if (! empty($item[$kolom])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @return array<string, mixed> */
@@ -499,9 +547,13 @@ public static function postById(int $id): ?array
         $q = strtolower(trim((string) $request->query('q', '')));
         $prodiSaya = $request->boolean('hanya_prodi') ? self::penggunaLogin()?->prodi : null;
         $urut = $request->query('urut', 'teramai');
+        $jenisMedia = self::filterMedia($request);
 
-        $hasil = array_values(array_filter($posts, function ($p) use ($q, $prodiSaya, $scope) {
+        $hasil = array_values(array_filter($posts, function ($p) use ($q, $prodiSaya, $scope, $jenisMedia) {
             if ($scope && $p['scope'] !== $scope) {
+                return false;
+            }
+            if (! self::punyaMedia($p, $jenisMedia)) {
                 return false;
             }
             if (! self::sesuaiForum($p, $scope)) {

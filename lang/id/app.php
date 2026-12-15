@@ -553,4 +553,8 @@ return [
     'event_ditemukan' => ":jumlah event ditemukan",
     'satu_hari' => "1 hari",
     'gratis' => "Gratis",
+    'media' => "Media",
+    'foto' => "Foto",
+    'video' => "Video",
+    'tidak_ada_postingan_media' => "Belum ada postingan dengan media yang dipilih.",
 ];

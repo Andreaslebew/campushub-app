@@ -6,11 +6,22 @@
     $prodiSaya = auth()->user()?->prodi;
     $kotaSaya = auth()->user()?->kota;
     $kampusSaya = auth()->user()?->kampus;
+
+    // Filter media: bisa memilih Foto, Video, atau keduanya (postingan yang punya salah satunya)
+    $mediaAktif = \App\Support\DummyData::filterMedia(request());
+    $urlMedia = function (string $jenis) use ($mediaAktif) {
+        $baru = in_array($jenis, $mediaAktif, true)
+            ? array_diff($mediaAktif, [$jenis])
+            : array_merge($mediaAktif, [$jenis]);
+        $baru = array_values(array_intersect(['foto', 'video'], $baru));
+
+        return request()->fullUrlWithQuery(['media' => $baru ? implode(',', $baru) : null]);
+    };
 @endphp
 
 {{-- Indikator filter aktif (titik di tombol slider) --}}
 @section('filter-aktif-indikator')
-    @if ($hanyaProdi || $urut === 'terbaru')
+    @if ($hanyaProdi || $urut === 'terbaru' || $mediaAktif)
         <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-neutral-900"></span>
     @endif
 @endsection
@@ -34,6 +45,30 @@
             </a>
         </div>
 
+        {{-- Filter media: postingan dan event yang memiliki foto dan/atau video --}}
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="shrink-0 text-xs font-semibold text-neutral-500">{{ __('app.media') }}</span>
+            <a href="{{ $urlMedia('foto') }}" aria-pressed="{{ in_array('foto', $mediaAktif, true) ? 'true' : 'false' }}"
+                class="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition
+                {{ in_array('foto', $mediaAktif, true) ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="3" />
+                    <circle cx="9" cy="10" r="1.75" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-9 9" />
+                </svg>
+                {{ __('app.foto') }}
+            </a>
+            <a href="{{ $urlMedia('video') }}" aria-pressed="{{ in_array('video', $mediaAktif, true) ? 'true' : 'false' }}"
+                class="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition
+                {{ in_array('video', $mediaAktif, true) ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="3" />
+                    <path stroke-linejoin="round" d="M10.5 9.5v5l4.5-2.5-4.5-2.5z" />
+                </svg>
+                {{ __('app.video') }}
+            </a>
+        </div>
+
         {{-- Filter prodi otomatis: tidak perlu memilih, cukup aktifkan --}}
         @if ($prodiSaya)
             <div class="flex flex-wrap items-center gap-2">
@@ -53,7 +88,7 @@
             <p class="text-xs text-neutral-500">{{ __('app.menampilkan_kampus') }} <span class="font-semibold text-neutral-700">{{ $kampusSaya }}</span>.</p>
         @endif
 
-        @if ($hanyaProdi || $urut === 'terbaru')
+        @if ($hanyaProdi || $urut === 'terbaru' || $mediaAktif)
             <a href="{{ url()->current() }}" class="inline-block text-xs text-neutral-400 underline hover:text-neutral-700">
                 {{ __('app.reset_filter') }}
             </a>
