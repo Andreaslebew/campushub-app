@@ -77,7 +77,7 @@ Campushub adalah platform forum dan informasi kampus untuk mahasiswa. Pengguna d
 1. Clone repositori dan masuk ke folder proyek.
 
    ```bash
-   git clone https://github.com/USERNAME/campushub.git
+   git clone https://github.com/Andreaslebew/campushub-app.git
    cd campushub
    ```
 
