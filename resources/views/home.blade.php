@@ -35,102 +35,135 @@
 
 {{-- Konten panel filter di navbar --}}
 @section('filter-panel')
-    <div class="space-y-3">
+    @php
+        $kelasWadah = 'flex w-full rounded-full border border-neutral-300 bg-white p-0.5';
+        $kelasSegmen = 'flex flex-1 items-center justify-center rounded-full px-3 py-1.5 text-center text-sm font-medium leading-tight transition';
+        $kelasAktif = 'bg-neutral-900 text-white';
+        $kelasNormal = 'text-neutral-700 hover:text-neutral-900';
+        $kelasLabel = 'mb-1.5 block text-xs font-semibold text-neutral-500';
+        $kelasChip = 'rounded-full border px-4 py-1.5 text-sm font-medium transition';
+        $kelasChipAktif = 'border-neutral-900 bg-neutral-900 text-white';
+        $kelasChipNormal = 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900';
+    @endphp
 
-        {{-- Urutan --}}
-        <div class="flex items-center gap-2">
-            <span class="shrink-0 text-xs font-semibold text-neutral-500">{{ __('app.urutan') }}</span>
-            <a href="{{ request()->fullUrlWithQuery(['urut' => 'teramai']) }}"
-                class="rounded-full border px-4 py-1.5 text-sm font-medium transition
-                {{ $urut === 'teramai' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                {{ __('app.teramai') }}
-            </a>
-            <a href="{{ request()->fullUrlWithQuery(['urut' => 'terbaru']) }}"
-                class="rounded-full border px-4 py-1.5 text-sm font-medium transition
-                {{ $urut === 'terbaru' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                {{ __('app.terbaru') }}
-            </a>
-        </div>
+    <div class="space-y-4">
 
-        {{-- Filter media: postingan dan event yang memiliki foto dan/atau video --}}
-        <div class="flex flex-wrap items-center gap-2">
-            <span class="shrink-0 text-xs font-semibold text-neutral-500">{{ __('app.media') }}</span>
-            <a href="{{ $urlMedia('foto') }}" aria-pressed="{{ in_array('foto', $mediaAktif, true) ? 'true' : 'false' }}"
-                class="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition
-                {{ in_array('foto', $mediaAktif, true) ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="16" rx="3" />
-                    <circle cx="9" cy="10" r="1.75" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-9 9" />
-                </svg>
-                {{ __('app.foto') }}
-            </a>
-            <a href="{{ $urlMedia('video') }}" aria-pressed="{{ in_array('video', $mediaAktif, true) ? 'true' : 'false' }}"
-                class="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition
-                {{ in_array('video', $mediaAktif, true) ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="3" />
-                    <path stroke-linejoin="round" d="M10.5 9.5v5l4.5-2.5-4.5-2.5z" />
-                </svg>
-                {{ __('app.video') }}
-            </a>
-        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
-        {{-- Filter tanya-jawab: pertanyaan, belum terjawab --}}
-        <div class="flex flex-wrap items-center gap-2">
-            <span class="shrink-0 text-xs font-semibold text-neutral-500">{{ __('app.tj_filter_judul') }}</span>
-            <a href="{{ request()->fullUrlWithQuery(['pertanyaan' => $pertanyaanAktif ? null : 1, 'belum_terjawab' => null]) }}"
-                aria-pressed="{{ $pertanyaanAktif ? 'true' : 'false' }}"
-                class="rounded-full border px-4 py-1.5 text-sm font-medium transition
-                {{ $pertanyaanAktif ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                {{ __('app.tj_pertanyaan') }}
-            </a>
-            <a href="{{ request()->fullUrlWithQuery(['belum_terjawab' => $belumTerjawabAktif ? null : 1, 'pertanyaan' => null]) }}"
-                aria-pressed="{{ $belumTerjawabAktif ? 'true' : 'false' }}"
-                class="rounded-full border px-4 py-1.5 text-sm font-medium transition
-                {{ $belumTerjawabAktif ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                {{ __('app.tj_belum_terjawab') }}
-            </a>
-        </div>
-
-        {{-- Filter topik --}}
-        <div class="flex flex-wrap items-center gap-2">
-            <span class="shrink-0 text-xs font-semibold text-neutral-500">{{ __('app.tj_topik') }}</span>
-            @foreach (config('akademik.topik', []) as $topik)
-                <a href="{{ request()->fullUrlWithQuery(['topik' => $topikAktif === $topik ? null : $topik]) }}"
-                    aria-pressed="{{ $topikAktif === $topik ? 'true' : 'false' }}"
-                    class="rounded-full border px-3 py-1 text-xs font-medium transition
-                    {{ $topikAktif === $topik ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                    {{ __('app.tj_topik_'.$topik) }}
-                </a>
-            @endforeach
-        </div>
-
-        {{-- Filter prodi otomatis: tidak perlu memilih, cukup aktifkan --}}
-        @if ($prodiSaya)
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="shrink-0 text-xs font-semibold text-neutral-500">Prodi</span>
-                <a href="{{ request()->fullUrlWithQuery(['hanya_prodi' => $hanyaProdi ? null : 1]) }}"
-                    class="rounded-full border px-4 py-1.5 text-sm font-medium transition
-                    {{ $hanyaProdi ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
-                    {{ $hanyaProdi ? __('app.hanya_prefix') : '' }}{{ $prodiSaya }}
-                </a>
+            {{-- Urutan --}}
+            <div>
+                <span class="{{ $kelasLabel }}">{{ __('app.urutan') }}</span>
+                <div class="{{ $kelasWadah }}">
+                    <a href="{{ request()->fullUrlWithQuery(['urut' => 'teramai']) }}"
+                        aria-current="{{ $urut === 'teramai' ? 'true' : 'false' }}"
+                        class="{{ $kelasSegmen }} {{ $urut === 'teramai' ? $kelasAktif : $kelasNormal }}">
+                        {{ __('app.teramai') }}
+                    </a>
+                    <a href="{{ request()->fullUrlWithQuery(['urut' => 'terbaru']) }}"
+                        aria-current="{{ $urut === 'terbaru' ? 'true' : 'false' }}"
+                        class="{{ $kelasSegmen }} {{ $urut === 'terbaru' ? $kelasAktif : $kelasNormal }}">
+                        {{ __('app.terbaru') }}
+                    </a>
+                </div>
             </div>
-        @endif
 
-        {{-- Info lingkup forum pengguna --}}
-        @if (request()->is('kota*') && $kotaSaya)
-            <p class="text-xs text-neutral-500">{{ __('app.menampilkan_kota') }} <span class="font-semibold text-neutral-700">{{ $kotaSaya }}</span>.</p>
-        @elseif (request()->is('kampus*') && $kampusSaya)
-            <p class="text-xs text-neutral-500">{{ __('app.menampilkan_kampus') }} <span class="font-semibold text-neutral-700">{{ $kampusSaya }}</span>.</p>
-        @endif
+            {{-- Media: foto dan/atau video (boleh keduanya) --}}
+            <div>
+                <span class="{{ $kelasLabel }}">{{ __('app.media') }}</span>
+                <div class="{{ $kelasWadah }}">
+                    <a href="{{ $urlMedia('foto') }}"
+                        aria-pressed="{{ in_array('foto', $mediaAktif, true) ? 'true' : 'false' }}"
+                        class="{{ $kelasSegmen }} {{ in_array('foto', $mediaAktif, true) ? $kelasAktif : $kelasNormal }}">
+                        {{ __('app.foto') }}
+                    </a>
+                    <a href="{{ $urlMedia('video') }}"
+                        aria-pressed="{{ in_array('video', $mediaAktif, true) ? 'true' : 'false' }}"
+                        class="{{ $kelasSegmen }} {{ in_array('video', $mediaAktif, true) ? $kelasAktif : $kelasNormal }}">
+                        {{ __('app.video') }}
+                    </a>
+                </div>
+            </div>
 
-        @if ($adaFilter)
-            <a href="{{ url()->current() }}" class="inline-block text-xs text-neutral-400 underline hover:text-neutral-700">
-                {{ __('app.reset_filter') }}
-            </a>
-        @endif
+            {{-- Tanya-jawab: semua, pertanyaan, atau belum terjawab (saling meniadakan) --}}
+            <div>
+                <span class="{{ $kelasLabel }}">{{ __('app.tj_filter_judul') }}</span>
+                <div class="{{ $kelasWadah }}">
+                    <a href="{{ request()->fullUrlWithQuery(['pertanyaan' => null, 'belum_terjawab' => null]) }}"
+                        aria-pressed="{{ ! $tanyaJawab['pertanyaan'] ? 'true' : 'false' }}"
+                        class="{{ $kelasSegmen }} {{ ! $tanyaJawab['pertanyaan'] ? $kelasAktif : $kelasNormal }}">
+                        {{ __('app.semua') }}
+                    </a>
+                    <a href="{{ request()->fullUrlWithQuery(['pertanyaan' => 1, 'belum_terjawab' => null]) }}"
+                        aria-pressed="{{ $pertanyaanAktif ? 'true' : 'false' }}"
+                        class="{{ $kelasSegmen }} {{ $pertanyaanAktif ? $kelasAktif : $kelasNormal }}">
+                        {{ __('app.tj_pertanyaan') }}
+                    </a>
+                    <a href="{{ request()->fullUrlWithQuery(['belum_terjawab' => 1, 'pertanyaan' => null]) }}"
+                        aria-pressed="{{ $belumTerjawabAktif ? 'true' : 'false' }}"
+                        class="{{ $kelasSegmen }} {{ $belumTerjawabAktif ? $kelasAktif : $kelasNormal }}">
+                        {{ __('app.tj_belum_terjawab') }}
+                    </a>
+                </div>
+            </div>
+
+            {{-- Topik: satu daftar pilihan, tidak lagi deretan tombol --}}
+            <div>
+                <label for="filter-topik" class="{{ $kelasLabel }}">{{ __('app.tj_topik') }}</label>
+                <select id="filter-topik"
+                    class="w-full rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:ring-0">
+                    <option value="">{{ __('app.tj_semua_topik') }}</option>
+                    @foreach (config('akademik.topik', []) as $topik)
+                        <option value="{{ $topik }}" @selected($topikAktif === $topik)>{{ __('app.tj_topik_'.$topik) }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        {{-- Prodi otomatis dan info lingkup --}}
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                @if ($prodiSaya)
+                    <span class="text-xs font-semibold text-neutral-500">Prodi</span>
+                    <a href="{{ request()->fullUrlWithQuery(['hanya_prodi' => $hanyaProdi ? null : 1]) }}"
+                        aria-pressed="{{ $hanyaProdi ? 'true' : 'false' }}"
+                        class="{{ $kelasChip }} {{ $hanyaProdi ? $kelasChipAktif : $kelasChipNormal }}">
+                        {{ $hanyaProdi ? __('app.hanya_prefix') : '' }}{{ $prodiSaya }}
+                    </a>
+                @endif
+
+                @if (request()->is('kota*') && $kotaSaya)
+                    <p class="text-xs text-neutral-500">{{ __('app.menampilkan_kota') }} <span class="font-semibold text-neutral-700">{{ $kotaSaya }}</span>.</p>
+                @elseif (request()->is('kampus*') && $kampusSaya)
+                    <p class="text-xs text-neutral-500">{{ __('app.menampilkan_kampus') }} <span class="font-semibold text-neutral-700">{{ $kampusSaya }}</span>.</p>
+                @endif
+            </div>
+
+            @if ($adaFilter)
+                <a href="{{ url()->current() }}" class="text-xs font-medium text-neutral-500 underline hover:text-neutral-900">
+                    {{ __('app.reset_filter') }}
+                </a>
+            @endif
+        </div>
     </div>
+
+    <script>
+        (function () {
+            var pilihTopik = document.getElementById('filter-topik');
+            if (!pilihTopik) {
+                return;
+            }
+
+            pilihTopik.addEventListener('change', function () {
+                var alamat = new URL(window.location.href);
+                if (pilihTopik.value) {
+                    alamat.searchParams.set('topik', pilihTopik.value);
+                } else {
+                    alamat.searchParams.delete('topik');
+                }
+                window.location.href = alamat.toString();
+            });
+        })();
+    </script>
 @endsection
 
 @section('content')
