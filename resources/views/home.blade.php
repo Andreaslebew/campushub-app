@@ -134,10 +134,23 @@
                 @endif
             </div>
 
+            {{-- Reset filter: selalu tampil; aktif (bisa ditekan) saat ada filter yang dipakai --}}
             @if ($adaFilter)
-                <a href="{{ url()->current() }}" class="text-xs font-medium text-neutral-500 underline hover:text-neutral-900">
+                <a href="{{ url()->current() }}"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-neutral-900 bg-white px-4 py-1.5 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-900 hover:text-white">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5.6 15A8 8 0 0019 12.4M18.4 9A8 8 0 005 11.6" />
+                    </svg>
                     {{ __('app.reset_filter') }}
                 </a>
+            @else
+                <span aria-disabled="true"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-1.5 text-sm font-medium text-neutral-400">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5.6 15A8 8 0 0019 12.4M18.4 9A8 8 0 005 11.6" />
+                    </svg>
+                    {{ __('app.reset_filter') }}
+                </span>
             @endif
         </div>
     </div>
