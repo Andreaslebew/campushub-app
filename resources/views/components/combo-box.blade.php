@@ -13,8 +13,9 @@
 ])
 
 <div class="relative" data-wadah-input
-    x-data="comboBox(@js(['nama' => $name, 'opsi' => $opsi, 'nilai' => $nilai, 'peta' => $peta, 'induk' => $induk, 'nilaiInduk' => $nilaiInduk, 'hanyaPilih' => $hanyaPilih, 'kosongkan' => $kosongkan, 'labels' => $labels]))"
+    x-data="comboBox(@js(['nama' => $name, 'id' => $id ?? $name, 'opsi' => $opsi, 'nilai' => $nilai, 'peta' => $peta, 'induk' => $induk, 'nilaiInduk' => $nilaiInduk, 'hanyaPilih' => $hanyaPilih, 'kosongkan' => $kosongkan, 'labels' => $labels]))"
     @combo-berubah.window="dengarInduk($event.detail)"
+    @combo-atur.window="aturDariLuar($event.detail)"
     @click.outside="tutup()">
 
     <input type="text" id="{{ $id ?? $name }}" role="combobox" autocomplete="off"
@@ -27,7 +28,7 @@
             x-model="cari"
         @endif
         :aria-expanded="terbuka.toString()"
-        :disabled="peta && opsi.length === 0"
+        :disabled="nonaktif || (peta && opsi.length === 0)"
         placeholder="{{ $placeholder ?? __('app.ketik_untuk_mencari') }}"
         @focus="bukaSemua()"
         @click="hanyaPilih && (terbuka ? tutup() : bukaSemua())"
@@ -39,7 +40,7 @@
         {{ $attributes->merge(['class' => 'block w-full rounded-xl border-neutral-300 bg-white px-4 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0 disabled:bg-neutral-100']) }}>
 
     {{-- Nilai yang benar-benar dikirim ke server --}}
-    <input type="hidden" name="{{ $name }}" :value="nilai">
+    <input type="hidden" name="{{ $name }}" :value="nilai" :disabled="nonaktif">
 
     <ul x-show="terbuka" x-cloak
         class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-lg">

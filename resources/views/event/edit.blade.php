@@ -46,12 +46,11 @@
 
                 <div class="space-y-1.5">
                     <label for="kategori" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.kategori_event') }}</label>
-                    <select id="kategori" name="kategori" required
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        @foreach ($daftarKategori as $kat)
-                            <option value="{{ $kat }}" @selected(old('kategori', $event['kategori'] ?? '') === $kat)>{{ \App\Support\Terjemahan::kategori($kat) }}</option>
-                        @endforeach
-                    </select>
+                    @php
+                        $labelKategoriEvent = collect($daftarKategori)->mapWithKeys(fn ($kat) => [$kat => \App\Support\Terjemahan::kategori($kat)])->all();
+                    @endphp
+                    <x-combo-box id="kategori" name="kategori" :opsi="$daftarKategori" :labels="$labelKategoriEvent"
+                        :nilai="old('kategori', $event['kategori'] ?? collect($daftarKategori)->first())" :hanya-pilih="true" required />
                     @error('kategori')
                         <p class="text-xs text-rose-600">{{ $message }}</p>
                     @enderror

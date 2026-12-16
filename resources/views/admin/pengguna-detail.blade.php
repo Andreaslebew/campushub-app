@@ -57,11 +57,9 @@
 
             <div>
                 <label for="tindakan" class="block text-xs font-medium text-neutral-700">{{ __('app.tindakan') }}</label>
-                <select id="tindakan" name="tindakan"
-                    class="mt-1 block w-full rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">
-                    <option value="suspend" @selected(old('tindakan') === 'suspend')>{{ __('app.suspend_saja') }}</option>
-                    <option value="suspend_hapus" @selected(old('tindakan') === 'suspend_hapus')>{{ __('app.suspend_lalu_hapus') }}</option>
-                </select>
+                <x-combo-box id="tindakan" name="tindakan" :opsi="['suspend', 'suspend_hapus']"
+                    :labels="['suspend' => __('app.suspend_saja'), 'suspend_hapus' => __('app.suspend_lalu_hapus')]"
+                    :nilai="old('tindakan', 'suspend')" :hanya-pilih="true" />
             </div>
 
             <div>

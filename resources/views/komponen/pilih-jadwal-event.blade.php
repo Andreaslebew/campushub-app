@@ -21,11 +21,9 @@
     {{-- Jangkauan event --}}
     <div class="space-y-1.5">
         <label for="scope-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.jangkauan_event') }}</label>
-        <select id="scope-event" name="scope"
-            class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0 @error('scope') is-invalid @enderror">
-            <option value="Umum" @selected($scopeTerpilih === 'Umum')>{{ __('app.umum_opsi') }}</option>
-            <option value="Kampus" @selected($scopeTerpilih === 'Kampus')>{{ __('app.kampus_opsi', ['kampus' => auth()->user()->kampus ?? __('app.kampus_ini')]) }}</option>
-        </select>
+        <x-combo-box id="scope-event" name="scope" :opsi="['Umum', 'Kampus']"
+            :labels="['Umum' => __('app.umum_opsi'), 'Kampus' => __('app.kampus_opsi', ['kampus' => auth()->user()->kampus ?? __('app.kampus_ini')])]"
+            :nilai="$scopeTerpilih" :hanya-pilih="true" class="{{ $errors->has('scope') ? 'is-invalid' : '' }}" />
         <p class="text-[11px] text-neutral-500">
             {{ __('app.jangkauan_keterangan') }}
         </p>
@@ -83,38 +81,26 @@
             <div class="space-y-1">
                 <span class="text-[11px] font-semibold text-neutral-600">{{ __('app.jam_mulai') }}</span>
                 <div class="flex items-center gap-1.5">
-                    <select data-jam="mulai-jam"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        @foreach ($daftarJam as $jam)
-                            <option value="{{ $jam }}" @selected($jam === $jamMulai)>{{ $jam }}</option>
-                        @endforeach
-                    </select>
+                    <div class="min-w-0 flex-1">
+                        <x-combo-box id="jam-mulai" name="jam_mulai" :opsi="$daftarJam" :nilai="$jamMulai" :hanya-pilih="true" />
+                    </div>
                     <span class="font-bold text-neutral-500">:</span>
-                    <select data-jam="mulai-menit"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        @foreach ($daftarMenit as $menit)
-                            <option value="{{ $menit }}" @selected($menit === $menitMulai)>{{ $menit }}</option>
-                        @endforeach
-                    </select>
+                    <div class="min-w-0 flex-1">
+                        <x-combo-box id="menit-mulai" name="menit_mulai" :opsi="$daftarMenit" :nilai="$menitMulai" :hanya-pilih="true" />
+                    </div>
                 </div>
             </div>
 
             <div class="space-y-1">
                 <span class="text-[11px] font-semibold text-neutral-600">{{ __('app.jam_selesai') }}</span>
                 <div class="flex items-center gap-1.5">
-                    <select data-jam="selesai-jam"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        @foreach ($daftarJam as $jam)
-                            <option value="{{ $jam }}" @selected($jam === $jamSelesai)>{{ $jam }}</option>
-                        @endforeach
-                    </select>
+                    <div class="min-w-0 flex-1">
+                        <x-combo-box id="jam-selesai" name="jam_selesai" :opsi="$daftarJam" :nilai="$jamSelesai" :hanya-pilih="true" />
+                    </div>
                     <span class="font-bold text-neutral-500">:</span>
-                    <select data-jam="selesai-menit"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        @foreach ($daftarMenit as $menit)
-                            <option value="{{ $menit }}" @selected($menit === $menitSelesai)>{{ $menit }}</option>
-                        @endforeach
-                    </select>
+                    <div class="min-w-0 flex-1">
+                        <x-combo-box id="menit-selesai" name="menit_selesai" :opsi="$daftarMenit" :nilai="$menitSelesai" :hanya-pilih="true" />
+                    </div>
                 </div>
             </div>
         </div>
@@ -128,11 +114,9 @@
     {{-- Status pendaftaran --}}
     <div class="space-y-1.5">
         <label for="status-event" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.status_pendaftaran') }}</label>
-        <select id="status-event" name="status"
-            class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-            <option value="Dibuka" @selected($statusTerpilih === 'Dibuka')>{{ __('app.dibuka_opsi') }}</option>
-            <option value="Ditutup" @selected($statusTerpilih === 'Ditutup')>{{ __('app.ditutup_opsi') }}</option>
-        </select>
+        <x-combo-box id="status-event" name="status" :opsi="['Dibuka', 'Ditutup']"
+            :labels="['Dibuka' => __('app.dibuka_opsi'), 'Ditutup' => __('app.ditutup_opsi')]"
+            :nilai="$statusTerpilih" :hanya-pilih="true" />
         @error('status')
             <p class="text-xs text-rose-600">{{ $message }}</p>
         @enderror
@@ -140,7 +124,7 @@
 </div>
 
 <script>
-    (function () {
+    document.addEventListener('DOMContentLoaded', function () {
         const wadah = document.getElementById('jadwal-event');
         if (!wadah) {
             return;
@@ -152,18 +136,29 @@
         const wrapSelesai = wadah.querySelector('[data-wrap-selesai]');
         const tanggalMulai = document.getElementById('tanggal');
         const tanggalSelesai = document.getElementById('tanggal-selesai');
-        const jamMulai = wadah.querySelector('[data-jam="mulai-jam"]');
-        const menitMulai = wadah.querySelector('[data-jam="mulai-menit"]');
-        const jamSelesai = wadah.querySelector('[data-jam="selesai-jam"]');
-        const menitSelesai = wadah.querySelector('[data-jam="selesai-menit"]');
         const inputWaktu = document.getElementById('waktu');
+        const daftarJam = @json($daftarJam);
+        const daftarMenit = @json($daftarMenit);
+
+        // Nilai jam dan menit saat ini, diperbarui dari dropdown combo
+        const nilaiJam = {
+            'jam-mulai': @json($jamMulai),
+            'menit-mulai': @json($menitMulai),
+            'jam-selesai': @json($jamSelesai),
+            'menit-selesai': @json($menitSelesai),
+        };
 
         function dua(angka) {
             return String(angka).padStart(2, '0');
         }
 
-        function menitDariWaktu(jam, menit) {
-            return parseInt(jam.value, 10) * 60 + parseInt(menit.value, 10);
+        function menitDari(jam, menit) {
+            return parseInt(jam, 10) * 60 + parseInt(menit, 10);
+        }
+
+        function atur(id, nilai) {
+            nilaiJam[id] = nilai;
+            window.aturCombo(id, { nilai: nilai });
         }
 
         function satuHari() {
@@ -180,31 +175,35 @@
         // Jika hari yang sama, jam selesai tidak boleh sebelum atau sama dengan jam mulai
         function batasiJamSelesai() {
             const adaBatas = satuHari();
-            const jamMulaiAngka = parseInt(jamMulai.value, 10);
-            const menitMulaiAngka = parseInt(menitMulai.value, 10);
+            const jamMulaiAngka = parseInt(nilaiJam['jam-mulai'], 10);
+            const menitMulaiAngka = parseInt(nilaiJam['menit-mulai'], 10);
 
-            Array.from(jamSelesai.options).forEach(function (opsi) {
-                opsi.disabled = adaBatas && parseInt(opsi.value, 10) < jamMulaiAngka;
-            });
-
-            const jamSelesaiSama = parseInt(jamSelesai.value, 10) === jamMulaiAngka;
-            Array.from(menitSelesai.options).forEach(function (opsi) {
-                opsi.disabled = adaBatas && jamSelesaiSama && parseInt(opsi.value, 10) <= menitMulaiAngka;
-            });
-
-            if (adaBatas && menitDariWaktu(jamSelesai, menitSelesai) <= menitDariWaktu(jamMulai, menitMulai)) {
+            if (adaBatas && menitDari(nilaiJam['jam-selesai'], nilaiJam['menit-selesai']) <= menitDari(nilaiJam['jam-mulai'], nilaiJam['menit-mulai'])) {
                 if (menitMulaiAngka < 59) {
-                    jamSelesai.value = dua(jamMulaiAngka);
-                    menitSelesai.value = dua(menitMulaiAngka + 1);
+                    atur('jam-selesai', dua(jamMulaiAngka));
+                    atur('menit-selesai', dua(menitMulaiAngka + 1));
                 } else if (jamMulaiAngka < 23) {
-                    jamSelesai.value = dua(jamMulaiAngka + 1);
-                    menitSelesai.value = '00';
+                    atur('jam-selesai', dua(jamMulaiAngka + 1));
+                    atur('menit-selesai', '00');
                 }
             }
+
+            // Daftar pilihan jam dan menit selesai mengikuti jam mulai
+            const jamSelesaiAngka = parseInt(nilaiJam['jam-selesai'], 10);
+            window.aturCombo('jam-selesai', {
+                opsi: daftarJam.filter(function (jam) {
+                    return !adaBatas || parseInt(jam, 10) >= jamMulaiAngka;
+                }),
+            });
+            window.aturCombo('menit-selesai', {
+                opsi: daftarMenit.filter(function (menit) {
+                    return !adaBatas || jamSelesaiAngka !== jamMulaiAngka || parseInt(menit, 10) > menitMulaiAngka;
+                }),
+            });
         }
 
         function perbaruiWaktu() {
-            inputWaktu.value = jamMulai.value + '.' + menitMulai.value + ' - ' + jamSelesai.value + '.' + menitSelesai.value + ' WIB';
+            inputWaktu.value = nilaiJam['jam-mulai'] + '.' + nilaiJam['menit-mulai'] + ' - ' + nilaiJam['jam-selesai'] + '.' + nilaiJam['menit-selesai'] + ' WIB';
         }
 
         function perbaruiSemua() {
@@ -243,10 +242,16 @@
             perbaruiSemua();
         });
         tanggalSelesai.addEventListener('change', perbaruiSemua);
-        [jamMulai, menitMulai, jamSelesai, menitSelesai].forEach(function (elemen) {
-            elemen.addEventListener('change', perbaruiSemua);
+
+        // Pilihan jam dan menit dari dropdown combo
+        window.addEventListener('combo-berubah', function (e) {
+            if (!(e.detail.id in nilaiJam)) {
+                return;
+            }
+            nilaiJam[e.detail.id] = e.detail.nilai;
+            perbaruiSemua();
         });
 
         aturMode(!tanggalSelesai.disabled);
-    })();
+    });
 </script>

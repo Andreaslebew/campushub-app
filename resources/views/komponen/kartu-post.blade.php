@@ -71,13 +71,12 @@
                         <form method="POST" action="{{ route('post.lapor', $post['id']) }}"
                             class="absolute right-0 z-20 mt-2 w-64 space-y-2 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg">
                             @csrf
-                            <select name="alasan" required
-                                class="w-full rounded-lg border-neutral-300 text-xs focus:border-neutral-900 focus:ring-0">
-                                <option value="">{{ __('app.pilih_alasan') }}</option>
-                                @foreach (\App\Models\LaporanPost::ALASAN as $alasan)
-                                    <option value="{{ $alasan }}">{{ \App\Support\Terjemahan::alasanLaporan($alasan) }}</option>
-                                @endforeach
-                            </select>
+                            @php
+                                    $labelAlasanLaporan = collect(\App\Models\LaporanPost::ALASAN)->mapWithKeys(fn ($alasan) => [$alasan => \App\Support\Terjemahan::alasanLaporan($alasan)])->all();
+                                @endphp
+                                <x-combo-box id="alasan-laporan-{{ $post['id'] }}" name="alasan" :opsi="\App\Models\LaporanPost::ALASAN"
+                                    :labels="$labelAlasanLaporan" :hanya-pilih="true" :kosongkan="__('app.pilih_alasan')" required
+                                    class="text-xs" />
                             <textarea name="keterangan" rows="2" maxlength="500" placeholder="{{ __('app.keterangan_opsional') }}"
                                 class="w-full rounded-lg border-neutral-300 text-xs placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0"></textarea>
                             <button type="submit"

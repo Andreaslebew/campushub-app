@@ -43,12 +43,9 @@
 
             <div class="space-y-1.5">
                 <label for="scope-post" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.forum') }}</label>
-                <select id="scope-post" name="scope"
-                    class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0 
-                    @error('scope') is-invalid @enderror">
-                    <option value="Kota" @selected(old('scope') === 'Kota')>{{ __('app.forum_kota') }}</option>
-                    <option value="Kampus" @selected(old('scope') === 'Kampus')>{{ __('app.forum_kampus') }}</option>
-                </select>
+                <x-combo-box id="scope-post" name="scope" :opsi="['Kota', 'Kampus']"
+                    :labels="['Kota' => __('app.forum_kota'), 'Kampus' => __('app.forum_kampus')]"
+                    :nilai="old('scope', 'Kota')" :hanya-pilih="true" class="{{ $errors->has('scope') ? 'is-invalid' : '' }}" />
                 @error('scope')
                     <p class="text-xs text-rose-600">{{ $message }}</p>
                 @enderror
@@ -57,11 +54,9 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="space-y-1.5">
                     <label for="jenis-post" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.tj_jenis') }}</label>
-                    <select id="jenis-post" name="jenis"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        <option value="diskusi" @selected(old('jenis', 'diskusi') === 'diskusi')>💬 {{ __('app.tj_diskusi') }}</option>
-                        <option value="pertanyaan" @selected(old('jenis') === 'pertanyaan')>❓ {{ __('app.tj_pertanyaan') }}</option>
-                    </select>
+                    <x-combo-box id="jenis-post" name="jenis" :opsi="['diskusi', 'pertanyaan']"
+                        :labels="['diskusi' => '💬 '.__('app.tj_diskusi'), 'pertanyaan' => '❓ '.__('app.tj_pertanyaan')]"
+                        :nilai="old('jenis', 'diskusi')" :hanya-pilih="true" class="{{ $errors->has('jenis') ? 'is-invalid' : '' }}" />
                     @error('jenis')
                         <p class="text-xs text-rose-600">{{ $message }}</p>
                     @enderror
@@ -69,13 +64,11 @@
 
                 <div class="space-y-1.5">
                     <label for="topik-post" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.tj_topik') }}</label>
-                    <select id="topik-post" name="topik"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        <option value="">{{ __('app.tj_tanpa_topik') }}</option>
-                        @foreach ($daftarTopik as $topik)
-                            <option value="{{ $topik }}" @selected(old('topik') === $topik)>{{ __('app.tj_topik_'.$topik) }}</option>
-                        @endforeach
-                    </select>
+                    @php
+                        $labelTopikPost = collect($daftarTopik)->mapWithKeys(fn ($topik) => [$topik => __('app.tj_topik_'.$topik)])->all();
+                    @endphp
+                    <x-combo-box id="topik-post" name="topik" :opsi="$daftarTopik" :labels="$labelTopikPost"
+                        :nilai="old('topik', '')" :hanya-pilih="true" :kosongkan="__('app.tj_tanpa_topik')" />
                     @error('topik')
                         <p class="text-xs text-rose-600">{{ $message }}</p>
                     @enderror
@@ -119,13 +112,12 @@
 
                 <div class="space-y-1.5">
                     <label for="kategori" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.kategori_event') }}</label>
-                    <select id="kategori" name="kategori"
-                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
-                        @foreach ($daftarKategori as $kat)
-                            <option value="{{ $kat }}" @selected(old('kategori') === $kat)>{{ \App\Support\Terjemahan::kategori($kat) }}</option>
-                        @endforeach
-                        <option value="Lainnya">{{ __('app.lainnya') }}</option>
-                    </select>
+                    @php
+                        $opsiKategoriPost = [...collect($daftarKategori)->all(), 'Lainnya'];
+                        $labelKategoriPost = collect($daftarKategori)->mapWithKeys(fn ($kat) => [$kat => \App\Support\Terjemahan::kategori($kat)])->put('Lainnya', __('app.lainnya'))->all();
+                    @endphp
+                    <x-combo-box id="kategori" name="kategori" :opsi="$opsiKategoriPost" :labels="$labelKategoriPost"
+                        :nilai="old('kategori', collect($daftarKategori)->first() ?? 'Lainnya')" :hanya-pilih="true" />
                 </div>
             </div>
 
@@ -294,8 +286,8 @@
 
         function setMode(mode) {
             inputTipe.value = mode;
-            document.getElementById('scope-post').disabled = mode === 'event';
-            document.getElementById('scope-event').disabled = mode !== 'event';
+            aturCombo('scope-post', { nonaktif: mode === 'event' });
+            aturCombo('scope-event', { nonaktif: mode !== 'event' });
             if (mode === 'event') {
                 tabEvent.classList.add('active');
                 tabEvent.classList.remove('inactive');

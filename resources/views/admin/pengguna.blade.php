@@ -8,12 +8,21 @@
     <form method="GET" action="{{ route('admin.pengguna') }}" class="flex gap-2">
         <input type="search" name="q" value="{{ $q }}" placeholder="{{ __('app.cari_nama_email_nim') }}"
             class="min-w-0 flex-1 rounded-xl border-neutral-300 text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0">
-        <select name="status" onchange="this.form.submit()"
-            class="rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">
-            <option value="">{{ __('app.semua') }}</option>
-            <option value="dihapus" @selected($status === 'dihapus')>{{ __('app.dihapus') }}</option>
-            <option value="suspend" @selected($status === 'suspend')>{{ __('app.disuspend') }}</option>
-        </select>
+        <div class="w-40">
+            <x-combo-box id="filter-status" name="status" :opsi="['dihapus', 'suspend']"
+                :labels="['dihapus' => __('app.dihapus'), 'suspend' => __('app.disuspend')]"
+                :nilai="$status ?? ''" :hanya-pilih="true" :kosongkan="__('app.semua')" />
+        </div>
+        <script>
+            // Kirim ulang form saat status dipilih, seperti perilaku dropdown sebelumnya
+            window.addEventListener('combo-berubah', function (e) {
+                if (e.detail.id !== 'filter-status') {
+                    return;
+                }
+                var form = document.getElementById('filter-status').closest('form');
+                setTimeout(function () { form.submit(); }, 0);
+            });
+        </script>
     </form>
 
     <p class="text-xs text-neutral-500">{{ __('app.diurutkan_pelaporan') }}</p>

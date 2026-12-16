@@ -109,13 +109,9 @@
             {{-- Topik: satu daftar pilihan, tidak lagi deretan tombol --}}
             <div>
                 <label for="filter-topik" class="{{ $kelasLabel }}">{{ __('app.tj_topik') }}</label>
-                <select id="filter-topik"
-                    class="w-full rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:ring-0">
-                    <option value="">{{ __('app.tj_semua_topik') }}</option>
-                    @foreach (config('akademik.topik', []) as $topik)
-                        <option value="{{ $topik }}" @selected($topikAktif === $topik)>{{ __('app.tj_topik_'.$topik) }}</option>
-                    @endforeach
-                </select>
+                <x-combo-box id="filter-topik" name="topik" :opsi="config('akademik.topik', [])"
+                        :labels="collect(config('akademik.topik', []))->mapWithKeys(fn ($topik) => [$topik => __('app.tj_topik_'.$topik)])->all()"
+                        :nilai="$topikAktif ?? ''" :hanya-pilih="true" :kosongkan="__('app.tj_semua_topik')" />
             </div>
         </div>
 
@@ -148,15 +144,15 @@
 
     <script>
         (function () {
-            var pilihTopik = document.getElementById('filter-topik');
-            if (!pilihTopik) {
-                return;
-            }
+            // Pilih topik langsung memuat ulang daftar dengan parameter topik yang baru
+            window.addEventListener('combo-berubah', function (e) {
+                if (e.detail.id !== 'filter-topik') {
+                    return;
+                }
 
-            pilihTopik.addEventListener('change', function () {
                 var alamat = new URL(window.location.href);
-                if (pilihTopik.value) {
-                    alamat.searchParams.set('topik', pilihTopik.value);
+                if (e.detail.nilai) {
+                    alamat.searchParams.set('topik', e.detail.nilai);
                 } else {
                     alamat.searchParams.delete('topik');
                 }

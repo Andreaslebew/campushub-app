@@ -56,11 +56,9 @@
                     onsubmit="return confirm('{{ __('app.simpan_keputusan_konfirmasi') }}')">
                     @csrf
                     @method('PATCH')
-                    <select name="keputusan"
-                        class="block w-full rounded-xl border-neutral-300 text-sm focus:border-neutral-900 focus:ring-0">
-                        <option value="terima">{{ __('app.terima_pulihkan') }}</option>
-                        <option value="tolak">{{ __('app.tolak_tetap_berlaku') }}</option>
-                    </select>
+                    <x-combo-box id="keputusan-{{ $item->id }}" name="keputusan" :opsi="['terima', 'tolak']"
+                        :labels="['terima' => __('app.terima_pulihkan'), 'tolak' => __('app.tolak_tetap_berlaku')]"
+                        :nilai="'terima'" :hanya-pilih="true" />
                     <input type="text" name="catatan_admin" maxlength="500" placeholder="{{ __('app.catatan_opsional') }}"
                         class="block w-full rounded-xl border-neutral-300 text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0">
                     <button type="submit" class="rounded-full bg-neutral-900 px-5 py-2 text-sm font-semibold text-white hover:bg-neutral-700">

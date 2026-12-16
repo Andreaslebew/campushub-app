@@ -2,10 +2,18 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
+// Mengatur dropdown combo dari luar (mis. jadwal event): kirim id dan perubahan yang diinginkan.
+// Perubahan yang bisa diatur: opsi (daftar pilihan), nilai, dan nonaktif.
+window.aturCombo = (id, perubahan) => {
+    window.dispatchEvent(new CustomEvent('combo-atur', { detail: { id, ...perubahan } }));
+};
+
 // Dropdown yang bisa diketik untuk mencari. Jika ada "peta" dan "induk",
 // daftar pilihan otomatis berganti saat nilai di field induk berubah.
 Alpine.data('comboBox', (konfig) => ({
     nama: konfig.nama,
+    id: konfig.id ?? konfig.nama,
+    nonaktif: false,
     peta: konfig.peta,
     induk: konfig.induk,
     opsi: konfig.peta && konfig.induk
@@ -57,7 +65,7 @@ Alpine.data('comboBox', (konfig) => ({
         this.terbuka = false;
         this.sorot = 0;
 
-        this.$dispatch('combo-berubah', { nama: this.nama, nilai: item });
+        this.$dispatch('combo-berubah', { nama: this.nama, id: this.id, nilai: this.nilai });
         this.validasiInput();
     },
 
@@ -83,6 +91,25 @@ Alpine.data('comboBox', (konfig) => ({
 
     naik() {
         this.sorot = Math.max(this.sorot - 1, 0);
+    },
+
+    aturDariLuar(detail) {
+        if (detail.id !== this.id) {
+            return;
+        }
+
+        if (detail.opsi !== undefined) {
+            this.opsi = detail.opsi;
+        }
+
+        if (detail.nilai !== undefined) {
+            this.nilai = detail.nilai;
+            this.cari = detail.nilai;
+        }
+
+        if (detail.nonaktif !== undefined) {
+            this.nonaktif = detail.nonaktif;
+        }
     },
 
     dengarInduk(detail) {
