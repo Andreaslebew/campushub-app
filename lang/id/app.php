@@ -17,6 +17,7 @@ return [
     'keluar' => 'Keluar',
     'keluar_deskripsi' => 'Keluar dari akun Campushub',
     'kembali' => 'Kembali',
+    'buka_pilihan' => "Buka pilihan",
     'buka_filter' => 'Buka filter',
     'simpan' => 'Simpan',
 

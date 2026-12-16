@@ -17,6 +17,7 @@ return [
     'keluar' => 'Log out',
     'keluar_deskripsi' => 'Log out of your Campushub account',
     'kembali' => 'Back',
+    'buka_pilihan' => "Open options",
     'buka_filter' => 'Open filter',
     'simpan' => 'Save',
 
