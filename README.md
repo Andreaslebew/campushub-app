@@ -24,6 +24,8 @@ Campushub adalah platform forum dan informasi kampus untuk mahasiswa. Pengguna d
 
 - Registrasi, login, verifikasi email, dan reset kata sandi
 - Membuat, mengedit, dan menghapus postingan
+- **Tanya-jawab kampus:** tandai postingan sebagai *Pertanyaan*, beri topik (akademik, beasiswa, UKT, kos, magang, dan lainnya), lalu tandai balasan yang paling membantu sebagai *Jawaban Terbantu*. Penjawab mendapat notifikasi, dan jawabannya diringkas di bagian atas halaman pertanyaan
+- Filter feed berdasarkan topik, hanya pertanyaan, atau pertanyaan yang belum terjawab, sehingga mahasiswa yang ingin membantu mudah menemukannya
 - Menyukai dan berkomentar pada postingan
 - Forum berdasarkan kampus dan kota, dengan filter
 - Melihat dan mengikuti event, termasuk menyukai dan berkomentar
@@ -51,6 +53,7 @@ Campushub adalah platform forum dan informasi kampus untuk mahasiswa. Pengguna d
 | Profil dan pengaturan | Berjalan | Menggunakan database |
 | Panel admin | Berjalan | Menggunakan database |
 | Laporan dan banding | Berjalan | Menggunakan database |
+| Tanya-jawab (pertanyaan, topik, jawaban terbantu) | Berjalan | Menggunakan database. Topik didefinisikan di `config/akademik.php`, labelnya di `lang/*/app.php` (awalan `tj_topik_`) |
 | Notifikasi dalam aplikasi | Berjalan | Browser memeriksa notifikasi baru setiap 5 detik, memperbarui badge, dan menampilkan toast tanpa refresh halaman |
 | Membuat dan mengedit postingan | Sebagian | Tersimpan ke database, tetapi halaman daftar dan detail masih memakai data contoh |
 | Forum kampus dan kota | Data contoh | Menggunakan `app/Support/DummyData.php` |

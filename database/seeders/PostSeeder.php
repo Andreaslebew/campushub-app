@@ -39,13 +39,68 @@ class PostSeeder extends Seeder
                 $post->suka = 0;
                 $post->komentar = 0;
                 $post->dari_seed = true;
+
+                // Konten berbentuk pertanyaan dijadikan postingan tanya-jawab lengkap dengan topiknya
+                if (str_contains($post->konten, '?')) {
+                    $post->jenis = Post::JENIS_PERTANYAAN;
+                    $post->topik = $this->tebakTopik($post->konten);
+                }
+
                 $post->created_at = $waktuBuat;
                 $post->updated_at = $waktuBuat;
                 $post->save();
 
                 $this->isiInteraksi($post, $idPengguna, $waktuBuat, $utas['komentar']);
+                $this->tandaiJawabanAcak($post);
             }
         });
+    }
+
+    /** Sebagian pertanyaan diberi jawaban terbantu dari balasan utama orang lain. */
+    private function tandaiJawabanAcak(Post $post): void
+    {
+        if (! $post->adalahPertanyaan() || random_int(1, 100) > 40) {
+            return;
+        }
+
+        $jawaban = KomentarPost::where('post_id', $post->id)
+            ->whereNull('induk_id')
+            ->where('user_id', '!=', $post->user_id)
+            ->orderBy('id')
+            ->first();
+
+        if ($jawaban) {
+            $post->forceFill(['jawaban_terbaik_id' => $jawaban->id])->save();
+        }
+    }
+
+    /** Menebak topik dari kata kunci; null jika tidak ada yang cocok. */
+    private function tebakTopik(string $konten): ?string
+    {
+        $kataKunci = [
+            'beasiswa' => ['beasiswa', 'kip'],
+            'keuangan' => ['ukt', 'biaya kuliah', 'cicil'],
+            'kos' => ['kos', 'kontrakan', 'asrama'],
+            'magang' => ['magang', 'internship', 'lowongan', 'cv'],
+            'organisasi' => ['ukm', 'organisasi', 'himpunan', 'bem'],
+            'lomba' => ['lomba', 'hackathon', 'kompetisi'],
+            'kesehatan' => ['kesehatan', 'klinik', 'konseling', 'stres'],
+            'kuliner' => ['makan', 'kuliner', 'warung', 'kantin'],
+            'transportasi' => ['angkot', 'parkir', 'kereta', 'bus'],
+            'akademik' => ['krs', 'dosen', 'skripsi', 'sks', 'mata kuliah', 'semester', 'tugas'],
+        ];
+
+        $teks = mb_strtolower($konten);
+
+        foreach ($kataKunci as $topik => $daftar) {
+            foreach ($daftar as $kata) {
+                if (preg_match('/\b'.preg_quote($kata, '/').'\b/u', $teks)) {
+                    return $topik;
+                }
+            }
+        }
+
+        return null;
     }
 
     /** Suka dan komentar bertingkat untuk satu postingan, lalu penghitungnya diperbarui. */

@@ -137,6 +137,10 @@ public static function postById(int $id): ?array
             'kota' => $p->kota,
             'prodi' => $p->prodi,
             'scope' => $p->scope,
+            'jenis' => $p->jenis ?? Post::JENIS_DISKUSI,
+            'topik' => $p->topik,
+            'jawaban_terbaik_id' => $p->jawaban_terbaik_id !== null ? (int) $p->jawaban_terbaik_id : null,
+            'terjawab' => $p->jawaban_terbaik_id !== null,
             'konten' => $p->konten,
             'foto' => $p->foto,
             'video' => $p->video,
@@ -293,6 +297,17 @@ public static function postById(int $id): ?array
             $query->where('prodi', $pengguna->prodi);
         }
 
+        $tanyaJawab = self::filterTanyaJawab($request);
+        if ($tanyaJawab['topik']) {
+            $query->where('topik', $tanyaJawab['topik']);
+        }
+        if ($tanyaJawab['pertanyaan']) {
+            $query->where('jenis', Post::JENIS_PERTANYAAN);
+        }
+        if ($tanyaJawab['belum_terjawab']) {
+            $query->whereNull('jawaban_terbaik_id');
+        }
+
         // Filter media: tampilkan hanya postingan yang memiliki foto dan/atau video
         $jenisMedia = self::filterMedia($request);
         if ($jenisMedia !== []) {
@@ -365,6 +380,12 @@ public static function postById(int $id): ?array
             return [];
         }
 
+        // Event tidak punya topik maupun status jawaban, jadi disembunyikan saat filter tanya-jawab aktif
+        $tanyaJawab = self::filterTanyaJawab($request);
+        if ($tanyaJawab['topik'] || $tanyaJawab['pertanyaan']) {
+            return [];
+        }
+
         $jenisMedia = self::filterMedia($request);
 
         return array_values(array_filter(
@@ -373,6 +394,24 @@ public static function postById(int $id): ?array
                 && self::sesuaiForum($e, $scope)
                 && self::punyaMedia($e, $jenisMedia)
         ));
+    }
+
+    /**
+     * Filter tanya-jawab pada feed: ?topik=kos, ?pertanyaan=1, ?belum_terjawab=1.
+     * Topik di luar daftar diabaikan. "Belum terjawab" otomatis hanya untuk pertanyaan.
+     *
+     * @return array{topik: ?string, pertanyaan: bool, belum_terjawab: bool}
+     */
+    public static function filterTanyaJawab(Request $request): array
+    {
+        $topik = (string) $request->query('topik', '');
+        $belumTerjawab = $request->boolean('belum_terjawab');
+
+        return [
+            'topik' => in_array($topik, config('akademik.topik', []), true) ? $topik : null,
+            'pertanyaan' => $belumTerjawab || $request->boolean('pertanyaan'),
+            'belum_terjawab' => $belumTerjawab,
+        ];
     }
 
     /**
@@ -532,6 +571,16 @@ public static function postById(int $id): ?array
         return config('akademik.prodi');
     }
 
+    /**
+     * Kunci topik tanya-jawab (label ada di lang dengan awalan tj_topik_).
+     *
+     * @return array<int, string>
+     */
+    public static function daftarTopik(): array
+    {
+        return config('akademik.topik', []);
+    }
+
     public static function daftarKota(): array
     {
         return \App\Models\Kota::orderBy('nama')->pluck('nama')->all();
@@ -548,9 +597,19 @@ public static function postById(int $id): ?array
         $prodiSaya = $request->boolean('hanya_prodi') ? self::penggunaLogin()?->prodi : null;
         $urut = $request->query('urut', 'teramai');
         $jenisMedia = self::filterMedia($request);
+        $tanyaJawab = self::filterTanyaJawab($request);
 
-        $hasil = array_values(array_filter($posts, function ($p) use ($q, $prodiSaya, $scope, $jenisMedia) {
+        $hasil = array_values(array_filter($posts, function ($p) use ($q, $prodiSaya, $scope, $jenisMedia, $tanyaJawab) {
             if ($scope && $p['scope'] !== $scope) {
+                return false;
+            }
+            if ($tanyaJawab['topik'] && ($p['topik'] ?? null) !== $tanyaJawab['topik']) {
+                return false;
+            }
+            if ($tanyaJawab['pertanyaan'] && ($p['jenis'] ?? Post::JENIS_DISKUSI) !== Post::JENIS_PERTANYAAN) {
+                return false;
+            }
+            if ($tanyaJawab['belum_terjawab'] && ! empty($p['terjawab'])) {
                 return false;
             }
             if (! self::punyaMedia($p, $jenisMedia)) {

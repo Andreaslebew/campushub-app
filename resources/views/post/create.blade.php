@@ -54,6 +54,35 @@
                 @enderror
             </div>
 
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="space-y-1.5">
+                    <label for="jenis-post" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.tj_jenis') }}</label>
+                    <select id="jenis-post" name="jenis"
+                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                        <option value="diskusi" @selected(old('jenis', 'diskusi') === 'diskusi')>💬 {{ __('app.tj_diskusi') }}</option>
+                        <option value="pertanyaan" @selected(old('jenis') === 'pertanyaan')>❓ {{ __('app.tj_pertanyaan') }}</option>
+                    </select>
+                    @error('jenis')
+                        <p class="text-xs text-rose-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="topik-post" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.tj_topik') }}</label>
+                    <select id="topik-post" name="topik"
+                        class="block w-full rounded-xl border-neutral-300 px-4 py-2.5 text-xs sm:text-sm focus:border-neutral-900 focus:ring-0">
+                        <option value="">{{ __('app.tj_tanpa_topik') }}</option>
+                        @foreach ($daftarTopik as $topik)
+                            <option value="{{ $topik }}" @selected(old('topik') === $topik)>{{ __('app.tj_topik_'.$topik) }}</option>
+                        @endforeach
+                    </select>
+                    @error('topik')
+                        <p class="text-xs text-rose-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+            <p class="-mt-2 text-[11px] text-neutral-500">{{ __('app.tj_jenis_bantuan') }}</p>
+
             <div class="space-y-1.5">
                 <label for="konten" class="block text-xs sm:text-sm font-semibold text-neutral-900">{{ __('app.isi_postingan') }}</label>
                 <textarea id="konten" name="konten" rows="4" maxlength="500"

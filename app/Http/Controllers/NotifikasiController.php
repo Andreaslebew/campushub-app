@@ -58,10 +58,16 @@ class NotifikasiController extends Controller
         }
 
         if ($notif->post_id) {
-            return redirect()->route('post.show', [
+            $tujuan = route('post.show', [
                 'id' => $notif->post_id,
                 'from' => route('notifikasi').'#notif-'.$notif->id,
             ]);
+
+            if ($notif->tipe === Notifikasi::TIPE_JAWABAN && $notif->komentar_post_id) {
+                $tujuan .= '#komentar-'.$notif->komentar_post_id;
+            }
+
+            return redirect($tujuan);
         }
 
         return redirect()->route('notifikasi');

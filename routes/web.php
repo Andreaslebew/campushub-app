@@ -83,6 +83,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/banding/{id}', [BandingController::class, 'store'])->whereNumber('id')->name('banding.store');
     Route::post('/event/{id}/komentar', [EventController::class, 'komentar'])->whereNumber('id')->name('event.komentar');
     Route::post('/post/{id}/komentar', [PostController::class, 'komentar'])->whereNumber('id')->name('post.komentar');
+    Route::post('/post/{id}/komentar/{komentar}/jawaban-terbantu', [PostController::class, 'tandaiJawaban'])
+        ->whereNumber(['id', 'komentar'])
+        ->name('post.jawaban');
     Route::patch('/post/{id}/komentar/{komentar}', [KelolaKontenController::class, 'updateKomentar'])
         ->whereNumber(['id', 'komentar'])
         ->name('post.komentar.update');

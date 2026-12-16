@@ -18,4 +18,20 @@ return [
         'Pendidikan Seni Rupa',
         'Kedokteran',
     ],
+
+    // Topik kehidupan kampus untuk pertanyaan dan diskusi. Nilai di sini adalah kunci;
+    // label tampilan ada di file bahasa (lang/id dan lang/en) dengan awalan "tj_topik_".
+    'topik' => [
+        'akademik',
+        'beasiswa',
+        'keuangan',
+        'kos',
+        'magang',
+        'organisasi',
+        'lomba',
+        'kesehatan',
+        'kuliner',
+        'transportasi',
+        'lainnya',
+    ],
 ];

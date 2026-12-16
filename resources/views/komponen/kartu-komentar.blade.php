@@ -8,17 +8,34 @@
     $jumlahBalasan = count($balasan);
     $bukaEdit = $idKomentar && $errors->getBag('edit_'.$idKomentar)->any();
     $adminLogin = auth()->check() && auth()->user()->isAdmin() && $idKomentar > 0;
+    $jawabanTerbantu = $idKomentar > 0 && (int) ($jawabanTerbaikId ?? 0) === (int) $idKomentar;
+    $bisaTandaiJawaban = ($bisaTandai ?? false) && $idKomentar > 0 && ! empty($postId);
 @endphp
 
 <div class="space-y-3">
-<div id="komentar-{{ $idBalas }}" class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4">
+<div id="komentar-{{ $idBalas }}" class="scroll-mt-24 rounded-2xl border p-4 {{ $jawabanTerbantu ? 'border-emerald-300 bg-emerald-50/60' : 'border-neutral-200 bg-white' }}">
     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div class="flex flex-wrap items-center gap-2">
             <span class="font-bold text-neutral-900">{{ $komentar['penulis'] }}</span>
             <span class="text-neutral-500">· {{ $komentar['waktu'] }}{{ !empty($komentar['diedit']) ? ' · '.__('app.diedit') : '' }}</span>
+            @if ($jawabanTerbantu)
+                <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">✓ {{ __('app.tj_jawaban_terbantu') }}</span>
+            @endif
         </div>
 
         <div class="flex items-center gap-3 text-xs font-semibold">
+            @if ($bisaTandaiJawaban)
+                <form method="POST" action="{{ route('post.jawaban', [$postId, $idKomentar]) }}">
+                    @csrf
+                    @if (request('from'))
+                        <input type="hidden" name="from" value="{{ request('from') }}">
+                    @endif
+                    <button type="submit" class="{{ $jawabanTerbantu ? 'text-neutral-500 hover:text-neutral-900' : 'text-emerald-700 hover:text-emerald-900' }}">
+                        {{ $jawabanTerbantu ? __('app.tj_lepas_tanda') : __('app.tj_tandai') }}
+                    </button>
+                </form>
+            @endif
+
             @if (!empty($komentar['milik_saya']))
                 <button type="button" data-toggle="form-edit-{{ $idKomentar }}"
                     class="text-neutral-500 hover:text-neutral-900">{{ __('app.edit') }}</button>

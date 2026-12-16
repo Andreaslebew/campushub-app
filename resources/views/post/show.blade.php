@@ -20,6 +20,20 @@
 
     {{-- Postingan utama --}}
     @include('komponen.kartu-post', ['post' => $post, 'tanpaLinkDetail' => true])
+
+    {{-- Ringkasan jawaban terbantu, supaya pembaca lain langsung menemukan jawabannya --}}
+    @if (! empty($jawabanTerbaik))
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-emerald-900">✓ {{ __('app.tj_ringkasan_judul') }}</h2>
+                <a href="#komentar-{{ $jawabanTerbaik->id }}" class="text-xs font-semibold text-emerald-800 hover:underline">
+                    {{ __('app.tj_lihat_di_balasan') }} &darr;
+                </a>
+            </div>
+            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-emerald-950">{{ \Illuminate\Support\Str::limit($jawabanTerbaik->isi ?? '', 400) }}</p>
+            <p class="mt-2 text-xs text-emerald-800">{{ __('app.tj_oleh', ['nama' => $jawabanTerbaik->user?->name ?? __('app.c_seseorang')]) }}</p>
+        </div>
+    @endif
     
     @auth
     {{-- Form balasan --}}

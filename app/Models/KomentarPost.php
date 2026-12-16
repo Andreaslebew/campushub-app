@@ -30,8 +30,16 @@ class KomentarPost extends Model
             Notifikasi::whereIn('komentar_post_id', $idKomentar)->delete();
         };
 
+        // Jika balasan (atau induknya) dihapus, postingan tidak boleh menunjuk ke jawaban yang sudah hilang
+        $lepasJawaban = function (KomentarPost $komentar): void {
+            $idKomentar = $komentar->keturunan()->pluck('id')->push($komentar->id);
+            Post::withTrashed()->whereIn('jawaban_terbaik_id', $idKomentar)->update(['jawaban_terbaik_id' => null]);
+        };
+
         static::deleting($hapusNotifikasi);
         static::forceDeleting($hapusNotifikasi);
+        static::deleting($lepasJawaban);
+        static::forceDeleting($lepasJawaban);
     }
 
     public function post(): BelongsTo

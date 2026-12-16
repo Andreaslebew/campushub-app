@@ -18,6 +18,8 @@ class Notifikasi extends Model
 
     public const TIPE_SISTEM = 'sistem';
 
+    public const TIPE_JAWABAN = 'jawaban';
+
     protected $table = 'notifikasi';
 
     protected $fillable = [
@@ -76,6 +78,11 @@ class Notifikasi extends Model
         ]);
     }
 
+    public static function pesanJawabanTerbantu(string $namaPelaku): string
+    {
+        return $namaPelaku.' menandai balasanmu sebagai jawaban terbantu.';
+    }
+
     /**
      * Teks notifikasi balasan. Dipakai saat balasan dibuat, dan saat ditampilkan
      * (lihat pesanTerkini) agar selalu mengikuti isi balasan yang terakhir.
@@ -93,7 +100,7 @@ class Notifikasi extends Model
      */
     public function pesanTerkini(): string
     {
-        if (! $this->komentar) {
+        if ($this->tipe !== self::TIPE_KOMENTAR || ! $this->komentar) {
             return self::terjemahkanPesan($this->pesan);
         }
 
@@ -124,6 +131,10 @@ class Notifikasi extends Model
 
         if (preg_match('/^(.+) menyukai postinganmu\.$/us', $pesan, $cocok)) {
             return __('app.n_suka', ['nama' => self::namaTerjemahan($cocok[1])]);
+        }
+
+        if (preg_match('/^(.+) menandai balasanmu sebagai jawaban terbantu\.$/us', $pesan, $cocok)) {
+            return __('app.n_jawaban_terbantu', ['nama' => self::namaTerjemahan($cocok[1])]);
         }
 
         if (preg_match('/^(.+) (membalas balasanmu|membalas postinganmu): (.*)$/us', $pesan, $cocok)) {

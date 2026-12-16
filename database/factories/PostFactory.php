@@ -54,6 +54,17 @@ class PostFactory extends Factory
         ]);
     }
 
+    /**
+     * Postingan berjenis pertanyaan, opsional dengan topik tertentu.
+     */
+    public function pertanyaan(?string $topik = null): static
+    {
+        return $this->state(fn () => [
+            'jenis' => 'pertanyaan',
+            'topik' => $topik,
+        ]);
+    }
+
     public function forumKampus(): static
     {
         return $this->state(fn () => ['scope' => 'Kampus']);

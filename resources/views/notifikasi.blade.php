@@ -23,10 +23,14 @@
 
             {{-- Ikon tipe notifikasi --}}
             <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full
-                {{ $item['tipe'] === 'suka' ? 'bg-rose-100 text-rose-500' : ($item['tipe'] === 'peringatan' ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-500') }}">
+                {{ $item['tipe'] === 'suka' ? 'bg-rose-100 text-rose-500' : ($item['tipe'] === 'peringatan' ? 'bg-amber-100 text-amber-600' : ($item['tipe'] === 'jawaban' ? 'bg-emerald-100 text-emerald-600' : 'bg-blue-100 text-blue-500')) }}">
                 @if ($item['tipe'] === 'suka')
                     <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.49-2.02-4.5-4.5-4.5-1.74 0-3.25 1-4 2.46C12.75 4.75 11.24 3.75 9.5 3.75 7.02 3.75 5 5.76 5 8.25c0 4.5 7 11.25 7 11.25s7-6.75 7-11.25z" />
+                    </svg>
+                @elseif ($item['tipe'] === 'jawaban')
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                 @elseif ($item['tipe'] === 'peringatan')
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

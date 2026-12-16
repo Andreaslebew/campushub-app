@@ -17,11 +17,18 @@
 
         return request()->fullUrlWithQuery(['media' => $baru ? implode(',', $baru) : null]);
     };
+
+    // Filter tanya-jawab: topik, hanya pertanyaan, dan pertanyaan yang belum terjawab
+    $tanyaJawab = \App\Support\DummyData::filterTanyaJawab(request());
+    $topikAktif = $tanyaJawab['topik'];
+    $belumTerjawabAktif = $tanyaJawab['belum_terjawab'];
+    $pertanyaanAktif = $tanyaJawab['pertanyaan'] && ! $belumTerjawabAktif;
+    $adaFilter = $hanyaProdi || $urut === 'terbaru' || $mediaAktif || $topikAktif || $tanyaJawab['pertanyaan'];
 @endphp
 
 {{-- Indikator filter aktif (titik di tombol slider) --}}
 @section('filter-aktif-indikator')
-    @if ($hanyaProdi || $urut === 'terbaru' || $mediaAktif)
+    @if ($adaFilter)
         <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-neutral-900"></span>
     @endif
 @endsection
@@ -69,6 +76,36 @@
             </a>
         </div>
 
+        {{-- Filter tanya-jawab: pertanyaan, belum terjawab --}}
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="shrink-0 text-xs font-semibold text-neutral-500">{{ __('app.tj_filter_judul') }}</span>
+            <a href="{{ request()->fullUrlWithQuery(['pertanyaan' => $pertanyaanAktif ? null : 1, 'belum_terjawab' => null]) }}"
+                aria-pressed="{{ $pertanyaanAktif ? 'true' : 'false' }}"
+                class="rounded-full border px-4 py-1.5 text-sm font-medium transition
+                {{ $pertanyaanAktif ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
+                {{ __('app.tj_pertanyaan') }}
+            </a>
+            <a href="{{ request()->fullUrlWithQuery(['belum_terjawab' => $belumTerjawabAktif ? null : 1, 'pertanyaan' => null]) }}"
+                aria-pressed="{{ $belumTerjawabAktif ? 'true' : 'false' }}"
+                class="rounded-full border px-4 py-1.5 text-sm font-medium transition
+                {{ $belumTerjawabAktif ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
+                {{ __('app.tj_belum_terjawab') }}
+            </a>
+        </div>
+
+        {{-- Filter topik --}}
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="shrink-0 text-xs font-semibold text-neutral-500">{{ __('app.tj_topik') }}</span>
+            @foreach (config('akademik.topik', []) as $topik)
+                <a href="{{ request()->fullUrlWithQuery(['topik' => $topikAktif === $topik ? null : $topik]) }}"
+                    aria-pressed="{{ $topikAktif === $topik ? 'true' : 'false' }}"
+                    class="rounded-full border px-3 py-1 text-xs font-medium transition
+                    {{ $topikAktif === $topik ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900' }}">
+                    {{ __('app.tj_topik_'.$topik) }}
+                </a>
+            @endforeach
+        </div>
+
         {{-- Filter prodi otomatis: tidak perlu memilih, cukup aktifkan --}}
         @if ($prodiSaya)
             <div class="flex flex-wrap items-center gap-2">
@@ -88,7 +125,7 @@
             <p class="text-xs text-neutral-500">{{ __('app.menampilkan_kampus') }} <span class="font-semibold text-neutral-700">{{ $kampusSaya }}</span>.</p>
         @endif
 
-        @if ($hanyaProdi || $urut === 'terbaru' || $mediaAktif)
+        @if ($adaFilter)
             <a href="{{ url()->current() }}" class="inline-block text-xs text-neutral-400 underline hover:text-neutral-700">
                 {{ __('app.reset_filter') }}
             </a>

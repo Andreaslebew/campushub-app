@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class PostController extends Controller
 {
@@ -27,9 +28,18 @@ class PostController extends Controller
             (int) $request->header('X-Komentar-Kursor', 0),
         );
 
+        $adalahPertanyaan = ($post['jenis'] ?? Post::JENIS_DISKUSI) === Post::JENIS_PERTANYAAN;
+        $jawabanTerbaikId = $adalahPertanyaan ? ($post['jawaban_terbaik_id'] ?? null) : null;
+        $bisaTandai = $adalahPertanyaan && Auth::id() !== null && Auth::id() === ($post['user_id'] ?? null);
+
         if ($request->ajax()) {
             $respon = response()
-                ->view('komponen.daftar-komentar', ['komentar' => $halaman['items'], 'postId' => $id])
+                ->view('komponen.daftar-komentar', [
+                    'komentar' => $halaman['items'],
+                    'postId' => $id,
+                    'jawabanTerbaikId' => $jawabanTerbaikId,
+                    'bisaTandai' => $bisaTandai,
+                ])
                 ->header('X-Komentar-Habis', $halaman['kursor'] === null ? '1' : '0');
 
             if ($halaman['kursor'] !== null) {
@@ -43,7 +53,60 @@ class PostController extends Controller
             'post' => $post,
             'komentar' => $halaman['items'],
             'kursorKomentar' => $halaman['kursor'],
+            'jawabanTerbaikId' => $jawabanTerbaikId,
+            'jawabanTerbaik' => $jawabanTerbaikId ? KomentarPost::with('user')->find($jawabanTerbaikId) : null,
+            'bisaTandai' => $bisaTandai,
         ]);
+    }
+
+    /**
+     * Penanya menandai (atau melepas tanda) satu balasan sebagai jawaban terbantu.
+     * Hanya ada satu jawaban terbantu per pertanyaan; menandai balasan lain memindahkan tandanya.
+     */
+    public function tandaiJawaban(Request $request, int $id, int $komentar): RedirectResponse
+    {
+        $post = Post::findOrFail($id);
+        abort_if($post->user_id !== Auth::id(), 403);
+        abort_unless($post->adalahPertanyaan(), 404);
+
+        $item = KomentarPost::where('post_id', $post->id)->findOrFail($komentar);
+
+        $hapusNotifikasi = fn (int $idKomentar) => Notifikasi::where('tipe', Notifikasi::TIPE_JAWABAN)
+            ->where('post_id', $post->id)
+            ->where('komentar_post_id', $idKomentar)
+            ->delete();
+
+        if ((int) $post->jawaban_terbaik_id === (int) $item->id) {
+            $post->forceFill(['jawaban_terbaik_id' => null])->save();
+            $hapusNotifikasi($item->id);
+            $pesan = __('app.c_jawaban_dilepas');
+        } else {
+            if ($post->jawaban_terbaik_id) {
+                $hapusNotifikasi((int) $post->jawaban_terbaik_id);
+            }
+
+            $post->forceFill(['jawaban_terbaik_id' => $item->id])->save();
+
+            if ($item->user && $item->user_id !== Auth::id()) {
+                Notifikasi::kirim(
+                    $item->user,
+                    Notifikasi::TIPE_JAWABAN,
+                    Notifikasi::pesanJawabanTerbantu(Auth::user()->name),
+                    postId: $post->id,
+                    pelakuId: Auth::id(),
+                    komentarId: $item->id,
+                );
+            }
+
+            $pesan = __('app.c_jawaban_ditandai');
+        }
+
+        $parameter = ['id' => $post->id];
+        if ($request->filled('from')) {
+            $parameter['from'] = $request->input('from');
+        }
+
+        return redirect(route('post.show', $parameter).'#komentar-'.$item->id)->with('sukses', $pesan);
     }
 
     public function komentar(Request $request, int $id)
@@ -151,6 +214,7 @@ class PostController extends Controller
         return view('post.create', [
             'daftarProdi' => DummyData::daftarProdi(),
             'daftarKategori' => array_values(array_unique(array_column(DummyData::events(), 'kategori'))),
+            'daftarTopik' => DummyData::daftarTopik(),
         ]);
     }
 
@@ -237,6 +301,8 @@ class PostController extends Controller
         // Postingan biasa
         $data = $request->validate([
             'scope' => 'required|in:Kota,Kampus',
+            'jenis' => 'nullable|in:diskusi,pertanyaan',
+            'topik' => ['nullable', 'string', Rule::in(DummyData::daftarTopik())],
             'konten' => 'required|string|min:20|max:500',
             'foto' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:10240',
             'video' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska|max:51200',
@@ -287,6 +353,8 @@ class PostController extends Controller
             'kota' => Auth::user()->kota,
             'prodi' => Auth::user()->prodi,
             'scope' => $data['scope'],
+            'jenis' => $data['jenis'] ?? Post::JENIS_DISKUSI,
+            'topik' => $data['topik'] ?? null,
             'konten' => $data['konten'],
             'foto' => $fotoPath,
             'video' => $videoPath,
@@ -342,6 +410,7 @@ class PostController extends Controller
         return view('post.edit', [
             'post' => $post,
             'daftarProdi' => DummyData::daftarProdi(),
+            'daftarTopik' => DummyData::daftarTopik(),
         ]);
     }
 
@@ -352,6 +421,8 @@ class PostController extends Controller
 
         $data = $request->validate([
             'scope' => 'required|in:Kota,Kampus',
+            'jenis' => 'nullable|in:diskusi,pertanyaan',
+            'topik' => ['nullable', 'string', Rule::in(DummyData::daftarTopik())],
             'konten' => 'required|string|min:20|max:500',
             'foto' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:10240',
             'video' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska|max:51200',
@@ -398,12 +469,20 @@ class PostController extends Controller
             'kota' => Auth::user()->kota,
             'prodi' => Auth::user()->prodi,
             'scope' => $data['scope'],
+            'jenis' => $data['jenis'] ?? $post->jenis,
+            'topik' => $data['topik'] ?? null,
             'konten' => $data['konten'],
             'foto' => $fotoPath,
             'video' => $videoPath,
             'lokasi' => $lokasiUrl,
             'lokasi_nama' => $lokasiNama,
         ]);
+
+        // Postingan yang tidak lagi berupa pertanyaan tidak boleh menyimpan jawaban terbantu
+        if (! $post->adalahPertanyaan() && $post->jawaban_terbaik_id !== null) {
+            Notifikasi::where('tipe', Notifikasi::TIPE_JAWABAN)->where('post_id', $post->id)->delete();
+            $post->forceFill(['jawaban_terbaik_id' => null])->save();
+        }
 
         return redirect()->route('akun.index', ['tab' => 'postingan'])
             ->with('sukses', __('app.c_postingan_diperbarui'));

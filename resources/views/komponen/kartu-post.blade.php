@@ -5,6 +5,9 @@
     $punyaSaya = auth()->check() && ($post['user_id'] ?? null) === auth()->id();
     $urlDetail = route('post.show', ['id' => $post['id'], 'from' => request()->getRequestUri()]);
     $bisaBuka = ! ($tanpaLinkDetail ?? false);
+    $jenisPost = $post['jenis'] ?? 'diskusi';
+    $topikPost = $post['topik'] ?? null;
+    $terjawabPost = (bool) ($post['terjawab'] ?? false);
 @endphp
 
 <article id="post-{{ $post['id'] }}"
@@ -92,6 +95,26 @@
             </span>
         </div>
     </div>
+
+    @if ($jenisPost === 'pertanyaan' || $topikPost)
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+            @if ($jenisPost === 'pertanyaan')
+                <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">❓ {{ __('app.tj_pertanyaan') }}</span>
+                @if ($terjawabPost)
+                    <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">✓ {{ __('app.tj_terjawab') }}</span>
+                @else
+                    <span class="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-neutral-600">{{ __('app.tj_belum_terjawab') }}</span>
+                @endif
+            @endif
+
+            @if ($topikPost && in_array($topikPost, config('akademik.topik', []), true))
+                <a href="{{ route('home', ['topik' => $topikPost]) }}"
+                    class="rounded-full border border-neutral-300 px-2.5 py-0.5 text-xs font-semibold text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900">
+                    #{{ __('app.tj_topik_'.$topikPost) }}
+                </a>
+            @endif
+        </div>
+    @endif
 
     <p class="mt-3 text-[15px] leading-relaxed text-neutral-900 whitespace-pre-line">{{ $post['konten'] }}</p>
 

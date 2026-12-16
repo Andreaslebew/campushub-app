@@ -12,10 +12,27 @@ class Post extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const JENIS_DISKUSI = 'diskusi';
+
+    public const JENIS_PERTANYAAN = 'pertanyaan';
+
     protected $fillable = [
-        'user_id', 'penulis', 'kampus', 'kota', 'prodi', 'scope', 'konten',
+        'user_id', 'penulis', 'kampus', 'kota', 'prodi', 'scope', 'jenis', 'topik', 'konten',
         'foto', 'video', 'lokasi', 'lokasi_nama', 'suka', 'komentar',
     ];
+
+    public function adalahPertanyaan(): bool
+    {
+        return $this->jenis === self::JENIS_PERTANYAAN;
+    }
+
+    /**
+     * Balasan yang ditandai penanya sebagai jawaban paling membantu.
+     */
+    public function jawabanTerbaik(): BelongsTo
+    {
+        return $this->belongsTo(KomentarPost::class, 'jawaban_terbaik_id');
+    }
 
     public function user(): BelongsTo
     {
