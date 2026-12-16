@@ -63,7 +63,7 @@
                         <div aria-hidden="true"></div>
 
                         {{-- Tab-tab --}}
-                        <div data-tab-navigasi class="tab-bar-tabs flex w-full items-center gap-2 overflow-x-auto sm:gap-3 md:gap-4 lg:gap-3 xl:gap-4">
+                        <div data-tab-navigasi class="tab-bar-tabs relative flex w-full items-center gap-2 overflow-x-auto sm:gap-3 md:gap-4 lg:gap-3 xl:gap-4">
                             @foreach ($tabs as $tab)
                                 <a href="{{ $tab['url'] }}"
                                     class="relative flex h-12 shrink-0 items-center whitespace-nowrap px-3 text-base transition sm:px-4 sm:text-[17px]
@@ -401,6 +401,7 @@
                 // Konten kembali ke posisi semula jika geseran belum cukup
                 function kembali() {
                     kembaliIndikator();
+                    pusatkanTabAktif(true);
                     var target = targetGeser();
                     if (!target || !target.style.transform) return;
 
@@ -470,6 +471,45 @@
                     }) || null;
                 }
 
+                // Deretan tab ikut bergeser agar tab yang dipilih selalu berada di tengah
+                function posisiTengah(kontainer, tab) {
+                    var maks = Math.max(0, kontainer.scrollWidth - kontainer.clientWidth);
+                    var posisi = tab.offsetLeft + tab.offsetWidth / 2 - kontainer.clientWidth / 2;
+                    return Math.max(0, Math.min(maks, posisi));
+                }
+
+                function pusatkanTabAktif(halus) {
+                    var kontainer = document.querySelector('[data-tab-navigasi]');
+                    var indikator = document.querySelector('[data-indikator-tab]');
+                    var aktif = indikator ? indikator.closest('a') : null;
+                    if (!kontainer || !aktif) return;
+
+                    var posisi = posisiTengah(kontainer, aktif);
+                    if (halus && !animasiDikurangi()) {
+                        kontainer.scrollTo({ left: posisi, behavior: 'smooth' });
+                    } else {
+                        kontainer.scrollLeft = posisi;
+                    }
+                }
+
+                // Saat geser ke tab tujuan, deretan tab bergerak dari tab aktif ke tab tujuan sebesar p
+                function geserTabKeTengah(hrefTujuan, p, halus) {
+                    var kontainer = document.querySelector('[data-tab-navigasi]');
+                    var indikator = document.querySelector('[data-indikator-tab]');
+                    var aktif = indikator ? indikator.closest('a') : null;
+                    var tujuan = cariTab(hrefTujuan);
+                    if (!kontainer || !aktif || !tujuan || tujuan.closest('[data-tab-navigasi]') !== kontainer) return;
+
+                    var dari = posisiTengah(kontainer, aktif);
+                    var ke = posisiTengah(kontainer, tujuan);
+                    var posisi = dari + (ke - dari) * p;
+                    if (halus && !animasiDikurangi()) {
+                        kontainer.scrollTo({ left: posisi, behavior: 'smooth' });
+                    } else {
+                        kontainer.scrollLeft = posisi;
+                    }
+                }
+
                 // Garis bawah tab aktif bergeser ke tab tujuan sebesar p (0 = tab aktif, 1 = tab tujuan)
                 function posisikanIndikator(p, hrefTujuan, transisi) {
                     var indikator = document.querySelector('[data-indikator-tab]');
@@ -524,6 +564,7 @@
 
                     if (anchorAktif) animasiTabKeluar(anchorAktif);
                     posisikanIndikator(1, url, 'transform ' + DURASI_KELUAR + 'ms ' + KURVA);
+                    geserTabKeTengah(url, 1, true);
 
                     var lebar = window.innerWidth;
                     target.style.transition = 'transform ' + DURASI_KELUAR + 'ms ' + KURVA + ', opacity ' + DURASI_KELUAR + 'ms ease-out';
@@ -586,7 +627,9 @@
                     // Sudah di ujung tab: konten tidak bergerak sama sekali
                     if (!sentuhan.tujuan) return;
                     ikutiJari(dx);
-                    posisikanIndikator(Math.min(Math.abs(dx) / (window.innerWidth * 0.5), 1), sentuhan.tujuan);
+                    var progres = Math.min(Math.abs(dx) / (window.innerWidth * 0.5), 1);
+                    posisikanIndikator(progres, sentuhan.tujuan);
+                    geserTabKeTengah(sentuhan.tujuan, progres);
                 }, { passive: true });
 
                 document.addEventListener('touchend', function () {
@@ -611,6 +654,8 @@
                 }, { passive: true });
 
                 masukDenganAnimasi();
+                pusatkanTabAktif(false);
+                window.addEventListener('resize', function () { pusatkanTabAktif(false); });
             })();
         </script>
 
