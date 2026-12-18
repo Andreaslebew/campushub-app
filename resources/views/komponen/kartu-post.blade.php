@@ -41,9 +41,11 @@
 
         <div class="flex items-center gap-2 shrink-0">
             @if ($bisaEdit ?? false)
-                <a href="{{ route('post.edit', $post['id']) }}"
-                    class="inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-xs font-semibold text-neutral-700 transition hover:border-neutral-900 hover:bg-neutral-900 hover:text-white">
-                    <span>{{ __('app.edit') }}</span>
+                <a href="{{ route('post.edit', $post['id']) }}" title="{{ __('app.edit') }}" aria-label="{{ __('app.edit') }}"
+                    class="ikon-aksi ikon-aksi-tombol">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                </svg>
                 </a>
             @endif
 
@@ -53,9 +55,11 @@
                     onsubmit="return confirm('{{ __('app.konfirmasi_hapus_post') }}')">
                     @csrf
                     @method('DELETE')
-                    <button type="submit"
-                        class="rounded-full border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white">
-                        {{ __('app.hapus') }}
+                    <button type="submit" title="{{ __('app.hapus') }}" aria-label="{{ __('app.hapus') }}"
+                        class="ikon-aksi ikon-aksi-tombol">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
                     </button>
                 </form>
             @endcan
@@ -64,8 +68,11 @@
             @auth
                 @if (! $punyaSaya)
                     <details class="relative">
-                        <summary class="list-none cursor-pointer rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-semibold text-neutral-600 transition hover:border-rose-500 hover:text-rose-600">
-                            {{ __('app.lapor') }}
+                        <summary title="{{ __('app.lapor') }}" aria-label="{{ __('app.lapor') }}"
+                            class="list-none ikon-aksi ikon-aksi-tombol">
+                            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5" />
+                </svg>
                         </summary>
 
                         <form method="POST" action="{{ route('post.lapor', $post['id']) }}"
@@ -88,9 +95,18 @@
                 @endif
             @endauth
 
-            <span class="rounded-full border px-3 py-0.5 text-xs font-semibold
-                {{ $isKampus ? 'border-neutral-900 text-neutral-900' : 'border-neutral-300 text-neutral-600' }}">
-                {{ $isKampus ? __('app.kampus') : __('app.kota') }}
+            <span title="{{ $isKampus ? __('app.kampus') : __('app.kota') }}"
+                class="ikon-aksi">
+                @if ($isKampus)
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 00-.491 6.347A48.62 48.62 0 0112 20.904a48.62 48.62 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.636 50.636 0 00-2.658-.813A59.906 59.906 0 0112 3.493a59.903 59.903 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
+                </svg>
+                @else
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
+                </svg>
+                @endif
+                <span class="sr-only">{{ $isKampus ? __('app.kampus') : __('app.kota') }}</span>
             </span>
         </div>
     </div>

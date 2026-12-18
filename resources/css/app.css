@@ -808,3 +808,41 @@ html[data-aktif="gelap"] .sidebar-nav-link.active {
 html[data-aktif="gelap"] .desktop-sidebar-container {
     border-right-color: #2a2a2a;
 }
+
+/* ==========================================================================
+   Ikon aksi seragam (lapor, edit, hapus, dan label kota/kampus/umum)
+   ========================================================================== */
+.ikon-aksi {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    color: #525252;
+    transition: border-color 0.15s ease-in-out, color 0.15s ease-in-out;
+}
+
+.ikon-aksi svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.ikon-aksi-tombol {
+    cursor: pointer;
+    list-style: none;
+}
+
+.ikon-aksi-tombol::-webkit-details-marker {
+    display: none;
+}
+
+.ikon-aksi-tombol:hover,
+.ikon-aksi-tombol:focus-visible {
+    border-color: #171717;
+    color: #171717;
+    outline: none;
+}
