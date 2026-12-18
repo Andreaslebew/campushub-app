@@ -1,0 +1,396 @@
+diff --git a/app/Http/Controllers/ProfileController.php b/app/Http/Controllers/ProfileController.php
+index 90f2e18..81659ce 100644
+--- a/app/Http/Controllers/ProfileController.php
++++ b/app/Http/Controllers/ProfileController.php
+@@ -64,4 +64,56 @@ public function destroy(Request $request): RedirectResponse
+ 
+         return Redirect::to('/');
+     }
++
++    /**
++     * Mengunggah atau mengganti foto profil. Foto lama dihapus dari server.
++     */
++    public function updateFoto(Request $request): RedirectResponse
++    {
++        $request->validate([
++            'foto_profil' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
++        ], [
++            'foto_profil.required' => __('app.c_foto_bukan_gambar'),
++            'foto_profil.image' => __('app.c_foto_bukan_gambar'),
++            'foto_profil.mimes' => __('app.c_foto_format'),
++            'foto_profil.max' => __('app.c_foto_terlalu_besar'),
++        ]);
++
++        $user = $request->user();
++        $file = $request->file('foto_profil');
++        $nama = time().'_'.uniqid().'.'.$file->extension();
++        $file->move(public_path('uploads/profil'), $nama);
++
++        $fotoLama = $user->foto_profil;
++        $user->forceFill(['foto_profil' => '/uploads/profil/'.$nama])->save();
++        $this->hapusFotoDiServer($fotoLama);
++
++        return back()->with('sukses', __('app.foto_profil_diperbarui'));
++    }
++
++    /**
++     * Menghapus foto profil dan kembali ke inisial nama.
++     */
++    public function destroyFoto(Request $request): RedirectResponse
++    {
++        $user = $request->user();
++        $fotoLama = $user->foto_profil;
++        $user->forceFill(['foto_profil' => null])->save();
++        $this->hapusFotoDiServer($fotoLama);
++
++        return back()->with('sukses', __('app.foto_profil_dihapus'));
++    }
++
++    private function hapusFotoDiServer(?string $path): void
++    {
++        // Hanya file di folder foto profil yang boleh dihapus.
++        if (! $path || ! str_starts_with($path, '/uploads/profil/')) {
++            return;
++        }
++
++        $lokasi = public_path(ltrim($path, '/'));
++        if (is_file($lokasi)) {
++            unlink($lokasi);
++        }
++    }
+ }
+diff --git a/app/Models/User.php b/app/Models/User.php
+index 5e6998a..9ea404a 100644
+--- a/app/Models/User.php
++++ b/app/Models/User.php
+@@ -41,6 +41,29 @@ protected function casts(): array
+         ];
+     }
+ 
++    /**
++     * Cache foto profil per request agar kartu feed tidak melakukan query berulang.
++     *
++     * @var array<int, string|null>
++     */
++    private static array $cacheFotoProfil = [];
++
++    /**
++     * Path foto profil (misal /uploads/profil/xxx.jpg) atau null jika belum ada.
++     */
++    public static function fotoProfilUntuk(?int $id): ?string
++    {
++        if (! $id) {
++            return null;
++        }
++
++        if (! array_key_exists($id, self::$cacheFotoProfil)) {
++            self::$cacheFotoProfil[$id] = self::query()->whereKey($id)->value('foto_profil');
++        }
++
++        return self::$cacheFotoProfil[$id] ?: null;
++    }
++
+     public function nilaiPengaturan(string $kunci): bool|string
+     {
+         return $this->pengaturan[$kunci] ?? self::PENGATURAN_BAWAAN[$kunci];
+diff --git a/database/migrations/2026_12_18_000002_tambah_foto_profil_ke_users.php b/database/migrations/2026_12_18_000002_tambah_foto_profil_ke_users.php
+new file mode 100644
+index 0000000..4c0ea6d
+--- /dev/null
++++ b/database/migrations/2026_12_18_000002_tambah_foto_profil_ke_users.php
+@@ -0,0 +1,22 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::table('users', function (Blueprint $table) {
++            $table->string('foto_profil', 255)->nullable();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::table('users', function (Blueprint $table) {
++            $table->dropColumn('foto_profil');
++        });
++    }
++};
+diff --git a/lang/en/app.php b/lang/en/app.php
+index 9d3002f..4810936 100644
+--- a/lang/en/app.php
++++ b/lang/en/app.php
+@@ -607,4 +607,13 @@
+     'c_lapor_akun_sendiri' => "You cannot report your own account.",
+     'c_lapor_akun_admin' => "Admin accounts cannot be reported.",
+     'c_laporan_akun_diterima' => "Thank you, this account report has been received and will be reviewed by an admin.",
++    'foto_profil' => "Profile photo",
++    'foto_profil_hint' => "JPG, PNG, or WEBP format. Maximum 2 MB.",
++    'unggah_foto' => "Upload photo",
++    'hapus_foto_profil' => "Remove photo",
++    'foto_profil_diperbarui' => "Profile photo updated.",
++    'foto_profil_dihapus' => "Profile photo removed.",
++    'c_foto_bukan_gambar' => "Please choose an image file for your profile photo.",
++    'c_foto_format' => "The photo must be a JPG, PNG, or WEBP file.",
++    'c_foto_terlalu_besar' => "The photo must be 2 MB or smaller.",
+ ];
+diff --git a/lang/id/app.php b/lang/id/app.php
+index 2ff1bd8..7f80d38 100644
+--- a/lang/id/app.php
++++ b/lang/id/app.php
+@@ -607,4 +607,13 @@
+     'c_lapor_akun_sendiri' => "Kamu tidak bisa melaporkan akunmu sendiri.",
+     'c_lapor_akun_admin' => "Akun admin tidak bisa dilaporkan.",
+     'c_laporan_akun_diterima' => "Terima kasih, laporan akun ini sudah kami terima dan akan ditinjau admin.",
++    'foto_profil' => "Foto profil",
++    'foto_profil_hint' => "Format JPG, PNG, atau WEBP. Maksimal 2 MB.",
++    'unggah_foto' => "Unggah foto",
++    'hapus_foto_profil' => "Hapus foto",
++    'foto_profil_diperbarui' => "Foto profil diperbarui.",
++    'foto_profil_dihapus' => "Foto profil dihapus.",
++    'c_foto_bukan_gambar' => "Pilih file gambar untuk foto profil.",
++    'c_foto_format' => "Format foto harus JPG, PNG, atau WEBP.",
++    'c_foto_terlalu_besar' => "Ukuran foto maksimal 2 MB.",
+ ];
+diff --git a/resources/css/app.css b/resources/css/app.css
+index 35404f3..5751cbd 100644
+--- a/resources/css/app.css
++++ b/resources/css/app.css
+@@ -846,3 +846,37 @@ .ikon-aksi-tombol:focus-visible {
+     color: #171717;
+     outline: none;
+ }
++
++/* ==========================================================================
++   Avatar pengguna: foto profil atau inisial bila belum ada foto
++   ========================================================================== */
++.avatar-foto,
++.avatar-inisial {
++    flex-shrink: 0;
++    border-radius: 9999px;
++    background-color: #e5e5e5;
++}
++
++.avatar-foto {
++    object-fit: cover;
++}
++
++.avatar-inisial {
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    font-weight: 700;
++    color: #525252;
++}
++
++.avatar-kecil {
++    width: 2.75rem;
++    height: 2.75rem;
++    font-size: 0.875rem;
++}
++
++.avatar-besar {
++    width: 4rem;
++    height: 4rem;
++    font-size: 1.25rem;
++}
+diff --git a/resources/views/akun/index.blade.php b/resources/views/akun/index.blade.php
+index 5e9e0cc..fc2cc19 100644
+--- a/resources/views/akun/index.blade.php
++++ b/resources/views/akun/index.blade.php
+@@ -18,9 +18,7 @@ class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-f
+         </a>
+ 
+         <div class="flex items-center gap-4 pr-12">
+-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xl font-bold text-neutral-600">
+-                {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
+-            </div>
++            @include('komponen.avatar', ['foto' => $user->foto_profil, 'inisial' => mb_strtoupper(mb_substr($user->name, 0, 1)), 'kelas' => 'avatar-besar'])
+ 
+             <div class="min-w-0 flex-1">
+                 <h1 class="truncate text-lg font-bold text-neutral-900">{{ $user->name }}</h1>
+diff --git a/resources/views/komponen/avatar.blade.php b/resources/views/komponen/avatar.blade.php
+new file mode 100644
+index 0000000..2d75dd4
+--- /dev/null
++++ b/resources/views/komponen/avatar.blade.php
+@@ -0,0 +1,5 @@
++@if (! empty($foto))
++    <img src="{{ asset($foto) }}" alt="" class="avatar-foto {{ $kelas ?? '' }}">
++@else
++    <div class="avatar-inisial {{ $kelas ?? '' }}" aria-hidden="true">{{ $inisial }}</div>
++@endif
+diff --git a/resources/views/komponen/kartu-event.blade.php b/resources/views/komponen/kartu-event.blade.php
+index fb5f36f..c8a179d 100644
+--- a/resources/views/komponen/kartu-event.blade.php
++++ b/resources/views/komponen/kartu-event.blade.php
+@@ -1,5 +1,6 @@
+ @php
+     $inisial = mb_strtoupper(mb_substr($event['penulis'] ?? $event['penyelenggara'] ?? 'E', 0, 1));
++    $fotoPenulis = \App\Models\User::fotoProfilUntuk(isset($event['user_id']) ? (int) $event['user_id'] : null);
+     $isKampus = ($event['scope'] ?? '') === 'Kampus';
+     $tanggalAwal = \Carbon\Carbon::parse($event['tanggal'])->locale(app()->getLocale());
+     $adaRentang = ! empty($event['tanggal_selesai']) && $event['tanggal_selesai'] !== $event['tanggal'];
+@@ -21,9 +22,7 @@
+     class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 transition hover:bg-neutral-50/60 {{ $bisaBuka ? 'cursor-pointer' : '' }}">
+     <div class="flex items-start justify-between gap-3">
+         <div class="flex min-w-0 items-center gap-3">
+-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-bold text-neutral-600">
+-                {{ $inisial }}
+-            </div>
++            @include('komponen.avatar', ['foto' => $fotoPenulis, 'inisial' => $inisial, 'kelas' => 'avatar-kecil'])
+ 
+             <div class="min-w-0">
+                 <h6 class="truncate text-[15px] font-bold leading-tight text-neutral-900">
+diff --git a/resources/views/komponen/kartu-post.blade.php b/resources/views/komponen/kartu-post.blade.php
+index 397f671..5bdaba5 100644
+--- a/resources/views/komponen/kartu-post.blade.php
++++ b/resources/views/komponen/kartu-post.blade.php
+@@ -1,5 +1,6 @@
+ @php
+     $inisial = mb_strtoupper(mb_substr($post['penulis'] ?? 'U', 0, 1));
++    $fotoPenulis = \App\Models\User::fotoProfilUntuk(isset($post['user_id']) ? (int) $post['user_id'] : null);
+     $isKampus = in_array(strtolower($post['scope'] ?? ''), ['kampus']);
+     $sudahSuka = (bool) ($post['disukai'] ?? false);
+     $punyaSaya = auth()->check() && ($post['user_id'] ?? null) === auth()->id();
+@@ -18,9 +19,7 @@
+     class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 transition hover:bg-neutral-50/60 {{ $bisaBuka ? 'cursor-pointer' : '' }}">
+     <div class="flex items-start justify-between gap-3">
+         <div class="flex min-w-0 items-center gap-3">
+-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-bold text-neutral-600">
+-                {{ $inisial }}
+-            </div>
++            @include('komponen.avatar', ['foto' => $fotoPenulis, 'inisial' => $inisial, 'kelas' => 'avatar-kecil'])
+ 
+             <div class="min-w-0">
+                 <h6 class="truncate text-[15px] font-bold leading-tight text-neutral-900">
+diff --git a/resources/views/pengguna/show.blade.php b/resources/views/pengguna/show.blade.php
+index f7c3188..a51eab3 100644
+--- a/resources/views/pengguna/show.blade.php
++++ b/resources/views/pengguna/show.blade.php
+@@ -14,9 +14,7 @@
+     {{-- Kartu profil --}}
+     <div class="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+         <div class="flex items-center gap-4">
+-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xl font-bold text-neutral-600">
+-                {{ mb_strtoupper(mb_substr($pengguna->name, 0, 1)) }}
+-            </div>
++            @include('komponen.avatar', ['foto' => $pengguna->foto_profil, 'inisial' => mb_strtoupper(mb_substr($pengguna->name, 0, 1)), 'kelas' => 'avatar-besar'])
+ 
+             <div class="min-w-0 flex-1">
+                 <h1 class="truncate text-lg font-bold text-neutral-900">{{ $pengguna->name }}</h1>
+diff --git a/resources/views/profile/edit.blade.php b/resources/views/profile/edit.blade.php
+index 5495794..c240510 100644
+--- a/resources/views/profile/edit.blade.php
++++ b/resources/views/profile/edit.blade.php
+@@ -10,6 +10,43 @@
+         </div>
+     @endif
+ 
++    <section class="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
++        @include('komponen.avatar', ['foto' => $user->foto_profil, 'inisial' => mb_strtoupper(mb_substr($user->name, 0, 1)), 'kelas' => 'avatar-besar'])
++
++        <div class="min-w-0 flex-1 space-y-3">
++            <div>
++                <p class="text-sm font-semibold text-neutral-900">{{ __('app.foto_profil') }}</p>
++                <p class="text-xs text-neutral-500">{{ __('app.foto_profil_hint') }}</p>
++            </div>
++
++            <div class="flex flex-wrap items-center gap-2">
++                <form method="POST" action="{{ route('profile.foto.update') }}" enctype="multipart/form-data">
++                    @csrf
++                    <label class="inline-block cursor-pointer rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-neutral-900">
++                        {{ __('app.unggah_foto') }}
++                        <input type="file" name="foto_profil" accept="image/jpeg,image/png,image/webp" class="sr-only"
++                            onchange="this.form.submit()">
++                    </label>
++                </form>
++
++                @if ($user->foto_profil)
++                    <form method="POST" action="{{ route('profile.foto.destroy') }}">
++                        @csrf
++                        @method('DELETE')
++                        <button type="submit"
++                            class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white">
++                            {{ __('app.hapus_foto_profil') }}
++                        </button>
++                    </form>
++                @endif
++            </div>
++
++            @error('foto_profil')
++                <p class="text-xs text-rose-600">{{ $message }}</p>
++            @enderror
++        </div>
++    </section>
++
+     <form method="POST" action="{{ route('profile.update') }}"
+         class="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+         @csrf
+diff --git a/routes/web.php b/routes/web.php
+index 06030aa..ce58b8e 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -104,6 +104,8 @@
+     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
++    Route::post('/profile/foto', [ProfileController::class, 'updateFoto'])->name('profile.foto.update');
++    Route::delete('/profile/foto', [ProfileController::class, 'destroyFoto'])->name('profile.foto.destroy');
+ });
+ 
+ Route::middleware(['auth', 'admin.only'])->prefix('admin')->name('admin.')->group(function () {
+diff --git a/tests/Feature/FotoProfilTest.php b/tests/Feature/FotoProfilTest.php
+new file mode 100644
+index 0000000..096c2ac
+--- /dev/null
++++ b/tests/Feature/FotoProfilTest.php
+@@ -0,0 +1,43 @@
++<?php
++
++use App\Models\User;
++use Illuminate\Http\UploadedFile;
++
++test('pengguna bisa mengunggah lalu menghapus foto profil', function () {
++    $user = User::factory()->create();
++
++    $this->actingAs($user)
++        ->post(route('profile.foto.update'), ['foto_profil' => UploadedFile::fake()->image('profil.jpg', 200, 200)])
++        ->assertSessionHas('sukses');
++
++    $user->refresh();
++    expect($user->foto_profil)->toStartWith('/uploads/profil/');
++    $this->assertFileExists(public_path(ltrim($user->foto_profil, '/')));
++
++    $this->actingAs($user)
++        ->delete(route('profile.foto.destroy'))
++        ->assertSessionHas('sukses');
++
++    expect($user->fresh()->foto_profil)->toBeNull();
++});
++
++test('file yang bukan gambar ditolak', function () {
++    $user = User::factory()->create();
++
++    $this->actingAs($user)
++        ->post(route('profile.foto.update'), ['foto_profil' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf')])
++        ->assertSessionHasErrors('foto_profil');
++
++    expect($user->fresh()->foto_profil)->toBeNull();
++});
++
++test('foto profil tampil di kartu postingan dan halaman profil', function () {
++    $pengguna = User::factory()->create(['foto_profil' => '/uploads/profil/contoh.jpg']);
++
++    expect(User::fotoProfilUntuk($pengguna->id))->toBe('/uploads/profil/contoh.jpg');
++    expect(User::fotoProfilUntuk(null))->toBeNull();
++
++    $this->actingAs(User::factory()->create())
++        ->get(route('pengguna.show', $pengguna->id))
++        ->assertSee('/uploads/profil/contoh.jpg', false);
++});

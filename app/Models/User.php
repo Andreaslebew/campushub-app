@@ -41,6 +41,29 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Cache foto profil per request agar kartu feed tidak melakukan query berulang.
+     *
+     * @var array<int, string|null>
+     */
+    private static array $cacheFotoProfil = [];
+
+    /**
+     * Path foto profil (misal /uploads/profil/xxx.jpg) atau null jika belum ada.
+     */
+    public static function fotoProfilUntuk(?int $id): ?string
+    {
+        if (! $id) {
+            return null;
+        }
+
+        if (! array_key_exists($id, self::$cacheFotoProfil)) {
+            self::$cacheFotoProfil[$id] = self::query()->whereKey($id)->value('foto_profil');
+        }
+
+        return self::$cacheFotoProfil[$id] ?: null;
+    }
+
     public function nilaiPengaturan(string $kunci): bool|string
     {
         return $this->pengaturan[$kunci] ?? self::PENGATURAN_BAWAAN[$kunci];

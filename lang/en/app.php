@@ -607,4 +607,13 @@ return [
     'c_lapor_akun_sendiri' => "You cannot report your own account.",
     'c_lapor_akun_admin' => "Admin accounts cannot be reported.",
     'c_laporan_akun_diterima' => "Thank you, this account report has been received and will be reviewed by an admin.",
+    'foto_profil' => "Profile photo",
+    'foto_profil_hint' => "JPG, PNG, or WEBP format. Maximum 2 MB.",
+    'unggah_foto' => "Upload photo",
+    'hapus_foto_profil' => "Remove photo",
+    'foto_profil_diperbarui' => "Profile photo updated.",
+    'foto_profil_dihapus' => "Profile photo removed.",
+    'c_foto_bukan_gambar' => "Please choose an image file for your profile photo.",
+    'c_foto_format' => "The photo must be a JPG, PNG, or WEBP file.",
+    'c_foto_terlalu_besar' => "The photo must be 2 MB or smaller.",
 ];

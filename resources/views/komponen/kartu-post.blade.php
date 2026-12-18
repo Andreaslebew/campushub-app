@@ -1,5 +1,6 @@
 @php
     $inisial = mb_strtoupper(mb_substr($post['penulis'] ?? 'U', 0, 1));
+    $fotoPenulis = \App\Models\User::fotoProfilUntuk(isset($post['user_id']) ? (int) $post['user_id'] : null);
     $isKampus = in_array(strtolower($post['scope'] ?? ''), ['kampus']);
     $sudahSuka = (bool) ($post['disukai'] ?? false);
     $punyaSaya = auth()->check() && ($post['user_id'] ?? null) === auth()->id();
@@ -18,9 +19,7 @@
     class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 transition hover:bg-neutral-50/60 {{ $bisaBuka ? 'cursor-pointer' : '' }}">
     <div class="flex items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-bold text-neutral-600">
-                {{ $inisial }}
-            </div>
+            @include('komponen.avatar', ['foto' => $fotoPenulis, 'inisial' => $inisial, 'kelas' => 'avatar-kecil'])
 
             <div class="min-w-0">
                 <h6 class="truncate text-[15px] font-bold leading-tight text-neutral-900">

@@ -846,3 +846,37 @@ html[data-aktif="gelap"] .desktop-sidebar-container {
     color: #171717;
     outline: none;
 }
+
+/* ==========================================================================
+   Avatar pengguna: foto profil atau inisial bila belum ada foto
+   ========================================================================== */
+.avatar-foto,
+.avatar-inisial {
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: #e5e5e5;
+}
+
+.avatar-foto {
+    object-fit: cover;
+}
+
+.avatar-inisial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #525252;
+}
+
+.avatar-kecil {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 0.875rem;
+}
+
+.avatar-besar {
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.25rem;
+}

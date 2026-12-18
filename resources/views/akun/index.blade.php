@@ -18,9 +18,7 @@
         </a>
 
         <div class="flex items-center gap-4 pr-12">
-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xl font-bold text-neutral-600">
-                {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
-            </div>
+            @include('komponen.avatar', ['foto' => $user->foto_profil, 'inisial' => mb_strtoupper(mb_substr($user->name, 0, 1)), 'kelas' => 'avatar-besar'])
 
             <div class="min-w-0 flex-1">
                 <h1 class="truncate text-lg font-bold text-neutral-900">{{ $user->name }}</h1>

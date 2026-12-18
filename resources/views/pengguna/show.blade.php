@@ -14,9 +14,7 @@
     {{-- Kartu profil --}}
     <div class="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
         <div class="flex items-center gap-4">
-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xl font-bold text-neutral-600">
-                {{ mb_strtoupper(mb_substr($pengguna->name, 0, 1)) }}
-            </div>
+            @include('komponen.avatar', ['foto' => $pengguna->foto_profil, 'inisial' => mb_strtoupper(mb_substr($pengguna->name, 0, 1)), 'kelas' => 'avatar-besar'])
 
             <div class="min-w-0 flex-1">
                 <h1 class="truncate text-lg font-bold text-neutral-900">{{ $pengguna->name }}</h1>

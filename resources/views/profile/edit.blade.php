@@ -10,6 +10,43 @@
         </div>
     @endif
 
+    <section class="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+        @include('komponen.avatar', ['foto' => $user->foto_profil, 'inisial' => mb_strtoupper(mb_substr($user->name, 0, 1)), 'kelas' => 'avatar-besar'])
+
+        <div class="min-w-0 flex-1 space-y-3">
+            <div>
+                <p class="text-sm font-semibold text-neutral-900">{{ __('app.foto_profil') }}</p>
+                <p class="text-xs text-neutral-500">{{ __('app.foto_profil_hint') }}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <form method="POST" action="{{ route('profile.foto.update') }}" enctype="multipart/form-data">
+                    @csrf
+                    <label class="inline-block cursor-pointer rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-neutral-900">
+                        {{ __('app.unggah_foto') }}
+                        <input type="file" name="foto_profil" accept="image/jpeg,image/png,image/webp" class="sr-only"
+                            onchange="this.form.submit()">
+                    </label>
+                </form>
+
+                @if ($user->foto_profil)
+                    <form method="POST" action="{{ route('profile.foto.destroy') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                            class="rounded-full border border-rose-200 px-4 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white">
+                            {{ __('app.hapus_foto_profil') }}
+                        </button>
+                    </form>
+                @endif
+            </div>
+
+            @error('foto_profil')
+                <p class="text-xs text-rose-600">{{ $message }}</p>
+            @enderror
+        </div>
+    </section>
+
     <form method="POST" action="{{ route('profile.update') }}"
         class="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
         @csrf
