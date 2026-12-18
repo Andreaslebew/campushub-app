@@ -61,13 +61,16 @@
                 <span class="sr-only">{{ $isKampus ? __('app.kampus') : __('app.umum') }}</span>
             </span>
 
-            <span class="rounded-full px-3 py-0.5 text-xs font-semibold {{ $statusDibuka ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700' }}">
-                {{ $statusDibuka ? __('app.pendaftaran_dibuka') : __('app.pendaftaran_ditutup') }}
-            </span>
         </div>
     </div>
 
-    <h3 class="mt-3 text-[15px] font-bold leading-snug text-neutral-900">{{ $event['judul'] }}</h3>
+    <div class="mt-3">
+        <span class="inline-block rounded-full px-3 py-0.5 text-xs font-semibold {{ $statusDibuka ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700' }}">
+            {{ $statusDibuka ? __('app.pendaftaran_dibuka') : __('app.pendaftaran_ditutup') }}
+        </span>
+    </div>
+
+    <h3 class="mt-2 text-[15px] font-bold leading-snug text-neutral-900">{{ $event['judul'] }}</h3>
 
     <div class="mt-2 space-y-1 text-sm text-neutral-700">
         <p>🕒 {{ $event['waktu'] }}</p>
