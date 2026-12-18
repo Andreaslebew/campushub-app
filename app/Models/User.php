@@ -56,6 +56,7 @@ class User extends Authenticatable
         }
 
         return LaporanPost::where('status', LaporanPost::STATUS_MENUNGGU)->count()
+            + LaporanAkun::where('status', LaporanAkun::STATUS_MENUNGGU)->count()
             + TindakanModerasi::where('banding_status', TindakanModerasi::BANDING_MENUNGGU)->count();
     }
 

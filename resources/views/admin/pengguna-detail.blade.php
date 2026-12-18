@@ -118,5 +118,25 @@
             </div>
         @endforelse
     </section>
+
+    <section class="space-y-3">
+        <h2 class="text-sm font-bold text-neutral-900">{{ __('app.laporan_akun_terbaru') }}</h2>
+
+        @forelse ($laporanAkun as $item)
+            <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+                <div class="flex items-center justify-between gap-2 text-xs text-neutral-500">
+                    <span>{{ __('app.alasan') }}: <b class="text-rose-600">{{ \App\Support\Terjemahan::alasanLaporan($item->alasan) }}</b> · {{ __('app.oleh') }} {{ $item->pelapor->name ?? __('app.pengguna_terhapus') }} · {{ $item->created_at->diffForHumans() }}</span>
+                    <span class="rounded-full bg-neutral-100 px-2 py-0.5 font-semibold capitalize">{{ $item->status }}</span>
+                </div>
+                @if ($item->keterangan)
+                    <p class="mt-2 text-sm italic text-neutral-600">"{{ $item->keterangan }}"</p>
+                @endif
+            </div>
+        @empty
+            <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-500">
+                {{ __('app.belum_ada_laporan_akun') }}
+            </div>
+        @endforelse
+    </section>
 </div>
 @endsection

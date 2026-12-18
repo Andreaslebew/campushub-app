@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LaporanAkun;
 use App\Models\LaporanPost;
 use App\Models\Notifikasi;
 use App\Models\TindakanModerasi;
@@ -52,7 +53,13 @@ class AdminPenggunaController extends Controller
             ->take(10)
             ->get();
 
-        return view('admin.pengguna-detail', compact('pengguna', 'laporan', 'riwayatTindakan'));
+        $laporanAkun = LaporanAkun::with('pelapor')
+            ->where('terlapor_id', $pengguna->id)
+            ->latest()
+            ->take(10)
+            ->get();
+
+        return view('admin.pengguna-detail', compact('pengguna', 'laporan', 'riwayatTindakan', 'laporanAkun'));
     }
 
     /**

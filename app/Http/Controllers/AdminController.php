@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\KomentarPost;
+use App\Models\LaporanAkun;
 use App\Models\LaporanPost;
 use App\Models\Notifikasi;
 use App\Models\Post;
@@ -131,21 +132,36 @@ class AdminController extends Controller
 
     public function laporan(Request $request): View
     {
+        $jenis = $request->query('jenis') === 'akun' ? 'akun' : 'postingan';
         $status = $request->query('status', LaporanPost::STATUS_MENUNGGU);
-        $status = in_array($status, LaporanPost::STATUS, true) ? $status : LaporanPost::STATUS_MENUNGGU;
+        $statusValid = $jenis === 'akun' ? LaporanAkun::STATUS : LaporanPost::STATUS;
+        $status = in_array($status, $statusValid, true) ? $status : LaporanPost::STATUS_MENUNGGU;
 
-        $laporan = LaporanPost::with(['post', 'pelapor'])
-            ->where('status', $status)
-            ->latest()
-            ->paginate(20)
-            ->withQueryString();
+        if ($jenis === 'akun') {
+            $laporan = LaporanAkun::with(['terlapor', 'pelapor'])
+                ->where('status', $status)
+                ->latest()
+                ->paginate(20)
+                ->withQueryString();
 
-        $ringkasan = LaporanPost::query()
-            ->selectRaw('status, count(*) as jumlah')
-            ->groupBy('status')
-            ->pluck('jumlah', 'status');
+            $ringkasan = LaporanAkun::query()
+                ->selectRaw('status, count(*) as jumlah')
+                ->groupBy('status')
+                ->pluck('jumlah', 'status');
+        } else {
+            $laporan = LaporanPost::with(['post', 'pelapor'])
+                ->where('status', $status)
+                ->latest()
+                ->paginate(20)
+                ->withQueryString();
 
-        return view('admin.laporan', compact('laporan', 'status', 'ringkasan'));
+            $ringkasan = LaporanPost::query()
+                ->selectRaw('status, count(*) as jumlah')
+                ->groupBy('status')
+                ->pluck('jumlah', 'status');
+        }
+
+        return view('admin.laporan', compact('laporan', 'status', 'ringkasan', 'jenis'));
     }
 
     public function perbaruiLaporan(Request $request, int $id): RedirectResponse
@@ -155,6 +171,17 @@ class AdminController extends Controller
         ]);
 
         LaporanPost::findOrFail($id)->update(['status' => $data['status']]);
+
+        return back()->with('sukses', __('app.c_status_laporan_diperbarui'));
+    }
+
+    public function perbaruiLaporanAkun(Request $request, int $id): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(LaporanAkun::STATUS)],
+        ]);
+
+        LaporanAkun::findOrFail($id)->update(['status' => $data['status']]);
 
         return back()->with('sukses', __('app.c_status_laporan_diperbarui'));
     }

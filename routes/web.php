@@ -11,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KampusController;
 use App\Http\Controllers\KelolaKontenController;
 use App\Http\Controllers\KotaController;
+use App\Http\Controllers\LaporanAkunController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PengaturanController;
@@ -54,6 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/post/{id}/lapor', [LaporanController::class, 'store'])->whereNumber('id')->name('post.lapor');
     Route::get('/akun', [AkunController::class, 'index'])->name('akun.index');
     Route::get('/pengguna/{id}', [PenggunaController::class, 'show'])->whereNumber('id')->name('pengguna.show');
+    Route::post('/pengguna/{id}/lapor', [LaporanAkunController::class, 'store'])->whereNumber('id')->name('pengguna.lapor');
     Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
         Route::get('/', [PengaturanController::class, 'index'])->name('index');
 
@@ -111,6 +113,7 @@ Route::middleware(['auth', 'admin.only'])->prefix('admin')->name('admin.')->grou
     Route::delete('/komentar/{id}', [AdminController::class, 'hapusKomentar'])->whereNumber('id')->name('komentar.destroy');
     Route::get('/laporan', [AdminController::class, 'laporan'])->name('laporan');
     Route::patch('/laporan/{id}', [AdminController::class, 'perbaruiLaporan'])->whereNumber('id')->name('laporan.update');
+    Route::patch('/laporan-akun/{id}', [AdminController::class, 'perbaruiLaporanAkun'])->whereNumber('id')->name('laporan-akun.update');
 
     // Manajemen pengguna
     Route::get('/pengguna', [AdminPenggunaController::class, 'index'])->name('pengguna');

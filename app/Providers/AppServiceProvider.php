@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\LaporanAkun;
 use App\Models\LaporanPost;
 use App\Models\TindakanModerasi;
 use App\Models\User;
@@ -31,7 +32,8 @@ class AppServiceProvider extends ServiceProvider
         // Hitungan notifikasi admin (laporan dan banding yang menunggu) untuk menu admin.
         View::composer('admin._menu', function ($view) {
             $view->with([
-                'jumlahLaporanMenunggu' => LaporanPost::where('status', LaporanPost::STATUS_MENUNGGU)->count(),
+                'jumlahLaporanMenunggu' => LaporanPost::where('status', LaporanPost::STATUS_MENUNGGU)->count()
+                    + LaporanAkun::where('status', LaporanAkun::STATUS_MENUNGGU)->count(),
                 'jumlahBandingMenunggu' => TindakanModerasi::where('banding_status', TindakanModerasi::BANDING_MENUNGGU)->count(),
             ]);
         });
