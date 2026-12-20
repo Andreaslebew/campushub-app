@@ -616,4 +616,10 @@ return [
     'c_foto_bukan_gambar' => "Pilih file gambar untuk foto profil.",
     'c_foto_format' => "Format foto harus JPG, PNG, atau WEBP.",
     'c_foto_terlalu_besar' => "Ukuran foto maksimal 2 MB.",
+    'atur_foto_profil' => "Atur foto profil",
+    'perbesar' => "Perbesar",
+    'foto_gagal_dibaca' => "Foto tidak bisa dibaca. Coba pilih file lain.",
+    'geser_hp' => "Geser untuk mengatur posisi, cubit dengan dua jari untuk memperbesar.",
+    'geser_desktop' => "Geser untuk mengatur posisi. Gunakan tombol + dan − untuk memperbesar.",
+    'perkecil' => "Perkecil",
 ];

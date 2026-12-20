@@ -616,4 +616,10 @@ return [
     'c_foto_bukan_gambar' => "Please choose an image file for your profile photo.",
     'c_foto_format' => "The photo must be a JPG, PNG, or WEBP file.",
     'c_foto_terlalu_besar' => "The photo must be 2 MB or smaller.",
+    'atur_foto_profil' => "Adjust profile photo",
+    'perbesar' => "Zoom",
+    'foto_gagal_dibaca' => "This photo could not be read. Try another file.",
+    'geser_hp' => "Drag to position, pinch with two fingers to zoom.",
+    'geser_desktop' => "Drag to position. Use the + and − buttons to zoom.",
+    'perkecil' => "Zoom out",
 ];
