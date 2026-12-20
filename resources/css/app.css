@@ -847,6 +847,68 @@ html[data-aktif="gelap"] .desktop-sidebar-container {
     outline: none;
 }
 
+.ikon-lapor {
+    border-color: #fecdd3;
+    background-color: #fff1f2;
+    color: #e11d48;
+}
+
+.ikon-lapor:hover,
+.ikon-lapor:focus-visible {
+    border-color: #e11d48;
+    background-color: #ffe4e6;
+    color: #be123c;
+}
+
+.tombol-lapor {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid #fda4af;
+    border-radius: 9999px;
+    background-color: #fff1f2;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #be123c;
+    transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+}
+
+.tombol-lapor:hover {
+    border-color: #e11d48;
+    background-color: #ffe4e6;
+}
+
+html[data-aktif="gelap"] .ikon-aksi {
+    border-color: #3e3e3a;
+    background-color: #1e1e1e;
+    color: #a1a09a;
+}
+
+html[data-aktif="gelap"] html[data-aktif="gelap"] html[data-aktif="gelap"] html[data-aktif="gelap"] .ikon-lapor {
+    border-color: #7f1d1d;
+    background-color: #4a1b2b;
+    color: #fda4af;
+}
+
+html[data-aktif="gelap"] .ikon-lapor:hover,
+html[data-aktif="gelap"] .ikon-lapor:focus-visible {
+    border-color: #fb7185;
+    background-color: #5c2237;
+    color: #ffe4e6;
+}
+
+html[data-aktif="gelap"] .tombol-lapor {
+    border-color: #7f1d1d;
+    background-color: #3a1520;
+    color: #fda4af;
+}
+
+html[data-aktif="gelap"] .tombol-lapor:hover {
+    border-color: #fb7185;
+    background-color: #4a1b2b;
+}
+
 /* ==========================================================================
    Avatar pengguna: foto profil atau inisial bila belum ada foto
    ========================================================================== */
