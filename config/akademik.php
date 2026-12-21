@@ -34,4 +34,7 @@ return [
         'transportasi',
         'lainnya',
     ],
+
+    // Jumlah jawaban yang ditandai terbantu di satu topik untuk mendapat lencana "Ahli".
+    'ambang_lencana_ahli' => 3,
 ];

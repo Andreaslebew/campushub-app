@@ -33,6 +33,16 @@ class PenggunaController extends Controller
         $tab = $request->query('tab') === 'disukai' ? 'disukai' : 'postingan';
         $daftar = $tab === 'disukai' ? $postinganDisukai : $postingan;
 
-        return view('pengguna.show', compact('pengguna', 'tab', 'daftar', 'postingan', 'postinganDisukai'));
+        return view('pengguna.show', [
+            'pengguna' => $pengguna,
+            'tab' => $tab,
+            'daftar' => $daftar,
+            'postingan' => $postingan,
+            'postinganDisukai' => $postinganDisukai,
+            'lencana' => $pengguna->lencanaTopik(),
+            'jumlahPengikut' => $pengguna->pengikut()->count(),
+            'jumlahMengikuti' => $pengguna->mengikuti()->count(),
+            'sudahDiikuti' => Auth::user()->mengikuti()->whereKey($pengguna->id)->exists(),
+        ]);
     }
 }

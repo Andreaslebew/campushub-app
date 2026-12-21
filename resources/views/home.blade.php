@@ -23,7 +23,8 @@
     $topikAktif = $tanyaJawab['topik'];
     $belumTerjawabAktif = $tanyaJawab['belum_terjawab'];
     $pertanyaanAktif = $tanyaJawab['pertanyaan'] && ! $belumTerjawabAktif;
-    $adaFilter = $hanyaProdi || $urut === 'terbaru' || $mediaAktif || $topikAktif || $tanyaJawab['pertanyaan'];
+    $mengikutiAktif = \App\Support\DummyData::filterMengikuti(request());
+    $adaFilter = $hanyaProdi || $urut === 'terbaru' || $mediaAktif || $topikAktif || $tanyaJawab['pertanyaan'] || $mengikutiAktif;
 @endphp
 
 {{-- Indikator filter aktif (titik di tombol slider) --}}
@@ -118,6 +119,14 @@
         {{-- Prodi otomatis dan info lingkup --}}
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                @auth
+                    <a href="{{ request()->fullUrlWithQuery(['mengikuti' => $mengikutiAktif ? null : 1]) }}"
+                        aria-pressed="{{ $mengikutiAktif ? 'true' : 'false' }}"
+                        class="{{ $kelasChip }} {{ $mengikutiAktif ? $kelasChipAktif : $kelasChipNormal }}">
+                        {{ __('app.filter_mengikuti') }}
+                    </a>
+                @endauth
+
                 @if ($prodiSaya)
                     <span class="text-xs font-semibold text-neutral-500">Prodi</span>
                     <a href="{{ request()->fullUrlWithQuery(['hanya_prodi' => $hanyaProdi ? null : 1]) }}"

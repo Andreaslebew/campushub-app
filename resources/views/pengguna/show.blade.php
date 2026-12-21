@@ -30,8 +30,22 @@
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-4">
             <p class="text-sm text-neutral-600">
                 <span class="font-semibold text-neutral-900">{{ count($postingan) }}</span> {{ __('app.postingan') }} ·
-                <span class="font-semibold text-neutral-900">{{ count($postinganDisukai) }}</span> {{ __('app.disukai') }}
+                <span class="font-semibold text-neutral-900">{{ count($postinganDisukai) }}</span> {{ __('app.disukai') }} ·
+                <span class="font-semibold text-neutral-900">{{ $jumlahPengikut }}</span> {{ __('app.pengikut') }} ·
+                <span class="font-semibold text-neutral-900">{{ $jumlahMengikuti }}</span> {{ __('app.mengikuti_label') }}
             </p>
+
+            @auth
+                @if (! $pengguna->isAdmin())
+                    <form method="POST" action="{{ route('pengguna.ikuti', $pengguna->id) }}">
+                        @csrf
+                        <button type="submit"
+                            class="rounded-full px-4 py-1.5 text-sm font-semibold transition {{ $sudahDiikuti ? 'border border-neutral-300 text-neutral-700 hover:border-rose-300 hover:text-rose-600' : 'bg-neutral-900 text-white hover:bg-neutral-700' }}">
+                            {{ $sudahDiikuti ? __('app.berhenti_ikuti') : __('app.ikuti') }}
+                        </button>
+                    </form>
+                @endif
+            @endauth
 
             @auth
                 @if (! $pengguna->isAdmin())
@@ -63,6 +77,21 @@
             @endauth
         </div>
     </div>
+
+    {{-- Lencana keahlian: jawaban terbantu yang sudah mencapai ambang per topik --}}
+    @if (count($lencana) > 0)
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-amber-900">{{ __('app.lencana_judul') }}</h2>
+            <ul class="mt-2 flex flex-wrap gap-2">
+                @foreach ($lencana as $item)
+                    <li class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+                        🏅 {{ __('app.lencana_ahli', ['topik' => __('app.tj_topik_'.$item['topik'])]) }}
+                        <span class="font-normal text-amber-700">· {{ __('app.lencana_jumlah', ['jumlah' => $item['jumlah']]) }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     {{-- Tab --}}
     <div class="grid grid-cols-2 border-b border-neutral-200" data-geser-tab>

@@ -138,6 +138,88 @@ class User extends Authenticatable
         return $this->belongsToMany(Event::class, 'event_likes')->withTimestamps();
     }
 
+    /**
+     * Pengguna yang diikuti oleh pengguna ini.
+     */
+    public function mengikuti(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'ikuti_pengguna', 'pengikut_id', 'diikuti_id')->withTimestamps();
+    }
+
+    /**
+     * Pengguna yang mengikuti pengguna ini.
+     */
+    public function pengikut(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'ikuti_pengguna', 'diikuti_id', 'pengikut_id')->withTimestamps();
+    }
+
+    /**
+     * Postingan yang disimpan pengguna sebagai penanda pribadi.
+     */
+    public function postsDisimpan(): BelongsToMany
+    {
+        return $this->belongsToMany(Post::class, 'post_simpan')->withTimestamps();
+    }
+
+    /**
+     * Lencana keahlian pengguna per topik.
+     *
+     * @return array<int, array{topik: string, jumlah: int}>
+     */
+    public function lencanaTopik(): array
+    {
+        return self::lencanaTopikUntukBanyak([$this->id])[$this->id] ?? [];
+    }
+
+    /**
+     * Lencana "Ahli" per topik untuk banyak pengguna sekaligus. Lencana diberikan saat jumlah jawaban
+     * yang ditandai terbantu di satu topik mencapai ambang di config/akademik.php. Dihitung langsung
+     * dari data, jadi tidak perlu disimpan dan tidak bisa tertinggal dari kondisi sebenarnya.
+     *
+     * @param  array<int, int|null>  $idPengguna
+     * @return array<int, array<int, array{topik: string, jumlah: int}>>
+     */
+    public static function lencanaTopikUntukBanyak(array $idPengguna): array
+    {
+        $idPengguna = array_values(array_unique(array_filter($idPengguna)));
+
+        if ($idPengguna === []) {
+            return [];
+        }
+
+        $ambang = (int) config('akademik.ambang_lencana_ahli', 3);
+        $topikDikenal = config('akademik.topik', []);
+
+        $baris = Post::query()
+            ->join('komentar_posts', 'komentar_posts.id', '=', 'posts.jawaban_terbaik_id')
+            ->whereIn('komentar_posts.user_id', $idPengguna)
+            ->whereNull('komentar_posts.deleted_at')
+            ->whereNotNull('posts.topik')
+            ->groupBy('komentar_posts.user_id', 'posts.topik')
+            ->selectRaw('komentar_posts.user_id as user_id, posts.topik as topik, count(*) as jumlah')
+            ->get();
+
+        $lencana = [];
+
+        foreach ($baris as $item) {
+            $jumlah = (int) $item->jumlah;
+
+            if ($jumlah < $ambang || ! in_array($item->topik, $topikDikenal, true)) {
+                continue;
+            }
+
+            $lencana[(int) $item->user_id][] = ['topik' => $item->topik, 'jumlah' => $jumlah];
+        }
+
+        foreach ($lencana as $idUser => $daftar) {
+            usort($daftar, fn (array $a, array $b) => $b['jumlah'] <=> $a['jumlah']);
+            $lencana[$idUser] = $daftar;
+        }
+
+        return $lencana;
+    }
+
     public function laporanDiterima(): HasManyThrough
     {
         return $this->hasManyThrough(LaporanPost::class, Post::class);

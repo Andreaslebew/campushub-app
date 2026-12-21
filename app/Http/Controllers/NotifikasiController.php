@@ -57,6 +57,10 @@ class NotifikasiController extends Controller
             return redirect()->route('banding.show', $notif->tindakan_moderasi_id);
         }
 
+        if ($notif->tipe === Notifikasi::TIPE_IKUTI && $notif->pelaku_id) {
+            return redirect()->route('pengguna.show', $notif->pelaku_id);
+        }
+
         if ($notif->post_id) {
             $tujuan = route('post.show', [
                 'id' => $notif->post_id,

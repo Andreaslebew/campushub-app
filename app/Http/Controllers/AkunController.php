@@ -39,9 +39,23 @@ class AkunController extends Controller
         $disukaiList = array_merge($likedPosts, $likedEvents);
         usort($disukaiList, fn ($a, $b) => ($b['dibuat'] ?? 0) <=> ($a['dibuat'] ?? 0));
 
-        $tab = $request->query('tab') === 'disukai' ? 'disukai' : 'postingan';
-        $daftar = $tab === 'disukai' ? $disukaiList : $postingan;
+        // Tersimpan: penanda pribadi, sudah terurut dari yang paling baru disimpan
+        $tersimpanList = array_map(fn ($p) => ['tipe' => 'post', 'data' => $p, 'dibuat' => $p['dibuat'] ?? 0],
+            DummyData::postsDisimpan($user)
+        );
 
-        return view('akun.index', compact('user', 'tab', 'daftar', 'postingan', 'disukaiList'));
+        $tab = match ($request->query('tab')) {
+            'disukai' => 'disukai',
+            'tersimpan' => 'tersimpan',
+            default => 'postingan',
+        };
+
+        $daftar = match ($tab) {
+            'disukai' => $disukaiList,
+            'tersimpan' => $tersimpanList,
+            default => $postingan,
+        };
+
+        return view('akun.index', compact('user', 'tab', 'daftar', 'postingan', 'disukaiList', 'tersimpanList'));
     }
 }

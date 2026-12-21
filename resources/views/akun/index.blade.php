@@ -41,7 +41,7 @@
     </div>
 
     {{-- Tab --}}
-    <div class="grid grid-cols-2 border-b border-neutral-200" data-geser-tab>
+    <div class="grid grid-cols-3 border-b border-neutral-200" data-geser-tab>
         <a href="{{ route('akun.index', ['tab' => 'postingan']) }}"
             aria-current="{{ $tab === 'postingan' ? 'page' : 'false' }}"
             class="relative py-3 text-center text-sm transition
@@ -61,6 +61,15 @@
                 <span data-indikator-tab class="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
             @endif
         </a>
+        <a href="{{ route('akun.index', ['tab' => 'tersimpan']) }}"
+            aria-current="{{ $tab === 'tersimpan' ? 'page' : 'false' }}"
+            class="relative py-3 text-center text-sm transition
+            {{ $tab === 'tersimpan' ? 'font-bold text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}">
+            {{ __('app.tab_tersimpan') }}
+            @if ($tab === 'tersimpan')
+                <span data-indikator-tab class="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-neutral-900"></span>
+            @endif
+        </a>
     </div>
 
     {{-- Daftar --}}
@@ -75,6 +84,8 @@
             <div class="rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center text-sm text-neutral-500">
                 @if ($tab === 'disukai')
                     {{ __('app.belum_postingan_disukai') }}
+                @elseif ($tab === 'tersimpan')
+                    {{ __('app.belum_tersimpan') }}
                 @else
                     {{ __('app.belum_postingan_event') }}
                 @endif

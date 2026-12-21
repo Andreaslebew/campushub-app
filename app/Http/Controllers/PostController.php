@@ -402,6 +402,25 @@ class PostController extends Controller
         return back();
     }    
         
+    /**
+     * Menyimpan atau membatalkan simpanan postingan. Simpanan bersifat pribadi dan tidak terlihat orang lain.
+     */
+    public function simpan(int $id)
+    {
+        $post = Post::findOrFail($id);
+
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $perubahan = $user->postsDisimpan()->toggle($post->id);
+
+        $pesan = count($perubahan['attached']) > 0
+            ? __('app.c_postingan_disimpan')
+            : __('app.c_postingan_dihapus_simpan');
+
+        return back()->with('sukses', $pesan);
+    }
+
     public function edit(int $id)
     {
         $post = Post::findOrFail($id);

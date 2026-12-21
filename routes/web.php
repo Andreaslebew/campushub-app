@@ -8,6 +8,7 @@ use App\Http\Controllers\AkunController;
 use App\Http\Controllers\BandingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\IkutiController;
 use App\Http\Controllers\KampusController;
 use App\Http\Controllers\KelolaKontenController;
 use App\Http\Controllers\KotaController;
@@ -52,10 +53,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/buat', [PostController::class, 'create'])->name('post.create');
     Route::post('/buat', [PostController::class, 'store'])->name('post.store');
     Route::post('/post/{id}/suka', [PostController::class, 'suka'])->whereNumber('id')->name('post.suka');
+    Route::post('/post/{id}/simpan', [PostController::class, 'simpan'])->whereNumber('id')->name('post.simpan');
     Route::post('/post/{id}/lapor', [LaporanController::class, 'store'])->whereNumber('id')->name('post.lapor');
     Route::get('/akun', [AkunController::class, 'index'])->name('akun.index');
     Route::get('/pengguna/{id}', [PenggunaController::class, 'show'])->whereNumber('id')->name('pengguna.show');
     Route::post('/pengguna/{id}/lapor', [LaporanAkunController::class, 'store'])->whereNumber('id')->name('pengguna.lapor');
+    Route::post('/pengguna/{id}/ikuti', [IkutiController::class, 'toggle'])->whereNumber('id')->name('pengguna.ikuti');
     Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
         Route::get('/', [PengaturanController::class, 'index'])->name('index');
 

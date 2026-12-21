@@ -622,4 +622,23 @@ return [
     'geser_hp' => "Drag to position, pinch with two fingers to zoom.",
     'geser_desktop' => "Drag to position. Use the + and − buttons to zoom.",
     'perkecil' => "Zoom out",
+
+    // Fitur sosial: ikuti, simpan, dan lencana keahlian
+    'filter_mengikuti' => "Following",
+    'mengikuti_kosong' => "No posts from accounts you follow yet. Follow other students to see their posts here.",
+    'ikuti' => "Follow",
+    'berhenti_ikuti' => "Unfollow",
+    'pengikut' => "followers",
+    'mengikuti_label' => "following",
+    'c_mulai_ikuti' => "You are now following :nama.",
+    'c_berhenti_ikuti' => "You unfollowed :nama.",
+    'n_ikuti' => ":nama started following you.",
+    'tab_tersimpan' => "Saved",
+    'belum_tersimpan' => "No saved posts yet. Tap the bookmark icon on a post to save it.",
+    'hapus_simpan' => "Remove from saved",
+    'c_postingan_disimpan' => "Post saved.",
+    'c_postingan_dihapus_simpan' => "Post removed from saved.",
+    'lencana_judul' => "Expertise Badges",
+    'lencana_ahli' => "Expert in :topik",
+    'lencana_jumlah' => ":jumlah helpful answers",
 ];

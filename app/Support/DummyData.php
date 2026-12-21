@@ -91,14 +91,11 @@ class DummyData
     public static function posts(): array
     {
         $pengguna = self::penggunaLogin();
-        $idDisukai = $pengguna
-            ? $pengguna->postsDisukai()->pluck('posts.id')->all()
-            : [];
+        $daftar = Post::query()->latest()->get();
+        $konteks = self::konteksUntuk($daftar, $pengguna);
 
-        return Post::query()
-            ->latest()
-            ->get()
-            ->map(fn (Post $p) => self::formatPost($p, $idDisukai))
+        return $daftar
+            ->map(fn (Post $p) => self::formatPost($p, $konteks))
             ->all();
     }
 
@@ -116,18 +113,16 @@ public static function postById(int $id): ?array
     }
 
     $pengguna = self::penggunaLogin();
-    $idDisukai = $pengguna
-        ? $pengguna->postsDisukai()->where('posts.id', $id)->pluck('posts.id')->all()
-        : [];
+    $konteks = self::konteksUntuk(collect([$post]), $pengguna);
 
-    return self::formatPost($post, $idDisukai);
+    return self::formatPost($post, $konteks);
 }
 
     /**
-     * @param  array<int, int>  $idDisukai
+     * @param  array{disukai: array<int, int>, disimpan: array<int, int>, lencana: array<int, array<int, array{topik: string, jumlah: int}>>}  $konteks
      * @return array<string, mixed>
      */
-    private static function formatPost(Post $p, array $idDisukai): array
+    private static function formatPost(Post $p, array $konteks): array
     {
         return [
             'id' => $p->id,
@@ -150,7 +145,9 @@ public static function postById(int $id): ?array
             'komentar' => $p->komentar,
             'waktu' => $p->created_at->diffForHumans(),
             'dibuat' => $p->created_at->timestamp,
-            'disukai' => in_array($p->id, $idDisukai, true),
+            'disukai' => in_array($p->id, $konteks['disukai'], true),
+            'disimpan' => in_array($p->id, $konteks['disimpan'], true),
+            'lencana' => $konteks['lencana'][$p->user_id] ?? [],
         ];
     }
 
@@ -308,6 +305,11 @@ public static function postById(int $id): ?array
             $query->whereNull('jawaban_terbaik_id');
         }
 
+        // Filter mengikuti: hanya postingan dari akun yang diikuti pengguna login
+        if (self::filterMengikuti($request) && $pengguna) {
+            $query->whereIn('user_id', $pengguna->mengikuti()->pluck('users.id')->all());
+        }
+
         // Filter media: tampilkan hanya postingan yang memiliki foto dan/atau video
         $jenisMedia = self::filterMedia($request);
         if ($jenisMedia !== []) {
@@ -359,12 +361,10 @@ public static function postById(int $id): ?array
 
         $daftar = $query->limit($jumlah)->get();
 
-        $idDisukai = $pengguna
-            ? $pengguna->postsDisukai()->whereIn('posts.id', $daftar->pluck('id'))->pluck('posts.id')->all()
-            : [];
+        $konteks = self::konteksUntuk($daftar, $pengguna);
 
         return $daftar
-            ->map(fn (Post $p) => self::formatPost($p, $idDisukai))
+            ->map(fn (Post $p) => self::formatPost($p, $konteks))
             ->all();
     }
 
@@ -375,8 +375,8 @@ public static function postById(int $id): ?array
      */
     private static function eventFeed(Request $request, ?string $scope): array
     {
-        // Event disembunyikan saat filter "prodi saya" aktif, karena event tidak punya prodi
-        if ($request->boolean('hanya_prodi')) {
+        // Event disembunyikan saat filter "prodi saya" atau "mengikuti" aktif, karena event tidak punya prodi maupun pengikut
+        if ($request->boolean('hanya_prodi') || self::filterMengikuti($request)) {
             return [];
         }
 
@@ -446,6 +446,51 @@ public static function postById(int $id): ?array
         }
 
         return false;
+    }
+
+    /**
+     * Postingan yang disimpan pengguna, dari yang paling baru disimpan.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function postsDisimpan(\App\Models\User $pengguna): array
+    {
+        $daftar = $pengguna->postsDisimpan()->orderByPivot('created_at', 'desc')->get();
+        $konteks = self::konteksUntuk($daftar, $pengguna);
+
+        return $daftar
+            ->map(fn (Post $p) => self::formatPost($p, $konteks))
+            ->all();
+    }
+
+    /**
+     * Filter "mengikuti" pada feed (?mengikuti=1). Hanya berlaku untuk pengguna yang sudah login.
+     */
+    public static function filterMengikuti(Request $request): bool
+    {
+        return $request->boolean('mengikuti') && Auth::check();
+    }
+
+    /**
+     * Data pengguna yang dibutuhkan kartu postingan, diambil sekaligus untuk satu daftar
+     * agar tidak ada kueri berulang untuk setiap kartu.
+     *
+     * @param  \Illuminate\Support\Collection<int, Post>  $daftar
+     * @return array{disukai: array<int, int>, disimpan: array<int, int>, lencana: array<int, array<int, array{topik: string, jumlah: int}>>}
+     */
+    private static function konteksUntuk(\Illuminate\Support\Collection $daftar, ?\App\Models\User $pengguna): array
+    {
+        $idPost = $daftar->pluck('id')->all();
+
+        return [
+            'disukai' => $pengguna
+                ? $pengguna->postsDisukai()->whereIn('posts.id', $idPost)->pluck('posts.id')->all()
+                : [],
+            'disimpan' => $pengguna
+                ? $pengguna->postsDisimpan()->whereIn('posts.id', $idPost)->pluck('posts.id')->all()
+                : [],
+            'lencana' => \App\Models\User::lencanaTopikUntukBanyak($daftar->pluck('user_id')->all()),
+        ];
     }
 
     /** @return array<string, mixed> */

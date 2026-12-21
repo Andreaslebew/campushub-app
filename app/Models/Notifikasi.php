@@ -20,6 +20,8 @@ class Notifikasi extends Model
 
     public const TIPE_JAWABAN = 'jawaban';
 
+    public const TIPE_IKUTI = 'ikuti';
+
     protected $table = 'notifikasi';
 
     protected $fillable = [
@@ -76,6 +78,11 @@ class Notifikasi extends Model
             'tindakan_moderasi_id' => $tindakanId,
             'komentar_post_id' => $komentarId,
         ]);
+    }
+
+    public static function pesanIkuti(string $namaPelaku): string
+    {
+        return $namaPelaku.' mulai mengikutimu.';
     }
 
     public static function pesanJawabanTerbantu(string $namaPelaku): string
@@ -135,6 +142,10 @@ class Notifikasi extends Model
 
         if (preg_match('/^(.+) menandai balasanmu sebagai jawaban terbantu\.$/us', $pesan, $cocok)) {
             return __('app.n_jawaban_terbantu', ['nama' => self::namaTerjemahan($cocok[1])]);
+        }
+
+        if (preg_match('/^(.+) mulai mengikutimu\.$/us', $pesan, $cocok)) {
+            return __('app.n_ikuti', ['nama' => self::namaTerjemahan($cocok[1])]);
         }
 
         if (preg_match('/^(.+) (membalas balasanmu|membalas postinganmu): (.*)$/us', $pesan, $cocok)) {

@@ -9,6 +9,8 @@
     $jenisPost = $post['jenis'] ?? 'diskusi';
     $topikPost = $post['topik'] ?? null;
     $terjawabPost = (bool) ($post['terjawab'] ?? false);
+    $sudahSimpan = (bool) ($post['disimpan'] ?? false);
+    $lencanaUtama = $post['lencana'][0] ?? null;
 @endphp
 
 <article id="post-{{ $post['id'] }}"
@@ -35,6 +37,11 @@
                         · {{ $post['waktu'] }}
                     @endif
                 </p>
+                @if ($lencanaUtama)
+                    <p class="mt-1 inline-flex max-w-full items-center truncate rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+                        🏅 {{ __('app.lencana_ahli', ['topik' => __('app.tj_topik_'.$lencanaUtama['topik'])]) }}
+                    </p>
+                @endif
             </div>
         </div>
 
@@ -213,6 +220,19 @@
                     <span>{{ $post['komentar'] ?? 0 }}</span>
                 </a>
             @endif
+            @auth
+                <form method="POST" action="{{ route('post.simpan', $post['id']) }}">
+                    @csrf
+                    <button type="submit"
+                        title="{{ $sudahSimpan ? __('app.hapus_simpan') : __('app.simpan') }}"
+                        aria-label="{{ $sudahSimpan ? __('app.hapus_simpan') : __('app.simpan') }}"
+                        class="flex items-center gap-1.5 text-sm transition {{ $sudahSimpan ? 'text-neutral-900' : 'text-neutral-500 hover:text-neutral-900' }}">
+                        <svg class="h-[18px] w-[18px]" fill="{{ $sudahSimpan ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+                        </svg>
+                    </button>
+                </form>
+            @endauth
         </div>
     </div>
 </article>

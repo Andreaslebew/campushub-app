@@ -622,4 +622,23 @@ return [
     'geser_hp' => "Geser untuk mengatur posisi, cubit dengan dua jari untuk memperbesar.",
     'geser_desktop' => "Geser untuk mengatur posisi. Gunakan tombol + dan − untuk memperbesar.",
     'perkecil' => "Perkecil",
+
+    // Fitur sosial: ikuti, simpan, dan lencana keahlian
+    'filter_mengikuti' => "Mengikuti",
+    'mengikuti_kosong' => "Belum ada postingan dari akun yang kamu ikuti. Ikuti mahasiswa lain untuk melihat postingan mereka di sini.",
+    'ikuti' => "Ikuti",
+    'berhenti_ikuti' => "Berhenti mengikuti",
+    'pengikut' => "pengikut",
+    'mengikuti_label' => "mengikuti",
+    'c_mulai_ikuti' => "Kamu sekarang mengikuti :nama.",
+    'c_berhenti_ikuti' => "Kamu berhenti mengikuti :nama.",
+    'n_ikuti' => ":nama mulai mengikutimu.",
+    'tab_tersimpan' => "Tersimpan",
+    'belum_tersimpan' => "Belum ada postingan yang kamu simpan. Tekan ikon penanda pada postingan untuk menyimpannya.",
+    'hapus_simpan' => "Hapus dari tersimpan",
+    'c_postingan_disimpan' => "Postingan disimpan.",
+    'c_postingan_dihapus_simpan' => "Postingan dihapus dari tersimpan.",
+    'lencana_judul' => "Lencana Keahlian",
+    'lencana_ahli' => "Ahli :topik",
+    'lencana_jumlah' => ":jumlah jawaban terbantu",
 ];
