@@ -15,9 +15,6 @@
                 @include('komponen.avatar', ['foto' => $foto, 'inisial' => $inisial, 'kelas' => 'avatar-besar'])
             </div>
 
-            <div class="flex flex-wrap items-center justify-end gap-2 pb-1">
-                {{ $slot }}
-            </div>
         </div>
 
         <h1 class="kk-teks mt-3 truncate text-xl font-extrabold tracking-tight">{{ $nama }}</h1>
@@ -27,6 +24,12 @@
                 <p class="kk-teks-redup truncate text-sm">{{ $teks }}</p>
             @endif
         @endforeach
+
+        @if (! $slot->isEmpty())
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                {{ $slot }}
+            </div>
+        @endif
 
         <div class="mt-5 grid grid-cols-4 gap-2">
             @foreach ($statistik as $item)

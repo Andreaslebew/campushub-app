@@ -37,14 +37,14 @@
 {{-- Konten panel filter di navbar --}}
 @section('filter-panel')
     @php
-        $kelasWadah = 'flex w-full rounded-full border border-neutral-300 bg-white p-0.5';
+        $kelasWadah = 'flex w-full rounded-full border border-neutral-200 bg-white p-0.5';
         $kelasSegmen = 'flex flex-1 items-center justify-center rounded-full px-3 py-1.5 text-center text-sm font-medium leading-tight transition';
-        $kelasAktif = 'bg-neutral-900 text-white';
+        $kelasAktif = 'kk-aktif-lime';
         $kelasNormal = 'text-neutral-700 hover:text-neutral-900';
         $kelasLabel = 'mb-1.5 block text-xs font-semibold text-neutral-500';
         $kelasChip = 'rounded-full border px-4 py-1.5 text-sm font-medium transition';
-        $kelasChipAktif = 'border-neutral-900 bg-neutral-900 text-white';
-        $kelasChipNormal = 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900';
+        $kelasChipAktif = 'kk-aktif-lime';
+        $kelasChipNormal = 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 hover:text-neutral-900';
     @endphp
 
     <div class="space-y-4">

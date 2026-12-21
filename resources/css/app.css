@@ -8,6 +8,19 @@
 /* Font sesuai wireframe (dimuat dari Bunny Fonts di layout) */
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Palet netral satu tema: abu kehijauan yang selaras dengan tinta #0b1f1c */
+    --color-neutral-50: #f7f9f8;
+    --color-neutral-100: #eef2f0;
+    --color-neutral-200: #e2e8e5;
+    --color-neutral-300: #cfd8d4;
+    --color-neutral-400: #7d8983;
+    --color-neutral-500: #5e6a65;
+    --color-neutral-600: #4a5550;
+    --color-neutral-700: #36403c;
+    --color-neutral-800: #1f2a27;
+    --color-neutral-900: #0b1f1c;
+    --color-neutral-950: #06120f;
 }
 
 /* Base page background: slightly darker neutral for clear contrast with white cards, lines, and elements */
@@ -950,10 +963,7 @@ html[data-aktif="gelap"] .tombol-lapor:hover {
    otomatis mengikuti tema yang dipilih pengguna (data-aktif pada <html>).
    ========================================================================== */
 :root {
-    --kk-latar: radial-gradient(circle at 0% 0%, #ede9fe 0, transparent 38%),
-                radial-gradient(circle at 100% 0%, #fce7f3 0, transparent 34%),
-                radial-gradient(circle at 100% 100%, #ffedd5 0, transparent 30%),
-                #f5f4fb;
+    --kk-latar: radial-gradient(circle at 100% 0%, #eaf7c9 0, transparent 36%), #f4f6f4;
     --kk-kartu: #ffffff;
     --kk-kartu-2: #f8f7fd;
     --kk-garis: #e6e3f0;
@@ -1259,6 +1269,14 @@ body {
     inset: 0;
     opacity: 0;
     pointer-events: none;
+}
+
+/* Status aktif pada filter dan segmen: lime dengan teks tinta */
+.kk-aktif-lime {
+    background-color: var(--kk-aksen);
+    color: var(--kk-aksen-teks);
+    border-color: transparent;
+    font-weight: 600;
 }
 
 /* Judul bagian */
