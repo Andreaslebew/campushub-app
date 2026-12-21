@@ -94,11 +94,13 @@ class PengaturanController extends Controller
     public function perbaruiBahasa(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'bahasa' => ['required', 'in:id,en'],
+            'bahasa' => ['required', 'in:otomatis,id,en'],
         ]);
 
         $this->simpanPengaturan($request->user(), ['bahasa' => $data['bahasa']]);
-        app()->setLocale($data['bahasa']);
+        app()->setLocale(in_array($data['bahasa'], ['id', 'en'], true)
+            ? $data['bahasa']
+            : \App\Http\Middleware\AturBahasa::dariBrowser($request->header('Accept-Language')));
 
         return redirect()->route('pengaturan.bahasa')->with('sukses', __('app.bahasa_disimpan'));
     }

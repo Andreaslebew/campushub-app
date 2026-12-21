@@ -11,6 +11,7 @@
 
         @php
             $opsiBahasa = [
+                ['nilai' => 'otomatis', 'label' => __('app.bahasa_otomatis'), 'deskripsi' => __('app.bahasa_otomatis_deskripsi')],
                 ['nilai' => 'id', 'label' => __('app.bahasa_indonesia'), 'deskripsi' => __('app.bahasa_indonesia_deskripsi')],
                 ['nilai' => 'en', 'label' => __('app.bahasa_inggris'), 'deskripsi' => __('app.bahasa_inggris_deskripsi')],
             ];

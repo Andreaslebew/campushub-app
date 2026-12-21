@@ -641,4 +641,6 @@ return [
     'lencana_judul' => "Expertise Badges",
     'lencana_ahli' => "Expert in :topik",
     'lencana_jumlah' => ":jumlah helpful answers",
+    'bahasa_otomatis' => "Follow browser",
+    'bahasa_otomatis_deskripsi' => "Matches the language set in your browser",
 ];

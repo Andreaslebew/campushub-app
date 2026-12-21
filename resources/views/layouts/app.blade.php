@@ -15,11 +15,16 @@
 
         <script>
             (function () {
-                var tema = document.documentElement.dataset.tema;
-                if (!tema || tema === 'sistem') {
-                    tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang';
+                var media = window.matchMedia('(prefers-color-scheme: dark)');
+                var pilihan = document.documentElement.dataset.tema || 'sistem';
+                function terapkan() {
+                    var tema = pilihan === 'sistem' ? (media.matches ? 'gelap' : 'terang') : pilihan;
+                    document.documentElement.dataset.aktif = tema;
                 }
-                document.documentElement.dataset.aktif = tema;
+                terapkan();
+                if (pilihan === 'sistem' && media.addEventListener) {
+                    media.addEventListener('change', terapkan);
+                }
             })();
         </script>
     </head>

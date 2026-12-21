@@ -641,4 +641,6 @@ return [
     'lencana_judul' => "Lencana Keahlian",
     'lencana_ahli' => "Ahli :topik",
     'lencana_jumlah' => ":jumlah jawaban terbantu",
+    'bahasa_otomatis' => "Ikuti browser",
+    'bahasa_otomatis_deskripsi' => "Menyesuaikan dengan bahasa yang diatur di browser kamu",
 ];
