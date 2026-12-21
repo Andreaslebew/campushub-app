@@ -210,7 +210,7 @@
                 function tampilkanToastAdmin(selisih) {
                     var toast = document.createElement('a');
                     toast.href = urlAdmin;
-                    toast.className = 'fixed left-1/2 top-16 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm shadow-lg';
+                    toast.className = 'fixed left-1/2 top-16 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 kk-kartu px-4 py-3 text-sm shadow-lg';
 
                     var judul = document.createElement('p');
                     judul.className = 'font-semibold text-neutral-900';
@@ -228,7 +228,7 @@
                 function tampilkanToast(item) {
                     var toast = document.createElement('a');
                     toast.href = urlNotifikasi + '/' + item.id + '/baca';
-                    toast.className = 'fixed left-1/2 top-16 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm shadow-lg';
+                    toast.className = 'fixed left-1/2 top-16 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 kk-kartu px-4 py-3 text-sm shadow-lg';
 
                     var judul = document.createElement('p');
                     judul.className = 'font-semibold text-neutral-900';

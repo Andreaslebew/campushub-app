@@ -30,7 +30,7 @@
     <div class="space-y-3">
         @forelse ($pengguna as $item)
             <a href="{{ route('admin.pengguna.show', $item->id) }}"
-                class="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 transition hover:border-neutral-400">
+                class="flex items-center justify-between gap-3 kk-kartu p-4 transition hover:border-neutral-400">
                 <div class="min-w-0">
                     <p class="truncate text-sm font-bold text-neutral-900">{{ $item->name }}</p>
                     <p class="truncate text-xs text-neutral-500">{{ $item->kampus ?? '-' }} · {{ $item->kota ?? '-' }}</p>

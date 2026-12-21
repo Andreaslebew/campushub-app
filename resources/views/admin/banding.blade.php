@@ -15,7 +15,7 @@
     </nav>
 
     @forelse ($banding as $item)
-        <article class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-4">
+        <article class="space-y-3 kk-kartu p-4">
             <p class="text-sm font-bold text-neutral-900">
                 {{ $item->user->name ?? __('app.pengguna_default') }}
                 <span class="font-normal text-neutral-500">· {{ $item->labelJenis() }} · {{ $item->banding_pada?->diffForHumans() }}</span>

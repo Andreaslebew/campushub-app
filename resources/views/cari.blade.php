@@ -23,7 +23,7 @@
     </form>
 
     {{-- Riwayat pencarian: tampil saat kolom pencarian kosong --}}
-    <div x-show="tampilRiwayat" x-cloak class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+    <div x-show="tampilRiwayat" x-cloak class="overflow-hidden kk-kartu">
         <div class="flex items-center justify-between px-4 pb-1 pt-3">
             <p class="text-xs font-semibold uppercase tracking-wide text-neutral-500">{{ __('app.riwayat_pencarian') }}</p>
             <button type="button" @click="hapusSemua()" class="text-xs font-medium text-neutral-500 hover:text-neutral-900">

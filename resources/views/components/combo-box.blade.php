@@ -56,7 +56,7 @@
     <input type="hidden" name="{{ $name }}" :value="nilai" :disabled="nonaktif">
 
     <ul x-show="terbuka" x-cloak
-        class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-lg">
+        class="absolute z-20 mt-1 max-h-56 w-full overflow-auto kk-kartu py-1 shadow-lg">
         <template x-for="(item, i) in hasil" :key="item">
             <li x-text="labelDari(item)"
                 @mousedown.prevent="pilih(item)"

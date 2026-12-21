@@ -14,7 +14,7 @@
         </div>
     @endif
 
-    <div class="space-y-2 rounded-2xl border border-neutral-200 bg-white p-5">
+    <div class="space-y-2 kk-kartu p-5">
         <h1 class="text-lg font-bold text-neutral-900">{{ $tindakan->labelJenis() }}</h1>
         <p class="text-sm text-neutral-800">{{ __('app.alasan_dari_admin') }}: {{ $tindakan->alasan }}</p>
         <p class="text-xs text-neutral-500">{{ $tindakan->created_at->diffForHumans() }} · {{ $tindakan->labelBanding() }}</p>
@@ -44,7 +44,7 @@
     @if ($tindakan->bisaBanding())
         <form method="POST" action="{{ route('banding.store', $tindakan->id) }}" enctype="multipart/form-data"
             onsubmit="return confirm('{{ __('app.kirim_banding_konfirmasi') }}')"
-            class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5">
+            class="space-y-3 kk-kartu p-5">
             @csrf
             <h2 class="text-sm font-bold text-neutral-900">{{ __('app.ajukan_banding') }}</h2>
             <p class="text-xs text-neutral-500">{{ __('app.jelaskan_banding') }}</p>
@@ -65,7 +65,7 @@
             </button>
         </form>
     @elseif ($tindakan->banding_isi)
-        <div class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5">
+        <div class="space-y-3 kk-kartu p-5">
             <p class="text-xs font-semibold text-neutral-500">{{ __('app.pembelaanmu') }}</p>
             <p class="whitespace-pre-line text-sm text-neutral-800">{{ $tindakan->banding_isi }}</p>
 

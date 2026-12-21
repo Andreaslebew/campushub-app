@@ -5,7 +5,7 @@
     @include('pengaturan._judul', ['judul' => __('app.bahasa'), 'kembali' => route('pengaturan.index')])
 
     <form method="POST" action="{{ route('pengaturan.bahasa.update') }}"
-        class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        class="overflow-hidden kk-kartu">
         @csrf
         @method('PATCH')
 

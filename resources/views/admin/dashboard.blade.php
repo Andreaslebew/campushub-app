@@ -24,11 +24,11 @@
     @endif
 
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+        <div class="kk-kartu p-4">
             <p class="text-xs text-neutral-500">{{ __('app.pengguna') }}</p>
             <p class="mt-1 text-2xl font-bold">{{ $jumlahPengguna }}</p>
         </div>
-        <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+        <div class="kk-kartu p-4">
             <p class="text-xs text-neutral-500">{{ __('app.postingan') }}</p>
             <p class="mt-1 text-2xl font-bold">{{ $jumlahPostingan }}</p>
         </div>

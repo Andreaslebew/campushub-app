@@ -15,7 +15,7 @@
 
     <a href="{{ route('admin.pengguna') }}" class="inline-block text-sm text-neutral-600 hover:underline">&larr; {{ __('app.semua_pengguna') }}</a>
 
-    <div class="rounded-2xl border border-neutral-200 bg-white p-5">
+    <div class="kk-kartu p-5">
         <h2 class="text-lg font-bold text-neutral-900">{{ $pengguna->name }}</h2>
         <p class="text-sm text-neutral-500">{{ $pengguna->email }}</p>
         <p class="mt-1 text-xs text-neutral-500">{{ $pengguna->nim ?? '-' }} · {{ $pengguna->prodi ?? '-' }}</p>
@@ -47,7 +47,7 @@
     @else
         <form method="POST" action="{{ route('admin.pengguna.tindak', $pengguna->id) }}"
             onsubmit="return confirm('{{ __('app.jalankan_tindakan_konfirmasi') }}')"
-            class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5">
+            class="space-y-3 kk-kartu p-5">
             @csrf
             <h3 class="text-sm font-bold text-neutral-900">{{ __('app.tindakan') }}</h3>
             <p class="text-xs text-neutral-500">
@@ -84,7 +84,7 @@
         <h2 class="text-sm font-bold text-neutral-900">{{ __('app.riwayat_tindakan') }}</h2>
 
         @forelse ($riwayatTindakan as $tindakan)
-            <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+            <div class="kk-kartu p-4">
                 <div class="flex items-center justify-between gap-2 text-xs text-neutral-500">
                     <span>{{ $tindakan->labelJenis() }} · {{ $tindakan->created_at->diffForHumans() }}</span>
                     <span class="rounded-full bg-neutral-100 px-2 py-0.5 font-semibold">{{ $tindakan->labelBanding() }}</span>
@@ -105,7 +105,7 @@
         <h2 class="text-sm font-bold text-neutral-900">{{ __('app.laporan_terbaru_postingannya') }}</h2>
 
         @forelse ($laporan as $item)
-            <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+            <div class="kk-kartu p-4">
                 <div class="flex items-center justify-between gap-2 text-xs text-neutral-500">
                     <span>{{ __('app.alasan') }}: <b class="text-rose-600">{{ $item->alasan }}</b> · {{ $item->created_at->diffForHumans() }}</span>
                     <span class="rounded-full bg-neutral-100 px-2 py-0.5 font-semibold capitalize">{{ $item->status }}</span>
@@ -123,7 +123,7 @@
         <h2 class="text-sm font-bold text-neutral-900">{{ __('app.laporan_akun_terbaru') }}</h2>
 
         @forelse ($laporanAkun as $item)
-            <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+            <div class="kk-kartu p-4">
                 <div class="flex items-center justify-between gap-2 text-xs text-neutral-500">
                     <span>{{ __('app.alasan') }}: <b class="text-rose-600">{{ \App\Support\Terjemahan::alasanLaporan($item->alasan) }}</b> · {{ __('app.oleh') }} {{ $item->pelapor->name ?? __('app.pengguna_terhapus') }} · {{ $item->created_at->diffForHumans() }}</span>
                     <span class="rounded-full bg-neutral-100 px-2 py-0.5 font-semibold capitalize">{{ $item->status }}</span>

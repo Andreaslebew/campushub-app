@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,20 +8,33 @@
         <title>{{ config('app.name', 'Campushub') }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="min-h-screen flex flex-col items-center justify-center px-4 py-8 font-sans text-neutral-900 antialiased">
 
-        <a href="{{ url('/') }}" class="flex items-center gap-2">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-neutral-900 text-sm font-bold">C</span>
-            <span class="text-lg font-bold tracking-tight">{{ __('app.campushub') }}</span>
+        {{-- Tema ikut pengaturan pengguna; tamu mengikuti sistem perangkat --}}
+        <script>
+            (function () {
+                var tema = 'sistem';
+                if (!tema || tema === 'sistem') {
+                    tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang';
+                }
+                document.documentElement.dataset.aktif = tema;
+            })();
+        </script>
+    </head>
+
+    <body class="flex min-h-screen flex-col items-center justify-center px-4 py-10 font-sans text-neutral-900 antialiased">
+
+        <a href="{{ url('/') }}" class="mb-6 flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-900 text-base font-extrabold text-white">C</span>
+            <span class="text-lg font-extrabold tracking-tight">{{ __('app.campushub') }}</span>
         </a>
 
-        <div class="mt-6 w-full sm:max-w-md rounded-2xl border border-neutral-200 bg-white p-6 sm:p-7">
+        <div class="kk-kartu w-full p-6 sm:max-w-md sm:p-8">
             {{ $slot }}
         </div>
-    @include('komponen.validasi-indonesia')
+
+        @include('komponen.validasi-indonesia')
     </body>
 </html>

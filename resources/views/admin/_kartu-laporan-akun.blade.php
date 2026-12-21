@@ -1,4 +1,4 @@
-<article class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-4">
+<article class="space-y-3 kk-kartu p-4">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
         <span>
             {{ __('app.alasan') }}: <b class="text-rose-600">{{ \App\Support\Terjemahan::alasanLaporan($laporan->alasan) }}</b>

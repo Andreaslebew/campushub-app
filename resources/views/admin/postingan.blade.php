@@ -12,7 +12,7 @@
 
     <div class="space-y-3">
         @forelse ($posts as $post)
-            <article class="flex items-start justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
+            <article class="flex items-start justify-between gap-3 kk-kartu p-4">
                 <div class="min-w-0">
                     <p class="text-sm font-bold text-neutral-900">
                         @if ($post->user_id)

@@ -9,7 +9,7 @@
     </p>
 
     <form method="POST" action="{{ route('pengaturan.notifikasi.update') }}"
-        class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        class="overflow-hidden kk-kartu">
         @csrf
         @method('PATCH')
 

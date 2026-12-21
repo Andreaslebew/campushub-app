@@ -4,49 +4,60 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $kode }} - {{ $judul }} | Campushub</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
     <style>
-        :root { color-scheme: light dark; }
+        /* Palet yang sama dengan aplikasi, supaya halaman error tetap satu tema */
+        :root {
+            color-scheme: light dark;
+            --bg-page: #f4f6f4; --surface: #ffffff;
+            --teks: #17201d; --teks-redup: #4d5a55;
+            --garis: #e1e7e4; --tombol: #17201d; --tombol-teks: #ffffff; --tombol-hover: #39443f;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-page: #0b0e0d; --surface: #141816;
+                --teks: #f1f5f2; --teks-redup: #aab5af;
+                --garis: #2d3632; --tombol: #f1f5f2; --tombol-teks: #0c1210; --tombol-hover: #dfe6e2;
+            }
+        }
+        * { box-sizing: border-box; }
         body {
             margin: 0;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: ui-sans-serif, system-ui, sans-serif;
-            background: #f5f5f5;
-            color: #171717;
             padding: 1.5rem;
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--teks);
         }
         .kartu {
             max-width: 28rem;
             width: 100%;
-            background: #ffffff;
-            border: 1px solid #e5e5e5;
-            border-radius: 1rem;
-            padding: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--garis);
+            border-radius: 1.5rem;
+            padding: 2.25rem 2rem;
             text-align: center;
+            box-shadow: 0 10px 28px -18px rgba(23, 32, 29, 0.2);
         }
-        .kode { font-size: 3rem; font-weight: 800; margin: 0; }
-        h1 { font-size: 1.25rem; margin: .5rem 0; }
-        p { color: #525252; line-height: 1.6; margin: .5rem 0 1.5rem; }
+        .kode { font-size: 3.25rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+        h1 { font-size: 1.25rem; font-weight: 700; margin: .5rem 0; }
+        p { color: var(--teks-redup); line-height: 1.6; margin: .5rem 0 1.5rem; }
         a {
             display: inline-block;
-            padding: .6rem 1.25rem;
+            padding: .65rem 1.35rem;
             border-radius: 9999px;
-            background: #171717;
-            color: #ffffff;
+            background: var(--tombol);
+            color: var(--tombol-teks);
             text-decoration: none;
-            font-weight: 600;
+            font-weight: 700;
             font-size: .9rem;
+            transition: background-color .15s ease;
         }
-        a:hover { background: #404040; }
-        @media (prefers-color-scheme: dark) {
-            body { background: #141414; color: #ececec; }
-            .kartu { background: #1e1e1e; border-color: #333; }
-            p { color: #bdbdbd; }
-            a { background: #ededed; color: #121212; }
-            a:hover { background: #d4d4d4; }
-        }
+        a:hover { background: var(--tombol-hover); }
     </style>
 </head>
 <body>

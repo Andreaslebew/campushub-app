@@ -15,7 +15,7 @@
 
     {{-- Tambah kota --}}
     <form method="POST" action="{{ route('admin.wilayah.kota.store') }}"
-        class="flex gap-2 rounded-2xl border border-neutral-200 bg-white p-4">
+        class="flex gap-2 kk-kartu p-4">
         @csrf
         <input type="text" name="nama" required maxlength="100" placeholder="{{ __('app.nama_kota_baru') }}"
             class="min-w-0 flex-1 rounded-xl border-neutral-300 text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-0">
@@ -25,7 +25,7 @@
     </form>
 
     @forelse ($daftarKota as $kota)
-        <section class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        <section class="overflow-hidden kk-kartu">
             {{-- Kota --}}
             <div class="flex items-center gap-2 bg-neutral-50 px-4 py-3">
                 <form method="POST" action="{{ route('admin.wilayah.kota.update', $kota->id) }}" class="flex min-w-0 flex-1 items-center gap-2">

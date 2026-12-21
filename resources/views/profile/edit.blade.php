@@ -10,7 +10,7 @@
         </div>
     @endif
 
-    <section class="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:flex-row sm:items-center sm:p-6"
+    <section class="flex flex-col gap-4 kk-kartu p-5 sm:flex-row sm:items-center sm:p-6"
         x-data="cropFotoProfil(@js(['galat' => __('app.foto_gagal_dibaca')]))">
         @include('komponen.avatar', ['foto' => $user->foto_profil, 'inisial' => mb_strtoupper(mb_substr($user->name, 0, 1)), 'kelas' => 'avatar-besar'])
 
@@ -106,7 +106,7 @@
     </section>
 
     <form method="POST" action="{{ route('profile.update') }}"
-        class="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+        class="space-y-4 kk-kartu p-5 sm:p-6">
         @csrf
         @method('PATCH')
 

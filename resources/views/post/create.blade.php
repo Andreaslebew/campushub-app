@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+<div class="kk-kartu p-5 sm:p-6">
     <div class="mb-5 flex items-center justify-between">
         <div>
             <h1 class="text-lg font-bold text-neutral-900" id="form-title">{{ __('app.buat_postingan') }}</h1>

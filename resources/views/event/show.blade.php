@@ -31,7 +31,7 @@
 
     {{-- Form komentar event --}}
     <form method="POST" action="{{ route('event.komentar', $event['id']) }}" enctype="multipart/form-data"
-        class="rounded-2xl border border-neutral-200 bg-white p-4">
+        class="kk-kartu p-4">
         @csrf
         @if (request('from'))
             <input type="hidden" name="from" value="{{ request('from') }}">

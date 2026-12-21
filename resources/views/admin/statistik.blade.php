@@ -6,22 +6,22 @@
     @include('admin._menu')
 
     <div class="grid grid-cols-3 gap-3">
-        <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+        <div class="kk-kartu p-4">
             <p class="text-xs text-neutral-500">{{ __('app.total_pengguna') }}</p>
             <p class="mt-1 text-2xl font-bold">{{ $total }}</p>
         </div>
-        <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+        <div class="kk-kartu p-4">
             <p class="text-xs text-neutral-500">{{ __('app.kota_terbanyak') }}</p>
             <p class="mt-1 truncate text-sm font-bold">{{ ($statKota->first()['total'] ?? 0) > 0 ? $statKota->first()['nama'] : '-' }}</p>
         </div>
-        <div class="rounded-2xl border border-neutral-200 bg-white p-4">
+        <div class="kk-kartu p-4">
             <p class="text-xs text-neutral-500">{{ __('app.kampus_terbanyak') }}</p>
             <p class="mt-1 truncate text-sm font-bold">{{ ($statKampus->first()['total'] ?? 0) > 0 ? $statKampus->first()['nama'] : '-' }}</p>
         </div>
     </div>
 
     {{-- Carousel: pengguna per kota & per kampus (geser atau pakai panah/titik) --}}
-    <section class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5" data-carousel-statistik data-abaikan-geser>
+    <section class="space-y-3 kk-kartu p-5" data-carousel-statistik data-abaikan-geser>
         <div class="flex items-center justify-between gap-3">
             <button type="button" data-carousel-sebelumnya aria-label="{{ __('app.sebelumnya') }}"
                 class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900">

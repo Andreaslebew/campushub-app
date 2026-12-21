@@ -82,7 +82,7 @@
                         </summary>
 
                         <form method="POST" action="{{ route('post.lapor', $post['id']) }}"
-                            class="absolute right-0 z-20 mt-2 w-64 space-y-2 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg">
+                            class="absolute right-0 z-20 mt-2 w-64 space-y-2 kk-kartu p-3 shadow-lg">
                             @csrf
                             @php
                                     $labelAlasanLaporan = collect(\App\Models\LaporanPost::ALASAN)->mapWithKeys(fn ($alasan) => [$alasan => \App\Support\Terjemahan::alasanLaporan($alasan)])->all();
