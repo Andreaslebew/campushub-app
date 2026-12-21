@@ -7,7 +7,7 @@
 
 /* Font sesuai wireframe (dimuat dari Bunny Fonts di layout) */
 @theme {
-    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Base page background: slightly darker neutral for clear contrast with white cards, lines, and elements */
@@ -941,4 +941,361 @@ html[data-aktif="gelap"] .tombol-lapor:hover {
     width: 4rem;
     height: 4rem;
     font-size: 1.25rem;
+}
+
+
+/* ==========================================================================
+   GAYA KEKINIAN: token warna untuk tema terang dan gelap
+   Semua komponen kk-* membaca variabel di bawah, sehingga kontras
+   otomatis mengikuti tema yang dipilih pengguna (data-aktif pada <html>).
+   ========================================================================== */
+:root {
+    --kk-latar: radial-gradient(circle at 0% 0%, #ede9fe 0, transparent 38%),
+                radial-gradient(circle at 100% 0%, #fce7f3 0, transparent 34%),
+                radial-gradient(circle at 100% 100%, #ffedd5 0, transparent 30%),
+                #f5f4fb;
+    --kk-kartu: #ffffff;
+    --kk-kartu-2: #f8f7fd;
+    --kk-garis: #e6e3f0;
+    --kk-garis-kuat: #cfc9e0;
+    --kk-garis-aktif: #9fd3c0;
+    --kk-teks: #15121f;
+    --kk-teks-redup: #5b5670;
+    --kk-aksen: #c8f169;
+    --kk-aksen-teks: #0b1f1c;
+    --kk-aksen-bayangan: rgba(11, 31, 28, 0.22);
+    --kk-sampul: linear-gradient(115deg, #0b1f1c 0%, #16463c 55%, #2f6b4f 100%);
+    --kk-cincin: #c8f169;
+    --kk-chip: #f0edf9;
+    --kk-chip-teks: #3b3554;
+    --kk-chip-topik: #ffffff;
+    --kk-sukses-latar: #e9fbf3;
+    --kk-sukses-teks: #05704f;
+    --kk-sukses-garis: #9ee9c9;
+    --kk-solid-latar: #047857;
+    --kk-solid-teks: #ffffff;
+    --kk-amber-latar: #fff4d6;
+    --kk-amber-teks: #8a4b06;
+    --kk-amber-garis: #f7d98a;
+    --kk-bayangan: 0 1px 2px rgba(21, 18, 31, 0.04), 0 10px 28px -16px rgba(76, 29, 149, 0.22);
+    --kk-bayangan-aktif: 0 2px 4px rgba(21, 18, 31, 0.05), 0 18px 36px -18px rgba(76, 29, 149, 0.32);
+}
+
+html[data-aktif="gelap"] {
+    --kk-latar: #0b0b10;
+    --kk-kartu: #16161e;
+    --kk-kartu-2: #1c1c26;
+    --kk-garis: #2a2a37;
+    --kk-garis-kuat: #3d3d4d;
+    --kk-garis-aktif: #3f6b5a;
+    --kk-teks: #f4f4f8;
+    --kk-teks-redup: #a9a9bd;
+    --kk-aksen: #d4ff5a;
+    --kk-aksen-teks: #0b1f1c;
+    --kk-aksen-bayangan: rgba(212, 255, 90, 0.2);
+    --kk-sampul: linear-gradient(115deg, #070b0a 0%, #12332a 55%, #24503f 100%);
+    --kk-cincin: #d4ff5a;
+    --kk-chip: #25252f;
+    --kk-chip-teks: #dcdce8;
+    --kk-chip-topik: #1c1c26;
+    --kk-sukses-latar: rgba(16, 185, 129, 0.16);
+    --kk-sukses-teks: #6ee7b7;
+    --kk-sukses-garis: rgba(16, 185, 129, 0.38);
+    --kk-solid-latar: #34d399;
+    --kk-solid-teks: #04130d;
+    --kk-amber-latar: rgba(245, 158, 11, 0.16);
+    --kk-amber-teks: #fcd34d;
+    --kk-amber-garis: rgba(245, 158, 11, 0.38);
+    --kk-bayangan: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 30px -18px rgba(0, 0, 0, 0.7);
+    --kk-bayangan-aktif: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px -20px rgba(0, 0, 0, 0.85);
+}
+
+html[data-aktif="gelap"] body {
+    background: var(--kk-latar);
+    color: var(--kk-teks);
+}
+
+body {
+    background: var(--kk-latar);
+    background-attachment: fixed;
+    color: var(--kk-teks);
+}
+
+/* Kartu dan permukaan */
+.kk-kartu {
+    background-color: var(--kk-kartu);
+    border: 1px solid var(--kk-garis);
+    border-radius: 1.5rem;
+    box-shadow: var(--kk-bayangan);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.kk-kartu-interaktif:hover {
+    border-color: var(--kk-garis-aktif);
+    box-shadow: var(--kk-bayangan-aktif);
+    transform: translateY(-1px);
+}
+
+.kk-teks {
+    color: var(--kk-teks);
+}
+
+.kk-teks-redup {
+    color: var(--kk-teks-redup);
+}
+
+.kk-teks-sukses {
+    color: var(--kk-sukses-teks);
+}
+
+/* Pill dan lencana */
+.kk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 9999px;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.75rem;
+    line-height: 1.1rem;
+    font-weight: 600;
+    background-color: var(--kk-chip);
+    color: var(--kk-chip-teks);
+}
+
+.kk-pill-topik {
+    background-color: var(--kk-chip-topik);
+    box-shadow: inset 0 0 0 1px var(--kk-garis-kuat);
+}
+
+.kk-pill-sukses {
+    background-color: var(--kk-sukses-latar);
+    color: var(--kk-sukses-teks);
+    box-shadow: inset 0 0 0 1px var(--kk-sukses-garis);
+}
+
+.kk-pill-sukses-solid {
+    background-color: var(--kk-solid-latar);
+    color: var(--kk-solid-teks);
+    font-weight: 700;
+}
+
+.kk-pill-amber {
+    background-color: var(--kk-amber-latar);
+    color: var(--kk-amber-teks);
+    box-shadow: inset 0 0 0 1px var(--kk-amber-garis);
+}
+
+.kk-pill-lencana {
+    background-image: linear-gradient(90deg, var(--kk-amber-latar), var(--kk-amber-latar));
+    color: var(--kk-amber-teks);
+    box-shadow: inset 0 0 0 1px var(--kk-amber-garis);
+    font-weight: 700;
+}
+
+/* Jawaban terbantu: sorotan hijau yang tetap terbaca di kedua tema */
+.kk-komentar-terbantu,
+.kk-ringkasan-terbantu {
+    background-image: linear-gradient(160deg, var(--kk-sukses-latar) 0%, var(--kk-kartu) 75%);
+    border-color: var(--kk-sukses-garis);
+}
+
+.kk-ringkasan-terbantu {
+    box-shadow: var(--kk-bayangan), inset 3px 0 0 0 var(--kk-solid-latar);
+}
+
+/* Tombol */
+.kk-tombol-utama {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    background-color: var(--kk-aksen);
+    color: var(--kk-aksen-teks);
+    font-weight: 700;
+    box-shadow: 0 8px 18px -8px var(--kk-aksen-bayangan);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.kk-tombol-utama:hover {
+    filter: brightness(1.07);
+}
+
+.kk-tombol-utama:active {
+    transform: scale(0.97);
+}
+
+.kk-tombol-garis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    border: 1px solid var(--kk-garis-kuat);
+    background-color: transparent;
+    color: var(--kk-teks);
+    font-weight: 700;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.kk-tombol-garis:hover {
+    background-color: var(--kk-chip);
+    border-color: var(--kk-teks-redup);
+}
+
+.kk-aksi-redup {
+    color: var(--kk-teks-redup);
+    transition: color 0.15s ease;
+}
+
+.kk-aksi-redup:hover {
+    color: var(--kk-teks);
+}
+
+.kk-aksi-sukses {
+    color: var(--kk-sukses-teks);
+    font-weight: 700;
+}
+
+.kk-aksi-sukses:hover {
+    opacity: 0.8;
+}
+
+.kk-ikon-bulat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--kk-garis-kuat);
+    background-color: var(--kk-kartu);
+    color: var(--kk-teks);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.kk-ikon-bulat:hover {
+    border-color: var(--kk-teks-redup);
+    transform: scale(1.05);
+}
+
+/* Profil */
+.kk-sampul {
+    height: 7.5rem;
+    background-image: var(--kk-sampul);
+    position: relative;
+    overflow: hidden;
+}
+
+.kk-sampul::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(115deg, rgba(200, 241, 105, 0.08) 0 1px, transparent 1px 22px),
+                      radial-gradient(circle at 88% 20%, rgba(200, 241, 105, 0.35) 0, transparent 38%);
+}
+
+/* Baris avatar dan tombol di atas sampul agar tidak tertutup */
+.kk-profil-baris {
+    position: relative;
+    z-index: 2;
+}
+
+.kk-avatar-cincin {
+    border-radius: 9999px;
+    padding: 3px;
+    background-color: var(--kk-cincin);
+}
+
+.kk-avatar-cincin > * {
+    border: 3px solid var(--kk-kartu);
+    border-radius: 9999px;
+}
+
+.kk-stat {
+    border-radius: 1rem;
+    border: 1px solid var(--kk-garis);
+    background-color: var(--kk-kartu-2);
+    padding: 0.6rem 0.4rem;
+    text-align: center;
+}
+
+/* Tab segmen */
+.kk-tabs {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--kk-garis);
+    background-color: var(--kk-kartu);
+    box-shadow: var(--kk-bayangan);
+}
+
+.kk-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--kk-teks-redup);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.kk-tab:hover {
+    color: var(--kk-teks);
+}
+
+.kk-tab[aria-current="page"] {
+    background-color: var(--kk-aksen);
+    color: var(--kk-aksen-teks);
+    box-shadow: 0 6px 14px -8px var(--kk-aksen-bayangan);
+}
+
+.kk-tab-indikator {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Judul bagian */
+.kk-judul-bagian {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kk-teks-redup);
+}
+
+/* ==========================================================================
+   Perbaikan tema gelap untuk kelas warna lama yang masih dipakai di beberapa
+   halaman (sebelumnya terbaca buruk: teks hijau gelap di latar hijau gelap)
+   ========================================================================== */
+html[data-aktif="gelap"] .text-emerald-900,
+html[data-aktif="gelap"] .text-emerald-950 {
+    color: #d1fae5;
+}
+
+html[data-aktif="gelap"] [class~="bg-emerald-50/60"],
+html[data-aktif="gelap"] [class~="bg-emerald-50/50"] {
+    background-color: rgba(16, 185, 129, 0.12);
+}
+
+html[data-aktif="gelap"] [class~="bg-amber-50/60"] {
+    background-color: rgba(245, 158, 11, 0.1);
+}
+
+html[data-aktif="gelap"] [class~="bg-rose-50/60"] {
+    background-color: rgba(244, 63, 94, 0.12);
+}
+
+html[data-aktif="gelap"] [class~="border-emerald-300"] {
+    border-color: rgba(16, 185, 129, 0.45);
+}
+
+html[data-aktif="gelap"] [class~="border-emerald-200"] {
+    border-color: rgba(16, 185, 129, 0.3);
 }

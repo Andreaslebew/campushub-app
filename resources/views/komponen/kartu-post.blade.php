@@ -18,7 +18,7 @@
         data-href="{{ $urlDetail }}"
         onclick="if (!event.target.closest('a,button,form,details,summary,input,select,textarea,label,video') && !window.getSelection().toString()) { window.location.href = this.dataset.href; }"
     @endif
-    class="scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 transition hover:bg-neutral-50/60 {{ $bisaBuka ? 'cursor-pointer' : '' }}">
+    class="kk-kartu kk-kartu-interaktif scroll-mt-24 p-4 sm:p-5 {{ $bisaBuka ? 'cursor-pointer' : '' }}">
     <div class="flex items-start justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3">
             @include('komponen.avatar', ['foto' => $fotoPenulis, 'inisial' => $inisial, 'kelas' => 'avatar-kecil'])
@@ -38,7 +38,7 @@
                     @endif
                 </p>
                 @if ($lencanaUtama)
-                    <p class="mt-1 inline-flex max-w-full items-center truncate rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+                    <p class="kk-pill kk-pill-lencana mt-1 max-w-full truncate">
                         🏅 {{ __('app.lencana_ahli', ['topik' => __('app.tj_topik_'.$lencanaUtama['topik'])]) }}
                     </p>
                 @endif
@@ -120,17 +120,17 @@
     @if ($jenisPost === 'pertanyaan' || $topikPost)
         <div class="mt-3 flex flex-wrap items-center gap-2">
             @if ($jenisPost === 'pertanyaan')
-                <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">❓ {{ __('app.tj_pertanyaan') }}</span>
+                <span class="kk-pill kk-pill-amber">❓ {{ __('app.tj_pertanyaan') }}</span>
                 @if ($terjawabPost)
-                    <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">✓ {{ __('app.tj_terjawab') }}</span>
+                    <span class="kk-pill kk-pill-sukses">✓ {{ __('app.tj_terjawab') }}</span>
                 @else
-                    <span class="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-neutral-600">{{ __('app.tj_belum_terjawab') }}</span>
+                    <span class="kk-pill">{{ __('app.tj_belum_terjawab') }}</span>
                 @endif
             @endif
 
             @if ($topikPost && in_array($topikPost, config('akademik.topik', []), true))
                 <a href="{{ route('home', ['topik' => $topikPost]) }}"
-                    class="rounded-full border border-neutral-300 px-2.5 py-0.5 text-xs font-semibold text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900">
+                    class="kk-pill kk-pill-topik transition hover:opacity-80">
                     #{{ __('app.tj_topik_'.$topikPost) }}
                 </a>
             @endif
@@ -179,7 +179,7 @@
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-4">
-            <span class="rounded-md bg-neutral-100 px-2 py-1 text-xs text-neutral-600">
+            <span class="kk-pill">
                 {{ __('app.prodi') }}: {{ $post['prodi'] }}
             </span>
 

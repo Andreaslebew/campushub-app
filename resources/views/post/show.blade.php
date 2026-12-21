@@ -23,22 +23,22 @@
 
     {{-- Ringkasan jawaban terbantu, supaya pembaca lain langsung menemukan jawabannya --}}
     @if (! empty($jawabanTerbaik))
-        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+        <div class="kk-kartu kk-ringkasan-terbantu p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-sm font-bold text-emerald-900">✓ {{ __('app.tj_ringkasan_judul') }}</h2>
-                <a href="#komentar-{{ $jawabanTerbaik->id }}" class="text-xs font-semibold text-emerald-800 hover:underline">
+                <h2 class="text-sm font-extrabold kk-teks-sukses">✓ {{ __('app.tj_ringkasan_judul') }}</h2>
+                <a href="#komentar-{{ $jawabanTerbaik->id }}" class="text-xs font-bold kk-teks-sukses hover:underline">
                     {{ __('app.tj_lihat_di_balasan') }} &darr;
                 </a>
             </div>
-            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-emerald-950">{{ \Illuminate\Support\Str::limit($jawabanTerbaik->isi ?? '', 400) }}</p>
-            <p class="mt-2 text-xs text-emerald-800">{{ __('app.tj_oleh', ['nama' => $jawabanTerbaik->user?->name ?? __('app.c_seseorang')]) }}</p>
+            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed kk-teks">{{ \Illuminate\Support\Str::limit($jawabanTerbaik->isi ?? '', 400) }}</p>
+            <p class="mt-2 text-xs font-semibold kk-teks-sukses">{{ __('app.tj_oleh', ['nama' => $jawabanTerbaik->user?->name ?? __('app.c_seseorang')]) }}</p>
         </div>
     @endif
     
     @auth
     {{-- Form balasan --}}
     <form method="POST" action="{{ route('post.komentar', $post['id']) }}" enctype="multipart/form-data"
-        class="rounded-2xl border border-neutral-200 bg-white p-4">
+        class="kk-kartu p-4">
         @csrf
         @if (request('from'))
             <input type="hidden" name="from" value="{{ request('from') }}">
@@ -284,7 +284,7 @@
         });
     </script>
     @else
-    <div class="rounded-2xl border border-neutral-200 bg-white p-4 text-sm text-neutral-600">
+    <div class="kk-kartu p-4 text-sm kk-teks-redup">
         <a href="{{ route('login') }}" class="font-semibold text-indigo-600 underline">{{ __('app.masuk') }}</a> {{ __('app.masuk_untuk_balas') }}
     </div>
     @endauth

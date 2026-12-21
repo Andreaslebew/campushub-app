@@ -13,13 +13,13 @@
 @endphp
 
 <div class="space-y-3">
-<div id="komentar-{{ $idBalas }}" class="scroll-mt-24 rounded-2xl border p-4 {{ $jawabanTerbantu ? 'border-emerald-300 bg-emerald-50/60' : 'border-neutral-200 bg-white' }}">
+<div id="komentar-{{ $idBalas }}" class="kk-kartu scroll-mt-24 p-4 {{ $jawabanTerbantu ? 'kk-komentar-terbantu' : '' }}">
     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div class="flex flex-wrap items-center gap-2">
             <span class="font-bold text-neutral-900">{{ $komentar['penulis'] }}</span>
             <span class="text-neutral-500">· {{ $komentar['waktu'] }}{{ !empty($komentar['diedit']) ? ' · '.__('app.diedit') : '' }}</span>
             @if ($jawabanTerbantu)
-                <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">✓ {{ __('app.tj_jawaban_terbantu') }}</span>
+                <span class="kk-pill kk-pill-sukses-solid">✓ {{ __('app.tj_jawaban_terbantu') }}</span>
             @endif
         </div>
 
@@ -30,7 +30,7 @@
                     @if (request('from'))
                         <input type="hidden" name="from" value="{{ request('from') }}">
                     @endif
-                    <button type="submit" class="{{ $jawabanTerbantu ? 'text-neutral-500 hover:text-neutral-900' : 'text-emerald-700 hover:text-emerald-900' }}">
+                    <button type="submit" class="{{ $jawabanTerbantu ? 'kk-aksi-redup' : 'kk-aksi-sukses' }}">
                         {{ $jawabanTerbantu ? __('app.tj_lepas_tanda') : __('app.tj_tandai') }}
                     </button>
                 </form>
@@ -133,7 +133,7 @@
     @if (!empty($komentar['lokasi']))
         <div class="mt-2.5">
             <a href="{{ $komentar['lokasi'] }}" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100">
+                class="kk-pill kk-pill-sukses inline-flex items-center gap-1.5 px-3 py-1 transition hover:opacity-80">
                 <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z" />
                     <circle cx="12" cy="10" r="2.5" />
@@ -149,7 +149,7 @@
     @if ($aksiBalas && auth()->check())
         <div class="mt-3">
             <button type="button" data-toggle="form-balas-{{ $idBalas }}"
-                class="text-xs font-semibold text-neutral-500 hover:text-neutral-900">{{ __('app.balas') }}</button>
+                class="text-xs font-semibold kk-aksi-redup">{{ __('app.balas') }}</button>
         </div>
 
         <form id="form-balas-{{ $idBalas }}" method="POST" action="{{ $aksiBalas }}" class="mt-2 hidden space-y-2">
