@@ -64,14 +64,14 @@ Campushub adalah platform forum dan informasi kampus untuk mahasiswa. Pengguna d
 
 ## Teknologi
 
-- **Backend:** Laravel 13, PHP 8.3+
+- **Backend:** Laravel 13, PHP 8.4+
 - **Frontend:** Blade, Tailwind CSS 4, Alpine.js, Vite
 - **Database:** SQLite (bawaan), dapat diganti MySQL atau PostgreSQL
 - **Testing:** Pest dan PHPUnit
 
 ## Persyaratan
 
-- PHP 8.3 atau lebih baru, dengan ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, dan `curl`
+- PHP 8.4 atau lebih baru, dengan ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, dan `curl`
 - Composer
 - Node.js dan npm
 
@@ -81,7 +81,7 @@ Campushub adalah platform forum dan informasi kampus untuk mahasiswa. Pengguna d
 
    ```bash
    git clone https://github.com/Andreaslebew/campushub-app.git
-   cd campushub
+   cd campushub-app
    ```
 
 2. Instal dependensi PHP.
@@ -135,15 +135,24 @@ Variabel berikut dapat diatur di file `.env`.
 |---|---|---|
 | `ADMIN_EMAIL` | Email akun admin yang dibuat oleh migrasi | `admin@campushub.test` |
 | `ADMIN_PASSWORD` | Kata sandi akun admin | `ganti-kata-sandi-ini` |
-| `DB_CONNECTION` | Jenis database | `mysql` |
+| `DB_CONNECTION` | Jenis database | `sqlite` |
 
 Isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD` sebelum menjalankan `php artisan migrate`. Akun admin hanya dibuat saat migrasi dijalankan, sehingga perubahan setelahnya tidak otomatis memperbarui akun yang sudah ada.
+
+Tambahkan kedua variabel admin ke `.env.example` agar terlihat saat instalasi:
+
+```env
+ADMIN_EMAIL=admin@campushub.test
+ADMIN_PASSWORD=ganti-kata-sandi-ini
+```
 
 ## Akun Admin
 
 Setelah login, admin dapat mengakses panel di `/admin`.
 
-Akun contoh dari `php artisan db:seed`:
+Akun admin dibuat oleh migrasi menggunakan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env`.
+
+Akun contoh dari `php artisan db:seed` (akun mahasiswa biasa, bukan admin):
 
 - Email: `demo@campushub.test`
 - Kata sandi: `password`
@@ -156,17 +165,17 @@ Akun contoh dari `php artisan db:seed`:
 php artisan test
 ```
 
-Test berada di `tests/Feature` dan mencakup autentikasi, profil, filter forum, dan moderasi admin. Test untuk halaman statistik, wilayah, dan banding masih perlu ditambahkan.
+Test berada di `tests/Feature` dan mencakup autentikasi, profil, filter forum, moderasi admin, pengelolaan wilayah, dan statistik. Cakupan banding masih terbatas dan perlu ditambah.
 
 ## Struktur Proyek
 
 ```
 app/
 ├── Http/Controllers/       Logika halaman pengguna dan admin
-├── Http/Middleware/        AdminOnly, CekStatusAkun
+├── Http/Middleware/        AdminOnly, CekStatusAkun, AturBahasa
 ├── Models/                 Post, User, Kampus, Kota, LaporanPost, Notifikasi, dan lainnya
 └── Support/DummyData.php   Data contoh sementara
-config/akademik.php         Daftar program studi dan wilayah
+config/akademik.php         Daftar program studi dan topik tanya-jawab
 database/
 ├── migrations/             Struktur tabel dan akun admin
 └── seeders/                Data contoh
